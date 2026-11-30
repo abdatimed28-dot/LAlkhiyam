@@ -221,7 +221,7 @@ nav button{min-width:0}
 </head>
 <body>
 <div id="bg"></div>
-<div id="splash" role="button" tabindex="0" aria-label="اضغط للدخول إلى االخيام"><div class="hint">اضغط في أي مكان للدخول</div></div>
+
 
 <main id="v"></main>
 <nav id="nv"></nav>
@@ -402,6 +402,9 @@ function settings(){
  return `<div class="c"><h3>الإعدادات والخصوصية</h3><div class="fr"><span style="flex:1">السماح برسائل الحسابات التجريبية</span><button class="btn g" id="toggle-messages">${S.privacy.allowMessages?'مفعّل':'متوقف'}</button></div><div class="fr"><span style="flex:1">الجمهور الافتراضي لمنشوراتي</span><select id="audience"><option ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></div><div class="fr"><span style="flex:1">الوضع الليلي</span><button class="btn g" id="th"></button></div><div class="fr"><span style="flex:1">تخصيص ما يظهر في الخلاصة</span><button class="btn g" data-t="preferences">فتح</button></div><p class="mu">إعدادات هذا الإصدار تحفظ محلياً فقط. لا تعني وجود مصادقة أو حماية حسابات على خادم بعد.</p></div><div class="c"><h3>الأمان والمساعدة</h3><button class="btn g" id="report-problem">الإبلاغ عن مشكلة</button> <button class="btn g" id="logout">تسجيل الخروج التجريبي</button></div>`;
 }
 
+function photos(){const items=S.posts.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
+function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
+function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
 function profile(){const mine=S.posts.filter(p=>p.u===0),sv=S.posts.filter(p=>S.saved.includes(p.id));
  return `<div class="c"><div class="cover"><svg width="84" height="84" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"><path d="M16 6L5 26h22zM16 15l-3.5 11h7z"/></svg></div>${av(0,'pavt')}<div style="text-align:center;margin-top:6px"><h2 style="font-weight:600">${esc(S.me.n)}</h2><p class="mu">${esc(S.me.bio)}</p><p class="mu">${S.friends.length} صديق · ${mine.length} منشور</p>
  <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع"></button></div></div></div>
@@ -509,7 +512,7 @@ function bind(){
 }
 theme();draw();
 $('#fab').innerHTML=ic('plus',24);$('#fab').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nt')&&$('#nt').focus(),350)};
-const sp=$('#splash'),enter=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)};sp.onclick=enter;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')enter()};sp.focus();
+
 </script>
 </body>
 </html>
