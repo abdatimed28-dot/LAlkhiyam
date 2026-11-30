@@ -29,6 +29,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Pillow for launcher icon validation
+        run: python3 -m pip install --user --disable-pip-version-check Pillow
+
       - name: Extract app files from ZIP and place them at repository root
         shell: bash
         run: |
@@ -133,10 +136,18 @@ jobs:
               if version.split(".", 1)[0] != "6":
                   raise SystemExit(f"ERROR: {name} must use Capacitor 6; found {dependencies[name]}.")
 
-          icon = Path("assets/icon-only.png").read_bytes()
+          from PIL import Image
+          icon_path = Path("assets/icon-only.png")
+          icon = icon_path.read_bytes()
           if icon[:8] != b"\x89PNG\r\n\x1a\n":
               raise SystemExit("ERROR: assets/icon-only.png is not a valid PNG.")
           width, height = struct.unpack(">II", icon[16:24])
+          if (width, height) == (512, 512):
+              with Image.open(icon_path) as im:
+                  im.convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS).save(icon_path, format="PNG", optimize=True)
+              icon = icon_path.read_bytes()
+              width, height = struct.unpack(">II", icon[16:24])
+              print("Upscaled 512px launcher artwork to the required 1024px source size.")
           if (width, height) != (1024, 1024):
               raise SystemExit(f"ERROR: assets/icon-only.png must be 1024x1024; found {width}x{height}.")
 
@@ -165,6 +176,17 @@ jobs:
 
       - name: Generate Android app icons
         run: npx capacitor-assets generate --android --iconBackgroundColor '#2fb800' --iconBackgroundColorDark '#0a6b2a'
+
+      - name: Verify generated Android launcher icons
+        shell: bash
+        run: |
+          test -s android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          find android/app/src/main/res -maxdepth 2 -type f -name 'ic_launcher*.png' -printf '%p %s bytes\n'
 
       - name: Sync web files
         run: npx cap sync android
