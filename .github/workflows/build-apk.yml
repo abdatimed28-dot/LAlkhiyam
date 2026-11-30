@@ -187,7 +187,7 @@ jobs:
           from pathlib import Path
           html = Path("www/index.html").read_text(encoding="utf-8")
           start = html.index("function draw()")
-          end = html.index("\\nconst find=", start)
+          end = html.index("const find=", start)
           dispatcher = html[start:end]
           if "const render=views[S.tab]||home;" not in dispatcher or "innerHTML=render()" not in dispatcher:
               raise SystemExit("ERROR: draw() must invoke the selected view renderer before assigning HTML.")
