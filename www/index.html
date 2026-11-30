@@ -1186,7 +1186,7 @@ function openStory(s){
  });
  window._activeOverlayClose=close;document.addEventListener('keydown',keys);document.body.append(d);render();
 }
-function draw(){document.body.classList.toggle('profile-focus',S.tab==='profile');nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
+function draw(){if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
