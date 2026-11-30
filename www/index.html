@@ -407,6 +407,7 @@ main,#v{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
 </header>
 <main id="v"></main>
 <nav id="nv"></nav>
+<button id="fab" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -896,6 +897,7 @@ function bind(){
 }
 theme();draw();
 installAppBackHandler();
+const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerAction.style.display='none';legacyComposerAction.onclick=()=>setComposer(true)}
 
 </script>
 </body>
