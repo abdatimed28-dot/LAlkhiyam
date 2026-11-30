@@ -1,4 +1,5 @@
 name: Build APK
+# Rebuild after restoring the previous top header and removing the launch overlay.
 
 on:
   push:
