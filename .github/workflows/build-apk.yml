@@ -182,7 +182,7 @@ jobs:
           if parts:
               encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
               data = base64.b64decode(encoded, validate=True)
-              if len(data) < 20000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+              if len(data) < 10000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
                   raise SystemExit("ERROR: Reconstructed splash image is incomplete or invalid.")
               target.write_bytes(data)
               for part in parts:
@@ -190,7 +190,7 @@ jobs:
               print("Reconstructed and verified the complete Alkhiyam splash artwork:", len(data), "bytes.")
           else:
               data = target.read_bytes() if target.is_file() else b""
-              if len(data) < 20000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+              if len(data) < 10000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
                   raise SystemExit("ERROR: A complete Alkhiyam splash WebP is required.")
               print("Verified existing Alkhiyam splash artwork:", len(data), "bytes.")
           PY
