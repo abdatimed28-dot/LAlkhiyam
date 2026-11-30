@@ -196,6 +196,58 @@ jobs:
           print("Verified the view dispatcher invokes a render function instead of printing its source.")
           PY
 
+      - name: Runtime smoke test for app startup
+        shell: bash
+        run: |
+          node - <<'JS'
+          const fs = require("fs");
+          const vm = require("vm");
+          const source = fs.readFileSync("/tmp/alkhiyam-inline.js", "utf8");
+          class Element {
+            constructor() { this.innerHTML = ""; this.style = {}; this.dataset = {}; this.className = ""; this.onclick = null; }
+            querySelectorAll() { return []; }
+            querySelector() { return null; }
+            focus() {}
+            animate() {}
+          }
+          const elements = new Map([["#v", new Element()], ["#nv", new Element()], ["#fab", new Element()]]);
+          const document = {
+            querySelector(selector) { return elements.get(selector) || null; },
+            documentElement: { dataset: {} },
+            body: { append() {}, removeChild() {} },
+            createElement() { return new Element(); },
+            addEventListener() {},
+            removeEventListener() {}
+          };
+          const context = {
+            document,
+            window: { scrollTo() {}, _pop: null },
+            localStorage: { getItem() { return null; }, setItem() {} },
+            matchMedia() { return { matches: false }; },
+            setTimeout() { return 1; },
+            clearTimeout() {},
+            URL: { createObjectURL() { return ""; }, revokeObjectURL() {} },
+            confirm() { return false; },
+            prompt() { return null; },
+            Image: function Image() {},
+            console
+          };
+          vm.createContext(context);
+          vm.runInContext(source, context, { timeout: 10000 });
+          const feed = elements.get("#v").innerHTML;
+          const nav = elements.get("#nv").innerHTML;
+          if (!feed.includes("feed-title") || feed.includes("function home()")) {
+            throw new Error("Startup did not render the home feed HTML.");
+          }
+          if ((nav.match(/data-t=/g) || []).length !== 6) {
+            throw new Error("Bottom navigation did not render all six tabs.");
+          }
+          if (!elements.get("#fab").onclick) {
+            throw new Error("Main action button was not initialized.");
+          }
+          console.log("Runtime startup passed: home feed, six navigation tabs, and main action button initialized.");
+          JS
+
       - name: Install dependencies
         run: npm install
 
@@ -214,6 +266,7 @@ jobs:
           test -s android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           find android/app/src/main/res -maxdepth 2 -type f -name 'ic_launcher*.png' -printf '%p %s bytes\n'
 
       - name: Sync web files
@@ -225,6 +278,21 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify launcher icon in final APK package
+        shell: bash
+        run: |
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          if [ -z "$AAPT" ]; then
+            echo "ERROR: Android aapt tool was not found."
+            exit 1
+          fi
+          "$AAPT" dump badging android/app/build/outputs/apk/debug/app-debug.apk > /tmp/alkhiyam-badging.txt
+          grep -q '^application-icon-192:' /tmp/alkhiyam-badging.txt
+          grep -q '^launchable-activity:' /tmp/alkhiyam-badging.txt
+          grep '^application:' /tmp/alkhiyam-badging.txt
+          grep '^application-icon-' /tmp/alkhiyam-badging.txt
+          grep '^launchable-activity:' /tmp/alkhiyam-badging.txt
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk alkhiyam.apk
