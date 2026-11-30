@@ -173,6 +173,27 @@ jobs:
           cp assets/icon-only.png www/assets/brand-icon.png
           test -s www/assets/brand-icon.png
           echo "Copied the official tent artwork into the Capacitor web bundle."
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+
+          target = Path("www/assets/alkhiyam-splash.webp")
+          parts = sorted(Path("assets").glob("alkhiyam-splash-*.b64"))
+          if parts:
+              encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
+              data = base64.b64decode(encoded, validate=True)
+              if len(data) < 20000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit("ERROR: Reconstructed splash image is incomplete or invalid.")
+              target.write_bytes(data)
+              for part in parts:
+                  part.unlink()
+              print("Reconstructed and verified the complete Alkhiyam splash artwork:", len(data), "bytes.")
+          else:
+              data = target.read_bytes() if target.is_file() else b""
+              if len(data) < 20000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit("ERROR: A complete Alkhiyam splash WebP is required.")
+              print("Verified existing Alkhiyam splash artwork:", len(data), "bytes.")
+          PY
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
