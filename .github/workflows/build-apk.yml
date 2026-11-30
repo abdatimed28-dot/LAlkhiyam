@@ -224,7 +224,7 @@ jobs:
             focus() {}
             animate() {}
           }
-          const elements = new Map([["#v", new Element()], ["#nv", new Element()], ["#fab", new Element()]]);
+          const elements = new Map([["#v", new Element()], ["#nv", new Element()], ["#fab", new Element()], ["#brandbar", new Element()]]);
           const document = {
             querySelector(selector) { return elements.get(selector) || null; },
             documentElement: { dataset: {} },
@@ -250,16 +250,19 @@ jobs:
           vm.runInContext(source, context, { timeout: 10000 });
           const feed = elements.get("#v").innerHTML;
           const nav = elements.get("#nv").innerHTML;
-          if (!feed.includes("feed-title") || feed.includes("function home()")) {
-            throw new Error("Startup did not render the home feed HTML.");
+          if (!feed.includes("composer-launch") || feed.includes("function home()")) {
+            throw new Error("Startup did not render the compact home feed and composer entry.");
           }
-          if ((nav.match(/data-t=/g) || []).length !== 6) {
-            throw new Error("Bottom navigation did not render all six tabs.");
+          if (!feed.includes('id="composer-open"') || !feed.includes('id="compose-layer"')) {
+            throw new Error("Tap-to-open post composer is missing.");
+          }
+          if ((nav.match(/data-t=/g) || []).length !== 6 || !nav.includes('data-t="profile"')) {
+            throw new Error("Bottom navigation must include six tabs with a direct profile entry.");
           }
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
           }
-          console.log("Runtime startup passed: home feed, six navigation tabs, and main action button initialized.");
+          console.log("Runtime startup passed: home feed, collapsed composer, six navigation tabs including profile, and main action button initialized.");
           JS
 
       - name: Install dependencies
@@ -283,7 +286,7 @@ jobs:
           )
           for permission in permissions:
               if permission not in text:
-                  text = text.replace("<application", permission + "\\n    <application", 1)
+                  text = text.replace("<application", permission + "\n    <application", 1)
           path.write_text(text, encoding="utf-8")
           for permission in permissions:
               if permission not in text:
