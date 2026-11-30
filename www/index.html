@@ -566,10 +566,35 @@ body,#v,#v input,#v textarea,#v select,#v button{font-family:"Noto Sans Arabic",
  border:1px solid #cbd9ce!important;
 }
 
+
+/* Alkhiyam launch screen + artwork header: soft fade, never a hard divider */
+#launch-splash{position:fixed;inset:0;z-index:9999;display:block;overflow:hidden;background:#087bea;cursor:pointer;touch-action:manipulation;opacity:1;visibility:visible;transition:opacity .58s ease,visibility .58s ease}
+#launch-splash img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;user-select:none;-webkit-user-drag:none}
+#launch-splash.closing{opacity:0;visibility:hidden;pointer-events:none}
+#launch-splash:focus-visible{outline:3px solid #fff;outline-offset:-7px}
+#brandbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;isolation:isolate;display:flex;align-items:flex-start;gap:10px;width:100%;max-width:100%;min-width:0;min-height:164px;padding:14px 13px 72px;overflow:hidden;color:#fff;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#brandbar::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(3,97,210,.10) 0%,rgba(14,142,220,.04) 54%,rgba(33,189,233,0) 100%),url("assets/alkhiyam-splash.webp") center 38%/cover no-repeat;opacity:1;pointer-events:none;mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.76) 72%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.76) 72%,transparent 100%)}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar>*{position:relative;z-index:1}
+.brand-mark{box-shadow:0 4px 14px #034b8b55}
+.brand-name{padding-top:1px;text-shadow:0 2px 6px #064a9fbd}
+.brand-name strong{font-size:25px}
+.brand-name span{color:#fff}
+.brand-actions{margin-top:2px}
+.post-owner-tools{display:flex;align-items:center;gap:5px;flex:none}
+.post-edit-btn{height:30px;padding:0 10px;border-radius:10px;background:var(--hv);color:var(--mu);font-size:12px;font-weight:700;white-space:nowrap}
+.post-edit-btn:active{background:var(--bd)}
+#edit-post-layer .compose-sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#edit-post-text{background:var(--solid);border:1px solid var(--bd);min-height:130px;line-height:1.9}
+#edit-post-audience{width:100%;background:var(--hv);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+@media(max-width:380px){#brandbar{min-height:150px;padding-inline:10px} .brand-mark{width:46px;height:46px}.brand-name strong{font-size:22px}.brand-actions{gap:4px}.brand-actions button{width:34px;height:36px}}
+@media(prefers-reduced-motion:reduce){#launch-splash{transition:none}}
+
 </style>
 </head>
 <body>
 <div id="bg"></div>
+<div id="launch-splash" role="button" tabindex="0" aria-label="المس للدخول إلى الخيام"><img src="assets/alkhiyam-splash.webp" alt="" fetchpriority="high" draggable="false"></div>
 <header id="brandbar">
  <div class="brand-mark"><img src="assets/brand-icon.png" alt="شعار الخيام"></div>
  <div class="brand-name"><strong>الخيام</strong><span class="brand-latin" lang="fr" dir="ltr">ALKHIYAM</span></div>
@@ -581,6 +606,15 @@ body,#v,#v input,#v textarea,#v select,#v button{font-family:"Noto Sans Arabic",
 </header>
 <main id="v"></main>
 <nav id="nv"></nav>
+<div class="compose-layer" id="edit-post-layer" aria-hidden="true">
+ <button class="compose-backdrop" id="edit-post-backdrop" aria-label="إغلاق"></button>
+ <section class="compose-sheet" role="dialog" aria-modal="true" aria-label="تعديل المنشور">
+  <div class="compose-sheet-head"><b>تعديل المنشور</b><button type="button" id="edit-post-close" aria-label="إغلاق">×</button></div>
+  <textarea id="edit-post-text" rows="5" placeholder="عدّل نص منشورك..."></textarea>
+  <label class="compose-select" style="display:block;margin-top:12px"><span>من يمكنه رؤية المنشور؟</span><select id="edit-post-audience"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="أنا فقط">أنا فقط</option></select></label>
+  <div class="compose-footer"><button type="button" class="btn g" id="edit-post-cancel">إلغاء</button><button type="button" class="btn" id="edit-post-save">حفظ التعديلات</button></div>
+ </section>
+</div>
 <button id="fab" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 <script>
 const $=s=>document.querySelector(s);
@@ -726,7 +760,7 @@ function post(p){
  const audienceIcon=audience==='أنا فقط'?'lock':audience==='الأصدقاء'?'users':'globe';
  const meta=postAge(p)+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>';
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author">'+av(p.u)+'<div style="flex:1;min-width:0"><b style="font-weight:600">'+esc(u.n)+'</b><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
- (mine?'<button data-a="del" aria-label="حذف" class="mu">'+ic('trash',18)+'</button>':'<div class="post-more"><button data-a="more" aria-label="خيارات المنشور">•••</button><div class="post-menu"><button data-a="hide">إخفاء المنشور</button><button data-a="notinterested">لست مهتماً</button><button data-a="report">إبلاغ عن المنشور</button></div></div>')+
+ (mine?'<div class="post-owner-tools"><button data-a="edit" aria-label="تعديل المنشور" class="post-edit-btn">تعديل</button><button data-a="del" aria-label="حذف" class="mu">'+ic('trash',18)+'</button></div>':'<div class="post-more"><button data-a="more" aria-label="خيارات المنشور">•••</button><div class="post-menu"><button data-a="hide">إخفاء المنشور</button><button data-a="notinterested">لست مهتماً</button><button data-a="report">إبلاغ عن المنشور</button></div></div>')+
  '</div><p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
  '<div class="mu row post-stats" style="justify-content:space-between;padding-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?ic('heart',15,1)+' '+t:'')+'</span><span>'+p.c.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
  '<div class="acts"><div class="rw"><button data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',19,!!p.my)+(p.my||'أعجبني')+'</button><div class="rx">'+REX.map(r=>'<button data-a="rx" data-r="'+esc(r)+'">'+r+'</button>').join('')+'</div></div>'+
@@ -1082,6 +1116,41 @@ function openPhotoViewer(src){
  d.onclick=e=>{if(e.target===d)close()};
  window._activeOverlayClose=close;document.body.append(d);
 }
+function openPostEditor(p){
+ if(!p||p.u!==0)return;
+ const layer=$('#edit-post-layer'),field=$('#edit-post-text'),audience=$('#edit-post-audience');
+ if(!layer||!field||!audience)return;
+ window._editingPostId=p.id;
+ field.value=p.t||'';
+ audience.value=p.audience||'عام';
+ layer.classList.add('open');layer.setAttribute('aria-hidden','false');
+ window._activeOverlayClose=closePostEditor;
+ setTimeout(()=>field.focus(),30);
+}
+function closePostEditor(){
+ const layer=$('#edit-post-layer');
+ if(layer){layer.classList.remove('open');layer.setAttribute('aria-hidden','true')}
+ window._editingPostId=null;
+ if(window._activeOverlayClose===closePostEditor)window._activeOverlayClose=null;
+}
+function initLaunchSplash(){
+ const splash=$('#launch-splash');if(!splash)return;
+ let done=false,requested=false;
+ const dismiss=()=>{
+  if(done)return;done=true;splash.classList.add('closing');
+  splash.setAttribute('aria-hidden','true');
+  setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},620);
+ };
+ const request=()=>{
+  requested=true;
+  if(Date.now()-started>=2400)dismiss();
+ };
+ const started=Date.now();
+ splash.addEventListener('click',request);
+ splash.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();request()}});
+ setTimeout(()=>{if(requested)dismiss()},2400);
+ setTimeout(dismiss,6500);
+}
 function setComposer(open){const layer=$('#compose-layer');if(!layer)return;layer.classList.toggle('open',!!open);layer.setAttribute('aria-hidden',open?'false':'true');if(open){window._activeOverlayClose=()=>setComposer(false);const field=$('#nt');if(field)field.focus()}else if(window._activeOverlayClose)window._activeOverlayClose=null}
 async function recordVoiceComment(button,p){
  if(window._voiceSession&&window._voiceSession.postId===p.id){try{window._voiceSession.recorder.stop()}catch(e){}return}
@@ -1171,6 +1240,22 @@ function bind(){
  const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
  ['compose-close','compose-cancel','compose-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=()=>setComposer(false)});
  const layer=$('#compose-layer');if(layer)layer.onclick=e=>{if(e.target===layer)setComposer(false)};
+ const editLayer=$('#edit-post-layer');
+ ['edit-post-close','edit-post-cancel','edit-post-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=closePostEditor});
+ if(editLayer)editLayer.onclick=e=>{if(e.target===editLayer)closePostEditor()};
+ const saveEdit=$('#edit-post-save');if(saveEdit)saveEdit.onclick=()=>{
+  const p=S.posts.find(x=>String(x.id)===String(window._editingPostId));
+  const field=$('#edit-post-text'),audience=$('#edit-post-audience');
+  if(!p||!field||!audience){closePostEditor();return}
+  const next=field.value.trim(),nextAudience=audience.value;
+  const hasMedia=(Array.isArray(p.media)&&p.media.length)||(Array.isArray(p.imgs)&&p.imgs.length)||p.img;
+  if(!next&&!hasMedia){toast('اكتب نصاً أو اترك صورة مرفقة قبل الحفظ');return}
+  const oldText=p.t,oldAudience=p.audience,oldUpdated=p.updatedAt;
+  p.t=next;p.audience=nextAudience;p.updatedAt=Date.now();
+  if(!save()){p.t=oldText;p.audience=oldAudience;p.updatedAt=oldUpdated;toast('تعذر حفظ التعديل؛ مساحة التخزين قد تكون ممتلئة');return}
+  closePostEditor();toast('تم حفظ تعديلات المنشور');draw();
+ };
+
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t)});
@@ -1182,6 +1267,7 @@ function bind(){
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const p=find(b),a=b.dataset.a;
   if(a==='voice'){recordVoiceComment(b,p);return}
+  if(a==='edit'){openPostEditor(p);return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
   if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
   else if(a==='report'){if(!S.reportedPosts.includes(p.id))S.reportedPosts.push(p.id);save();toast('تم تسجيل البلاغ للمراجعة');draw()}
@@ -1258,6 +1344,7 @@ function bind(){
 }
 theme();draw();
 installAppBackHandler();
+initLaunchSplash();
 const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerAction.style.display='none';legacyComposerAction.onclick=()=>setComposer(true)}
 
 </script>
