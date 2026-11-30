@@ -355,6 +355,32 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Set Android status bar to Alkhiyam blue
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/src/main/res/values/styles.xml")
+          if not path.is_file():
+              raise SystemExit("ERROR: Android styles.xml was not generated.")
+          source = path.read_text(encoding="utf-8")
+          items = (
+              '        <item name="android:statusBarColor">#087bea</item>\n'
+              '        <item name="android:windowLightStatusBar">false</item>'
+          )
+          names = ("AppTheme", "AppTheme.NoActionBar", "AppTheme.NoActionBarLaunch")
+          for name in names:
+              pattern = r'(<style\s+name="' + re.escape(name) + r'"[^>]*>)'
+              source, count = re.subn(pattern, lambda match: match.group(1) + "\n" + items, source, count=1)
+              if count != 1:
+                  raise SystemExit(f"ERROR: Could not patch Android theme {name}.")
+          if source.count('android:statusBarColor') < 3:
+              raise SystemExit("ERROR: Not all Android themes received the blue status bar.")
+          path.write_text(source, encoding="utf-8")
+          print("Android status bar set to #087bea with white icons.")
+          PY
+
       - name: Add Android microphone permissions
         shell: bash
         run: |
