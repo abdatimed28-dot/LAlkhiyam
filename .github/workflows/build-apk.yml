@@ -208,6 +208,12 @@ jobs:
           if "innerHTML={home," in dispatcher and "}[S.tab]||home()" in dispatcher:
               raise SystemExit("ERROR: draw() contains a function-reference rendering regression.")
           print("Verified the view dispatcher invokes a render function instead of printing its source.")
+          if '<header id="brandbar">' not in html:
+              raise SystemExit("ERROR: The tent-inspired brand header is missing.")
+          if 'src="assets/brand-icon.png"' not in html or "overflow-x:hidden" not in html:
+              raise SystemExit("ERROR: The official brand mark or phone-width overflow lock is missing.")
+          if "navigator.mediaDevices.getUserMedia" not in html or "function recordVoiceComment(" not in html:
+              raise SystemExit("ERROR: Voice comment recording is not wired.")
           PY
 
       - name: Runtime smoke test for app startup
@@ -262,7 +268,12 @@ jobs:
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
           }
-          console.log("Runtime startup passed: home feed, collapsed composer, six navigation tabs including profile, and main action button initialized.");
+          vm.runInContext('go("profile")', context);
+          if (!elements.get("#v").innerHTML.includes("منشوراتي")) {
+            throw new Error("Direct profile navigation did not render the personal profile.");
+          }
+          vm.runInContext('go("home")', context);
+          console.log("Runtime startup passed: home, profile navigation, collapsed composer, six bottom tabs, and main action button.");
           JS
 
       - name: Install dependencies
@@ -293,6 +304,8 @@ jobs:
                   raise SystemExit("ERROR: Failed to declare microphone permissions.")
           print("Declared RECORD_AUDIO and MODIFY_AUDIO_SETTINGS for voice comments.")
           PY
+          grep -q 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.MODIFY_AUDIO_SETTINGS' android/app/src/main/AndroidManifest.xml
 
       - name: Generate Android app icons
         run: npx capacitor-assets generate --android --iconBackgroundColor '#2fb800' --iconBackgroundColorDark '#0a6b2a'
