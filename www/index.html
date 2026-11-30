@@ -296,6 +296,12 @@ if(!S.demoSeeded){
 }
 if(!S.nid||S.nid<200)S.nid=200;
 
+if(!Array.isArray(S.myListings))S.myListings=[];
+if(!Array.isArray(S.myGroups))S.myGroups=[];
+if(!Array.isArray(S.myPages))S.myPages=[];
+if(!Array.isArray(S.myEvents))S.myEvents=[];
+if(!Array.isArray(S.likedReels))S.likedReels=[];
+if(!Array.isArray(S.myStories))S.myStories=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
@@ -326,7 +332,7 @@ function home(){const q=($('#q')||{value:''}).value.trim();
  <div class="demo-note">نسخة عرض تجريبية: حسابات وصور ومنشورات نموذجية. محتوى أعضائك سيظهر هنا بعد ربط الخادم.</div>
  <div class="c"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>\${ic('plus',22)}</b>أضف قصة</div>\${FR.map((f,i)=>\`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('\${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="\${f.id}" data-story="\${esc(f.n)}"><b><img src="\${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>\${esc(f.n.split(' ')[0])}</div>\`).join('')}</div></div>
  <div class="c"><div class="row" style="align-items:flex-start">\${av(0)}<textarea id="nt" rows="2" placeholder="بماذا تفكر يا \${esc(S.me.n)}؟" style="resize:none"></textarea></div><div id="pv"></div>
- <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">\${ic('image',18)}صور<input type="file" id="nfile" accept="image/*" multiple hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select></div><button class="btn" id="pub">نشر</button></div></div>
+ <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">\${ic('image',18)}صور<input type="file" id="nfile" accept="image/*" multiple hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select><select id="post-audience" aria-label="جمهور المنشور"><option>عام</option><option>الأصدقاء</option><option>أنا فقط</option></select></div><button class="btn" id="pub">نشر</button></div></div>
  <div class="feed-tools"><button data-feed="latest" class="\${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="\${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="\${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
  \${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}\`}
 function friends(){const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id));
@@ -352,20 +358,20 @@ function menu(){
 }
 function saved(){
  const posts=S.posts.filter(p=>S.saved.includes(p.id));
- const products=MARKET_ITEMS.filter(x=>S.savedMarket.includes(x.id));
+ const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.includes(x.id));
  return \`<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>\${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">\${products.map(x=>\`<div class="market-item"><img src="\${x.img}" alt=""><div style="flex:1"><b>\${esc(x.n)}</b><div class="price">\${x.price}</div><small>\${x.where}</small></div></div>\`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>\`;
 }
 function groups(){
- return \`<div class="feed-title"><b>المجموعات</b><span>مجتمعات تجمع المهتمين</span></div><div class="c"><p class="mu">انضم إلى مجموعة، وشارك النقاشات والمنشورات مع أصحاب الاهتمامات المشتركة.</p><button class="btn" id="create-group">إنشاء مجموعة</button></div><div class="group-list">\${GROUPS.map(g=>{const joined=S.joinedGroups.includes(g.id);return \`<div class="group-item"><img src="\${g.img}" alt="" style="width:78px;height:78px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>\${g.n}</b><small>\${g.desc}</small><small>\${g.members} عضو</small></div><button class="btn \${joined?'g':''}" data-join="\${g.id}">\${joined?'انضممت':'انضمام'}</button></div>\`}).join('')}</div>\`;
+ return \`<div class="feed-title"><b>المجموعات</b><span>مجتمعات تجمع المهتمين</span></div><div class="c"><p class="mu">انضم إلى مجموعة، وشارك النقاشات والمنشورات مع أصحاب الاهتمامات المشتركة.</p><button class="btn" id="create-group">إنشاء مجموعة</button></div><div class="group-list">\${GROUPS.concat(S.myGroups).map(g=>{const joined=S.joinedGroups.includes(g.id);return \`<div class="group-item"><img src="\${g.img}" alt="" style="width:78px;height:78px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>\${g.n}</b><small>\${g.desc}</small><small>\${g.members} عضو</small></div><button class="btn \${joined?'g':''}" data-join="\${g.id}">\${joined?'انضممت':'انضمام'}</button></div>\`}).join('')}</div>\`;
 }
 function pages(){
- return \`<div class="feed-title"><b>الصفحات</b><span>جهات ومشروعات ومبدعون</span></div><div class="page-list">\${PAGES.map(p=>{const on=S.followedPages.includes(p.id);return \`<div class="page-item"><img src="\${p.img}" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:50%"><div style="flex:1"><b>\${p.n}</b><small>\${p.cat} · \${p.followers} متابع</small></div><button class="btn \${on?'g':''}" data-follow="\${p.id}">\${on?'تتابع':'متابعة'}</button></div>\`}).join('')}</div><div class="c"><button class="btn g" id="create-page">إنشاء صفحة</button></div>\`;
+ return \`<div class="feed-title"><b>الصفحات</b><span>جهات ومشروعات ومبدعون</span></div><div class="page-list">\${PAGES.concat(S.myPages).map(p=>{const on=S.followedPages.includes(p.id);return \`<div class="page-item"><img src="\${p.img}" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:50%"><div style="flex:1"><b>\${p.n}</b><small>\${p.cat} · \${p.followers} متابع</small></div><button class="btn \${on?'g':''}" data-follow="\${p.id}">\${on?'تتابع':'متابعة'}</button></div>\`}).join('')}</div><div class="c"><button class="btn g" id="create-page">إنشاء صفحة</button></div>\`;
 }
 function events(){
- return \`<div class="feed-title"><b>الفعاليات</b><span>اكتشف ما يحدث حولك</span></div><div class="event-list">\${EVENTS.map(e=>{const on=S.rsvps.includes(e.id);return \`<div class="event-item" style="align-items:flex-start"><img src="\${e.img}" alt="" style="width:104px;height:112px;object-fit:cover;border-radius:13px"><div style="flex:1"><b>\${e.n}</b><small>\${e.when}</small><small>\${e.where}</small><button class="btn \${on?'g':''}" style="margin-top:8px" data-rsvp="\${e.id}">\${on?'مهتم':'سأهتم'}</button></div></div>\`}).join('')}</div><div class="c"><p class="mu">يمكنك لاحقاً إنشاء فعالية عامة أو خاصة ودعوة الأصدقاء.</p><button class="btn" id="create-event">إنشاء فعالية</button></div>\`;
+ return \`<div class="feed-title"><b>الفعاليات</b><span>اكتشف ما يحدث حولك</span></div><div class="event-list">\${EVENTS.concat(S.myEvents).map(e=>{const on=S.rsvps.includes(e.id);return \`<div class="event-item" style="align-items:flex-start"><img src="\${e.img}" alt="" style="width:104px;height:112px;object-fit:cover;border-radius:13px"><div style="flex:1"><b>\${e.n}</b><small>\${e.when}</small><small>\${e.where}</small><button class="btn \${on?'g':''}" style="margin-top:8px" data-rsvp="\${e.id}">\${on?'مهتم':'سأهتم'}</button></div></div>\`}).join('')}</div><div class="c"><p class="mu">يمكنك لاحقاً إنشاء فعالية عامة أو خاصة ودعوة الأصدقاء.</p><button class="btn" id="create-event">إنشاء فعالية</button></div>\`;
 }
 function marketplace(){
- return \`<div class="feed-title"><b>السوق</b><span>اكتشف وبيع واشتَرِ بالقرب منك</span></div><div class="c"><input id="market-q" placeholder="ابحث عن هاتف، أثاث، سيارة..."><div class="tabs" style="margin-top:10px"><button class="on">الكل</button><button>إلكترونيات</button><button>منزل</button><button>مركبات</button></div><p class="mu">أسعار وأمثلة تجريبية بالأوقية الجديدة. التواصل محلي داخل النموذج.</p><button class="btn" id="sell-item">إضافة إعلان</button></div><div class="market-list" id="market-results">\${MARKET_ITEMS.map(x=>\`<div class="market-item" data-market-item="\${x.id}"><img src="\${x.img}" alt="\${esc(x.n)}"><div style="flex:1;min-width:0"><b>\${x.n}</b><div class="price">\${x.price}</div><small class="muted">\${x.where}</small><div class="row" style="margin-top:8px"><button class="btn" data-seller="1">مراسلة البائع</button><button class="btn g" data-msave="\${x.id}">\${S.savedMarket.includes(x.id)?'محفوظ':'حفظ'}</button></div></div></div>\`).join('')}</div>\`;
+ return \`<div class="feed-title"><b>السوق</b><span>اكتشف وبيع واشتَرِ بالقرب منك</span></div><div class="c"><input id="market-q" placeholder="ابحث عن هاتف، أثاث، سيارة..."><div class="tabs" style="margin-top:10px"><button class="on">الكل</button><button>إلكترونيات</button><button>منزل</button><button>مركبات</button></div><p class="mu">أسعار وأمثلة تجريبية بالأوقية الجديدة. التواصل محلي داخل النموذج.</p><button class="btn" id="sell-item">إضافة إعلان</button></div><div class="market-list" id="market-results">\${MARKET_ITEMS.concat(S.myListings).map(x=>\`<div class="market-item" data-market-item="\${x.id}"><img src="\${x.img}" alt="\${esc(x.n)}"><div style="flex:1;min-width:0"><b>\${x.n}</b><div class="price">\${x.price}</div><small class="muted">\${x.where}</small><div class="row" style="margin-top:8px"><button class="btn" data-seller="1">مراسلة البائع</button><button class="btn g" data-msave="\${x.id}">\${S.savedMarket.includes(x.id)?'محفوظ':'حفظ'}</button></div></div></div>\`).join('')}</div>\`;
 }
 function reels(){
  const items=[
@@ -389,39 +395,105 @@ function profile(){const mine=S.posts.filter(p=>p.u===0),sv=S.posts.filter(p=>S.
  <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع"></button></div></div></div>
  <h3 style="margin:6px 4px">منشوراتي</h3>${mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>'}
  <h3 style="margin:6px 4px">المحفوظات</h3>${sv.map(post).join('')||'<div class="c mu">لا توجد منشورات محفوظة.</div>'}`}
-function openStory(s){const d=document.createElement('div');d.className='sv';d.style.backgroundImage="linear-gradient(#07140acc,#07140aee),url('"+photo(Number(s.dataset.id)||0)+"')";d.style.backgroundSize='cover';d.innerHTML='<div class="bar"></div><div><b style="overflow:hidden;padding:0"><img src="'+photo(Number(s.dataset.id)||0)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>'+esc(s.dataset.story)+'</div>';const x=()=>d.remove();d.onclick=x;document.body.append(d);setTimeout(x,3000)}
+function compressPhoto(file,maxWidth=900,quality=.72){
+ return new Promise(resolve=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,maxWidth/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',quality))};
+  img.onerror=()=>{URL.revokeObjectURL(url);resolve('')};img.src=url;
+ });
+}
+function openStory(s){
+ const id=Number(s.dataset.id)||0;
+ if(id===0&&!S.myStories.length){
+  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';
+  picker.onchange=async()=>{const file=picker.files[0];if(!file)return;const img=await compressPhoto(file,1080,.78);if(!img){toast('تعذر قراءة الصورة');return}S.myStories.push({img,text:'قصتي',time:'الآن'});save();openStory({dataset:{id:'0',story:S.me.n}})};
+  picker.click();return;
+ }
+ const owner=id===0?S.me.n:U(id).n;
+ const list=id===0?S.myStories:(STORY_MEDIA[id]||[{img:photo(id),text:''}]);
+ if(!list.length)return;
+ const d=document.createElement('div');d.className='story-screen';
+ let index=0,timer=null,closed=false,startX=0,startY=0;
+ function close(){if(closed)return;closed=true;clearTimeout(timer);document.removeEventListener('keydown',keys);d.remove()}
+ function next(){if(index<list.length-1){index++;render()}else close()}
+ function prev(){if(index>0){index--;render()}else close()}
+ function keys(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key==='Escape')close()}
+ function render(){
+  clearTimeout(timer);
+  const item=list[index],src=item.img||photo(id),caption=item.text||'';
+  d.innerHTML=\`<img class="story-photo" src="\${src}" alt="قصة \${esc(owner)}"><div class="story-shade"></div>
+   <div class="story-bars">\${list.map((x,i)=>\`<span class="story-seg \${i<index?'done':''}"><i style="\${i===index?'animation:story-progress 5.8s linear forwards':''}"></i></span>\`).join('')}</div>
+   <div class="story-head">\${av(id)}<span><b>\${esc(owner)}</b><small>\${esc(item.time||'منذ قليل')}</small></span>\${id===0?\`<button class="story-add" aria-label="إضافة قصة">＋</button>\`:''}</div>
+   <button class="story-close" aria-label="إغلاق">×</button>
+   <button class="story-hit prev" aria-label="القصة السابقة"></button><button class="story-hit next" aria-label="القصة التالية"></button>
+   \${caption?\`<div class="story-caption">\${esc(caption)}</div>\`:''}\`;
+  d.querySelector('.story-close').onclick=close;
+  d.querySelector('.story-hit.prev').onclick=prev;
+  d.querySelector('.story-hit.next').onclick=next;
+  const add=d.querySelector('.story-add');if(add)add.onclick=()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=async()=>{const file=picker.files[0];if(!file)return;const img=await compressPhoto(file,1080,.78);if(img){S.myStories.push({img,text:'قصتي',time:'الآن'});save();list.push(S.myStories[S.myStories.length-1]);index=list.length-1;render()}};picker.click()};
+  timer=setTimeout(next,5800);
+ }
+ d.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;startY=e.changedTouches[0].clientY},{passive:true});
+ d.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();}else if(dy>100)close()},{passive:true});
+ d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('story-photo')){const x=e.clientX;if(x>d.clientWidth*.58)next();else if(x<d.clientWidth*.42)prev()}});
+ document.addEventListener('keydown',keys);document.body.append(d);render();
+}
 function draw(){nav();$('#v').innerHTML={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings}[S.tab]||home();theme();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
-function bind(){const v=$('#v');
+function bind(){
+ const v=$('#v');
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
- v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const p=find(b),a=b.dataset.a;
-  if(a==='like')react(p,p.my?p.my:'أعجبني');
+ v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+ v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';save();draw()});
+ v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  const p=find(b),a=b.dataset.a;
+  if(a==='like')react(p,p.my||'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
-  else if(a==='sh'){p.sh++;S.posts.unshift({id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:p.i,img:p.img||'',rx:{},my:null,c:[],sh:0,ts:'الآن'});save();toast('تمت المشاركة على صفحتك');draw()}
+  else if(a==='sh'){p.sh++;S.posts.unshift({id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],rx:{},my:null,c:[],sh:0,ts:'الآن',audience:S.privacy.defaultAudience});save();toast('تمت المشاركة على صفحتك');draw()}
   else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){p.c.push({u:0,t:i.value.trim()});save();draw()}}
-  else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}});
- v.querySelectorAll('article').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a.querySelector('.row'));if(!p.my)react(p,'أحببته')});
+  else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}
+ });
+ v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.nextElementSibling.click()});
- const nf=$('#nfile');if(nf)nf.onchange=()=>{const f=nf.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,640/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);window._img=c.toDataURL('image/jpeg',.72);$('#pv').innerHTML='<img class="thumb" alt="معاينة" src="'+window._img+'">'};im.src=URL.createObjectURL(f)};
- const pub=$('#pub');if(pub)pub.onclick=()=>{const t=$('#nt').value.trim(),f=$('#nf').value;if(!t&&!window._img){toast('اكتب شيئاً أو أرفق صورة قبل النشر');return}
-  S.posts.unshift({id:S.nid++,u:0,t:t+(f?'\n— يشعر بأنه '+f:''),i:0,img:window._img||'',rx:{},my:null,c:[],sh:0,ts:'الآن'});window._img='';save();toast('تم النشر');draw()};
- v.querySelectorAll('[data-story]').forEach(s=>s.onclick=()=>openStory(s));
- v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.friends.push(i);save();draw()});
+ const nf=$('#nfile');if(nf)nf.onchange=async()=>{const files=[...(nf.files||[])].slice(0,4);if(!files.length)return;window._imgs=(await Promise.all(files.map(x=>compressPhoto(x)))).filter(Boolean);$('#pv').innerHTML=window._imgs.map(src=>'<img class="thumb" alt="معاينة" src="'+src+'">').join('');};
+ const pub=$('#pub');if(pub)pub.onclick=()=>{const t=$('#nt').value.trim(),feeling=$('#nf').value,imgs=window._imgs||[];if(!t&&!imgs.length){toast('اكتب شيئاً أو أرفق صورة قبل النشر');return}
+  S.posts.unshift({id:S.nid++,u:0,t:t+(feeling?'\n— يشعر بأنه '+feeling:''),i:0,img:imgs[0]||'',imgs,rx:{},my:null,c:[],sh:0,ts:'الآن',audience:($('#post-audience')||{}).value||S.privacy.defaultAudience});window._imgs=[];save();toast('تم النشر على صفحتك');draw()};
+ v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
+ v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
- v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S.friends.push(+b.dataset.add);toast('تمت الإضافة');save();draw()});
+ v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i))S.friends.push(i);toast('تمت الإضافة');save();draw()});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.friends=S.friends.filter(x=>x!=b.dataset.rm);save();draw()});
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.msg;go('chat')});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;save();draw()});
- const ms=$('#ms');if(ms){const send=()=>{const i=$('#mi'),t=i.value.trim();if(!t)return;const id=S.chat;(S.chats[id]=S.chats[id]||[]).push({f:0,t});window._typ=id;save();draw();
-  setTimeout(()=>{window._typ=null;S.chats[id].push({f:1,t:['ممتاز!','أكيد، نتحدث لاحقاً','شكراً لك','ما شاء الله'][Math.floor(Math.random()*4)]});save();if(S.tab==='chat'&&S.chat===id)draw()},1400)};
-  ms.onclick=send;$('#mi').onkeydown=e=>{if(e.key==='Enter')send()}}
- const ed=$('#ed');if(ed)ed.onclick=()=>{const n=prompt('اسمك:',S.me.n);if(n===null)return;const b=prompt('نبذة عنك:',S.me.bio);
-  if(n.trim())S.me.n=n.trim().slice(0,30);if(b!==null)S.me.bio=b.slice(0,80);save();draw()}}
+ v.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const id=+b.dataset.join;S.joinedGroups.includes(id)?S.joinedGroups=S.joinedGroups.filter(x=>x!==id):S.joinedGroups.push(id);save();draw()});
+ v.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>{const id=+b.dataset.follow;S.followedPages.includes(id)?S.followedPages=S.followedPages.filter(x=>x!==id):S.followedPages.push(id);save();draw()});
+ v.querySelectorAll('[data-rsvp]').forEach(b=>b.onclick=()=>{const id=+b.dataset.rsvp;S.rsvps.includes(id)?S.rsvps=S.rsvps.filter(x=>x!==id):S.rsvps.push(id);save();draw()});
+ v.querySelectorAll('[data-msave]').forEach(b=>b.onclick=()=>{const id=+b.dataset.msave;S.savedMarket.includes(id)?S.savedMarket=S.savedMarket.filter(x=>x!==id):S.savedMarket.push(id);save();draw()});
+ v.querySelectorAll('[data-seller]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.seller;go('chat')});
+ v.querySelectorAll('[data-reel-like]').forEach(b=>b.onclick=()=>{const id=+b.dataset.reelLike;S.likedReels.includes(id)?S.likedReels=S.likedReels.filter(x=>x!==id):S.likedReels.push(id);b.classList.toggle('on',S.likedReels.includes(id));save()});
+ v.querySelectorAll('[data-reel-comment]').forEach(b=>b.onclick=()=>{const t=prompt('اكتب تعليقك على المقطع:');if(t&&t.trim())toast('تم حفظ تعليقك محلياً في العرض التجريبي')});
+ v.querySelectorAll('[data-reel-share]').forEach(b=>b.onclick=()=>{toast('يمكن إضافة مشاركة المقاطع عند ربط الحسابات والخادم')});
+ const ms=$('#ms');if(ms){const send=()=>{const i=$('#mi'),t=i.value.trim();if(!t)return;const id=S.chat;(S.chats[id]=S.chats[id]||[]).push({f:0,t});window._typ=id;save();draw();setTimeout(()=>{window._typ=null;S.chats[id].push({f:1,t:['وصلت رسالتك!','شكراً لك، سعيد بالتواصل','ما شاء الله','أراك لاحقاً'][Math.floor(Math.random()*4)]});save();if(S.tab==='chat'&&S.chat===id)draw()},1400)};ms.onclick=send;$('#mi').onkeydown=e=>{if(e.key==='Enter')send()}}
+ const ed=$('#ed');if(ed)ed.onclick=()=>{const n=prompt('اسمك:',S.me.n);if(n===null)return;const bio=prompt('نبذة عنك:',S.me.bio);if(n.trim())S.me.n=n.trim().slice(0,30);if(bio!==null)S.me.bio=bio.slice(0,80);save();draw()};
+ const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;save();toast('تم حفظ خصوصية المنشورات')};
+ const toggle=$('#toggle-messages');if(toggle)toggle.onclick=()=>{S.privacy.allowMessages=!S.privacy.allowMessages;save();draw()};
+ const marketQ=$('#market-q');if(marketQ)marketQ.oninput=()=>{const q=marketQ.value.toLowerCase();v.querySelectorAll('[data-market-item]').forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?'flex':'none'})};
+ const addInterest=$('#add-interest');if(addInterest)addInterest.onclick=()=>{const input=$('#interest-input'),val=input.value.trim();if(val&&!S.interests.includes(val)){S.interests.push(val);save();draw()}};
+ const addNot=$('#add-notinterest');if(addNot)addNot.onclick=()=>{const input=$('#notinterest-input'),val=input.value.trim();if(val&&!S.notInterests.includes(val)){S.notInterests.push(val);save();draw()}};
+ v.querySelectorAll('[data-interest-del]').forEach(b=>b.onclick=()=>{S.interests.splice(+b.dataset.interestDel,1);save();draw()});
+ v.querySelectorAll('[data-notinterest-del]').forEach(b=>b.onclick=()=>{S.notInterests.splice(+b.dataset.notinterestDel,1);save();draw()});
+ const groupBtn=$('#create-group');if(groupBtn)groupBtn.onclick=()=>{const n=prompt('اسم المجموعة الجديدة:');if(n&&n.trim()){S.myGroups.push({id:Date.now(),n:n.trim(),desc:'مجموعة تجريبية أنشأتها',members:'1 عضو',img:DEMO_PHOTOS.friends});save();draw()}};
+ const pageBtn=$('#create-page');if(pageBtn)pageBtn.onclick=()=>{const n=prompt('اسم الصفحة:');if(n&&n.trim()){S.myPages.push({id:Date.now(),n:n.trim(),cat:'صفحة جديدة',followers:'1 متابع',img:photo(0)});save();draw()}};
+ const eventBtn=$('#create-event');if(eventBtn)eventBtn.onclick=()=>{const n=prompt('اسم الفعالية:');if(n&&n.trim()){S.myEvents.push({id:Date.now(),n:n.trim(),where:'الموقع يحدد لاحقاً',when:'موعد يحدد لاحقاً',img:DEMO_PHOTOS.friends});save();draw()}};
+ const sell=$('#sell-item');if(sell)sell.onclick=()=>{const n=prompt('اسم المنتج أو السلعة:');if(n&&n.trim()){const price=prompt('السعر بالأوقية الجديدة:','5000');S.myListings.push({id:Date.now(),n:n.trim(),price:(price||'السعر غير محدد')+' أوقية جديدة',where:'نواكشوط',img:DEMO_PHOTOS.market});save();draw()}};
+ const report=$('#report-problem');if(report)report.onclick=()=>{const t=prompt('اكتب وصف المشكلة:');if(t)toast('شكراً، سُجلت الملاحظة على هذا الجهاز')};
+ const logout=$('#logout');if(logout)logout.onclick=()=>{if(confirm('الخروج من العرض التجريبي؟')){S.tab='home';toast('تم الخروج التجريبي');draw()}};
+}
 theme();draw();
 $('#fab').innerHTML=ic('plus',24);$('#fab').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nt')&&$('#nt').focus(),350)};
 const sp=$('#splash'),enter=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)};sp.onclick=enter;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')enter()};sp.focus();
