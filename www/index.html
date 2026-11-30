@@ -364,6 +364,10 @@ main,#v{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
  #nv button{font-size:10px}
 }
 
+
+.photo-viewer{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#020705f5;padding:18px}
+.photo-viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.photo-viewer-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);inset-inline-end:14px;width:42px;height:42px;border-radius:50%;background:#ffffff22;color:#fff;font-size:28px;z-index:1}
 </style>
 </head>
 <body>
@@ -481,6 +485,7 @@ const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile'
 window._pageStack=window._pageStack&&window._pageStack.length?window._pageStack:[S.tab||'home'];
 function go(t,options={}){
  if(!t)return;
+ if(S.tab==='live'&&t!=='live')stopLivePreview();
  const root=!!options.root;
  if(root)window._pageStack=[t];
  else if(window._pageStack[window._pageStack.length-1]!==t)window._pageStack.push(t);
@@ -489,7 +494,7 @@ function go(t,options={}){
  if(t==='notifs')S.notifs.forEach(n=>n.r=1);
  save();draw();
  const view=$('#v');if(view&&view.animate)view.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
- window.scrollTo({top:0,behavior:'instant'});
+ window.scrollTo({top:0,behavior:'auto'});
 }
 
 function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
@@ -664,6 +669,20 @@ function draw(){nav();const views={home,friends,chat,notifs,profile,search,menu,
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
+function stopLivePreview(){
+ if(window._liveStream){window._liveStream.getTracks().forEach(t=>t.stop());window._liveStream=null}
+ const v=$('#live-preview');if(v){v.srcObject=null;v.hidden=true}
+ const start=$('#live-start'),stop=$('#live-stop');if(start)start.disabled=false;if(stop)stop.disabled=true;
+}
+function openPhotoViewer(src){
+ if(!src)return;
+ const d=document.createElement('div');d.className='photo-viewer';
+ d.innerHTML='<button class="photo-viewer-close" aria-label="إغلاق">×</button><img alt="عرض الصورة" src="'+esc(src)+'">';
+ const close=()=>{if(window._activeOverlayClose===close)window._activeOverlayClose=null;d.remove()};
+ d.querySelector('.photo-viewer-close').onclick=close;
+ d.onclick=e=>{if(e.target===d)close()};
+ window._activeOverlayClose=close;document.body.append(d);
+}
 function setComposer(open){const layer=$('#compose-layer');if(!layer)return;layer.classList.toggle('open',!!open);layer.setAttribute('aria-hidden',open?'false':'true');if(open){window._activeOverlayClose=()=>setComposer(false);const field=$('#nt');if(field)field.focus()}else if(window._activeOverlayClose)window._activeOverlayClose=null}
 async function recordVoiceComment(button,p){
  if(window._voiceSession&&window._voiceSession.postId===p.id){try{window._voiceSession.recorder.stop()}catch(e){}return}
@@ -709,6 +728,7 @@ async function recordVoiceComment(button,p){
  }
 }
 function handleAppBack(){
+ if(S.tab==='live')stopLivePreview();
  if(window._activeOverlayClose){const close=window._activeOverlayClose;window._activeOverlayClose=null;try{close()}catch(e){}return}
  const composer=$('#compose-layer');if(composer&&composer.classList.contains('open')){setComposer(false);return}
  if(window._pageStack&&window._pageStack.length>1){
@@ -734,10 +754,12 @@ function installAppBackHandler(){
  const cap=window.Capacitor;
  if(cap&&typeof cap.registerPlugin==='function'){
   try{
-   const app=cap.registerPlugin('App');
-   window._alkhiyamApp=app;
-   const listener=app.addListener('backButton',handleAppBack);
-   if(listener&&typeof listener.catch==='function')listener.catch(()=>document.addEventListener('backbutton',handleAppBack));
+   const app=typeof cap.registerPlugin==='function'?cap.registerPlugin('App'):(cap.Plugins&&cap.Plugins.App);
+   if(app&&typeof app.addListener==='function'){
+    window._alkhiyamApp=app;
+    const listener=app.addListener('backButton',handleAppBack);
+    if(listener&&typeof listener.catch==='function')listener.catch(()=>document.addEventListener('backbutton',handleAppBack));
+   }else document.addEventListener('backbutton',handleAppBack);
   }catch(error){document.addEventListener('backbutton',handleAppBack)}
  }else document.addEventListener('backbutton',handleAppBack);
  if(window.history&&window.addEventListener){
@@ -756,6 +778,8 @@ function bind(){
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];save();draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;save();draw()});
  v.querySelectorAll('[data-profile-section]').forEach(b=>b.onclick=()=>{S.profileSection=b.dataset.profileSection;save();draw()});
+ v.querySelectorAll('[data-photo-view]').forEach(b=>b.onclick=()=>openPhotoViewer(b.dataset.photoView));
+ v.querySelectorAll('.post-grid img').forEach(img=>{img.style.cursor='zoom-in';img.onclick=()=>openPhotoViewer(img.src)});
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const p=find(b),a=b.dataset.a;
   if(a==='voice'){recordVoiceComment(b,p);return}
@@ -802,7 +826,7 @@ function bind(){
  const sell=$('#sell-item');if(sell)sell.onclick=()=>{const n=prompt('اسم المنتج أو السلعة:');if(n&&n.trim()){const price=prompt('السعر بالأوقية الجديدة:','5000');S.myListings.push({id:Date.now(),n:n.trim(),price:(price||'السعر غير محدد')+' أوقية جديدة',where:'نواكشوط',img:DEMO_PHOTOS.market});save();draw()}};
  const liveStart=$('#live-start'),liveStop=$('#live-stop'),livePreview=$('#live-preview');
  if(liveStart&&livePreview){liveStart.onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة في هذا الإصدار');return}try{window._liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});livePreview.srcObject=window._liveStream;livePreview.hidden=false;liveStart.disabled=true;liveStop.disabled=false;toast('هذه معاينة محلية فقط وليست بثاً عاماً')}catch(e){toast('اسمح للخيام باستخدام الكاميرا والميكروفون')}}}
- if(liveStop)liveStop.onclick=()=>{if(window._liveStream)window._liveStream.getTracks().forEach(t=>t.stop());window._liveStream=null;if(livePreview){livePreview.srcObject=null;livePreview.hidden=true}if(liveStart)liveStart.disabled=false;liveStop.disabled=true};
+ if(liveStop)liveStop.onclick=stopLivePreview;
  const pickReel=$('#pick-reel'),reelFile=$('#reel-file');if(pickReel&&reelFile){pickReel.onclick=()=>reelFile.click();reelFile.onchange=()=>{const file=reelFile.files[0];if(!file)return;const url=URL.createObjectURL(file),card=document.createElement('article');card.className='reel-card';card.innerHTML='<video controls autoplay playsinline loop></video><span class="reel-video-label">معاينة من هاتفك</span><div class="reel-copy"><b>مقطعك</b><p>'+esc(file.name)+'</p><small>معاينة محلية؛ لم يُرفع إلى خادم</small></div>';card.querySelector('video').src=url;const list=v.querySelector('.reel-list');if(list)list.prepend(card);toast('تم فتح معاينة الفيديو على هاتفك')}}
  const report=$('#report-problem');if(report)report.onclick=()=>{const t=prompt('اكتب وصف المشكلة:');if(t)toast('شكراً، سُجلت الملاحظة على هذا الجهاز')};
  const logout=$('#logout');if(logout)logout.onclick=()=>{if(confirm('الخروج من العرض التجريبي؟')){S.tab='home';toast('تم الخروج التجريبي');draw()}};
