@@ -93,61 +93,6 @@ h3{font-weight:600;font-size:16px;margin-bottom:6px}
 .sv .bar::after{content:"";display:block;height:100%;background:#fff;animation:fill 3s linear forwards}
 @keyframes fill{from{width:0}to{width:100%}}
 .toast{position:fixed;bottom:92px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#1d1b2e;color:#fff;padding:9px 20px;border-radius:20px;z-index:20;font-size:14px}
-
-/* Alkhiyam UX refresh: edge-to-edge feed, calm palette, full-width bottom navigation */
-:root{--bg:#f6faf6;--card:#fff;--solid:#fff;--tx:#142119;--mu:#68766d;--pr:#168a1f;--pr2:#168a1f;--bl:#399bd0;--bd:#e3ece5;--hv:#f0f6f1;--g:#168a1f;--ov:#ffffff}
-:root[data-theme="dark"]{--bg:#09150d;--card:#102117;--solid:#102117;--tx:#edf6ef;--mu:#a2b5a7;--pr:#63c76a;--pr2:#63c76a;--bl:#76bde8;--bd:#263c2d;--hv:#17291d;--g:#238b31;--ov:#07140a}
-body{background:var(--bg);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));min-height:100dvh}
-#bg{display:none}
-header{position:sticky;top:0;z-index:5;background:var(--solid);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:6px 14px;min-height:54px}
-.logo{font-size:19px;gap:7px}
-.logo span{background:none;-webkit-text-fill-color:var(--pr);color:var(--pr)}
-.sr{max-width:none}
-main{width:100%;max-width:none;margin:0;padding:0 0 16px;min-height:calc(100dvh - 130px)}
-#v{width:100%;min-height:100%}
-.c{background:transparent;backdrop-filter:none;border:0;border-radius:0;box-shadow:none;padding:15px 16px;margin:0;border-bottom:1px solid var(--bd)}
-article.c{background:var(--solid);padding:16px 16px 13px;border-bottom:1px solid var(--bd)}
-#v>.c{padding-inline:16px}
-h3{font-size:16px;margin-bottom:8px}
-nav{position:fixed;bottom:0;inset-inline:0;width:100%;max-width:none;margin:0;background:var(--solid);backdrop-filter:blur(18px) saturate(1.15);border:0;border-top:1px solid var(--bd);border-radius:0;box-shadow:0 -8px 26px #0a6b2a12;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:15}
-nav button{flex:1;min-width:0;min-height:48px;gap:3px;font-size:10.5px;color:var(--mu);padding:3px 0}
-nav button .ic{width:22px;height:22px}
-nav button.on{color:var(--pr);font-weight:600}
-nav button.on::after{bottom:-3px;width:20px;height:3px;background:var(--pr)}
-button{transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease,filter .2s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:active{transform:scale(.975);filter:brightness(.97)}
-.btn{background:var(--pr);color:#fff;border-radius:12px;padding:8px 15px;box-shadow:none;transition:transform .24s cubic-bezier(.2,.8,.2,1),background-color .2s ease}
-.btn:active{transform:translateY(1px) scale(.985)}
-.btn.g{background:var(--hv);color:var(--tx)}
-.acts{gap:2px;margin-top:12px;padding-top:7px}
-.acts button{min-height:44px;padding:8px 4px;border-radius:11px;font-size:12.5px;transition:background-color .18s ease,color .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
-.acts button:active{transform:scale(.97)}
-.acts .on{color:var(--pr)}
-.pt{font-size:16.5px;line-height:1.88;overflow-wrap:anywhere}
-.av{width:44px;height:44px;border-radius:50%;display:block;overflow:hidden;flex:none;padding:0;background:var(--hv);border:1px solid var(--bd);box-shadow:0 1px 2px #0000000a}
-.av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.av.pavt{width:96px;height:96px;margin:-48px auto 0;border:4px solid var(--solid);font-size:30px}
-.stories{gap:10px;padding:4px 0 9px}
-.st{width:88px;height:124px;border-radius:14px;box-shadow:none;border:1px solid #ffffff55;background-size:cover;background-position:center;justify-content:flex-end;padding:10px 7px;font-size:12px;text-shadow:0 1px 5px #000;isolation:isolate}
-.st::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#06140bd9,transparent 65%);z-index:-1}
-.st b{top:8px;width:46px;height:46px;border:2px solid #fff;background:#ffffff22}
-#fab{bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--pr);box-shadow:0 7px 18px #168a1f35}
-.pimg{border-radius:12px;background:var(--pr);opacity:1}
-.ph{border-radius:12px;margin:9px 0}
-.cover{height:150px;border-radius:0;background:var(--pr)}
-.pavt{border-color:var(--solid)}
-.fr{padding:12px 2px}
-.tabs{padding:4px 12px 8px;margin-bottom:4px}
-.tabs button{background:var(--solid);border:1px solid var(--bd)}
-.chat{height:calc(100dvh - 290px);min-height:220px}
-#nt{border:1px solid var(--bd);border-radius:14px;background:var(--hv);font-size:16px}
-.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px));border-radius:14px}
-.rx{border-radius:18px;box-shadow:0 8px 24px #00000012}
-@keyframes like-pop{0%{transform:scale(.82)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
-.pop svg{animation:like-pop .38s cubic-bezier(.2,.8,.2,1)}
-@media(max-width:380px){.acts button{font-size:11px;gap:3px}.acts .ic{width:17px;height:17px}.logo{font-size:17px}}
-@media(prefers-reduced-motion:reduce){button,.btn,.acts button{transition:none}.pop svg{animation:none}}
-
 </style>
 </head>
 <body>
@@ -182,9 +127,7 @@ if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home'
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
-const PIC={0:'https://randomuser.me/api/portraits/men/32.jpg',1:'https://randomuser.me/api/portraits/women/44.jpg',2:'https://randomuser.me/api/portraits/men/65.jpg',3:'https://randomuser.me/api/portraits/women/68.jpg',4:'https://randomuser.me/api/portraits/men/75.jpg',5:'https://randomuser.me/api/portraits/women/75.jpg',6:'https://randomuser.me/api/portraits/men/83.jpg'};
-const photo=id=>PIC[id]||PIC[0];
-const av=(id,x='')=>`<div class="av ${x} ${id&&[1,2,4].includes(id)?'live':''}"><img src="${photo(id)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`;
+const av=(id,x='')=>{const c=AV[id%5];return `<div class="av ${x} ${id&&[1,2,4].includes(id)?'live':''}" style="background:${c[0]};color:${c[1]}">${esc(ini(U(id).n))}</div>`};
 const tot=p=>Object.values(p.rx).reduce((a,b)=>a+b,0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';$('#th').innerHTML=ic(d?'sun':'moon',18)}
@@ -204,7 +147,7 @@ function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p);
  <div class="row" style="margin-top:8px"><input placeholder="اكتب تعليقاً..." data-ci><button class="btn" data-a="send">إرسال</button></div></article>`}
 function home(){const q=($('#q')||{value:''}).value.trim();
  const ps=S.posts.filter(p=>!q||p.t.includes(q)||U(p.u).n.includes(q));
- return `<div class="c"><div class="stories"><div class="st" style="background:var(--g)" data-story="قصتك"><b>${ic('plus',22)}</b>قصتك</div>${FR.slice(0,5).map((f,i)=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${photo(f.id)}')" data-id="${f.id}" data-story="${esc(f.n)}"><b aria-hidden="true"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
+ return `<div class="c"><div class="stories"><div class="st" style="background:var(--g)" data-story="قصتك"><b>${ic('plus',22)}</b>قصتك</div>${FR.slice(0,5).map((f,i)=>`<div class="st" style="background:linear-gradient(165deg,${COL[i]},${COL[(i+2)%6]})" data-story="${esc(f.n)}"><b>${esc(ini(f.n))}</b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="c"><div class="row" style="align-items:flex-start">${av(0)}<textarea id="nt" rows="2" placeholder="بماذا تفكر يا ${esc(S.me.n)}؟" style="resize:none"></textarea></div><div id="pv"></div>
  <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">${ic('image',18)}صورة<input type="file" id="nfile" accept="image/*" hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select></div><button class="btn" id="pub">نشر</button></div></div>
  ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}`}
@@ -223,7 +166,7 @@ function profile(){const mine=S.posts.filter(p=>p.u===0),sv=S.posts.filter(p=>S.
  <button class="btn" id="ed" style="margin-top:10px">تعديل الملف الشخصي</button></div></div>
  <h3 style="margin:6px 4px">منشوراتي</h3>${mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>'}
  <h3 style="margin:6px 4px">المحفوظات</h3>${sv.map(post).join('')||'<div class="c mu">لا توجد منشورات محفوظة.</div>'}`}
-function openStory(s){const d=document.createElement('div');d.className='sv';d.style.backgroundImage="linear-gradient(#07140acc,#07140aee),url('"+photo(Number(s.dataset.id)||0)+"')";d.style.backgroundSize='cover';d.innerHTML='<div class="bar"></div><div><b style="overflow:hidden;padding:0"><img src="'+photo(Number(s.dataset.id)||0)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>'+esc(s.dataset.story)+'</div>';const x=()=>d.remove();d.onclick=x;document.body.append(d);setTimeout(x,3000)}
+function openStory(s){const d=document.createElement('div');d.className='sv';d.style.background=s.style.background;d.innerHTML='<div class="bar"></div><div><b>'+(s.querySelector('b').textContent.trim()?esc(s.querySelector('b').textContent):ic('plus',40))+'</b>'+esc(s.dataset.story)+'</div>';const x=()=>d.remove();d.onclick=x;document.body.append(d);setTimeout(x,3000)}
 function draw(){nav();$('#v').innerHTML={home,friends,chat,notifs,profile}[S.tab]();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
