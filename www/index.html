@@ -156,6 +156,57 @@ button:active{transform:scale(.975);filter:brightness(.97)}
 .search-page{min-height:calc(100dvh - 120px)}
 .search-page>input{margin-top:8px;min-height:46px;border-radius:14px}
 nav button{min-width:0}
+
+/* Social network feature surfaces */
+.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}
+.hub-tile{border:1px solid var(--bd);border-radius:16px;background:var(--solid);padding:16px 12px;display:flex;align-items:center;gap:12px;min-height:74px;text-align:right}
+.hub-tile .hub-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--hv);color:var(--pr);flex:none}
+.hub-tile b{font-size:14px;display:block}.hub-tile small{display:block;color:var(--mu);font-size:11px}
+.demo-note{padding:9px 14px;background:var(--hv);border-bottom:1px solid var(--bd);font-size:11px;color:var(--mu)}
+.post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:10px -16px 0;overflow:hidden}
+.post-grid.one{grid-template-columns:1fr}
+.post-grid img{display:block;width:100%;height:210px;object-fit:cover;background:var(--hv)}
+.post-grid.three img:first-child{grid-row:span 2;height:423px}
+.post-grid.four img{height:165px}
+.post-grid img:only-child{height:auto;max-height:440px;object-fit:cover}
+.post-meta-demo{font-size:10px;color:var(--mu);font-weight:400}
+.feed-tools{display:flex;gap:8px;overflow-x:auto;padding:8px 16px}
+.feed-tools button{white-space:nowrap;border:1px solid var(--bd);border-radius:18px;padding:6px 12px;color:var(--mu);font-size:12px}
+.story-screen{position:fixed;inset:0;z-index:80;background:#020805;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+.story-screen .story-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#030807}
+.story-screen .story-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0009,transparent 28%,transparent 70%,#0009)}
+.story-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);inset-inline:14px;display:flex;align-items:center;gap:9px;z-index:2}
+.story-head .av{width:38px;height:38px;border:2px solid #fff}
+.story-head b{font-size:13px}
+.story-head small{display:block;color:#ffffffbd;font-size:10px}
+.story-bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 7px);inset-inline:10px;display:flex;gap:4px;z-index:3}
+.story-seg{height:3px;flex:1;background:#ffffff55;border-radius:8px;overflow:hidden}
+.story-seg i{display:block;height:100%;width:0;background:#fff}
+.story-seg.done i{width:100%}
+.story-caption{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));inset-inline:18px;text-align:center;font-size:16px;text-shadow:0 2px 8px #000;z-index:3}
+.story-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);inset-inline-end:12px;z-index:4;color:#fff;font-size:26px}
+.story-hit{position:absolute;top:65px;bottom:70px;width:35%;z-index:2;background:transparent}
+.story-hit.prev{inset-inline-start:0}.story-hit.next{inset-inline-end:0}
+.market-list,.event-list,.group-list,.page-list{padding:0 14px}
+.market-item,.event-item,.group-item,.page-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--bd);align-items:center}
+.market-item img{width:112px;height:96px;object-fit:cover;border-radius:12px}
+.market-item .price{color:var(--pr);font-weight:700;margin-top:3px}
+.market-item .muted,.event-item small,.group-item small,.page-item small{display:block;color:var(--mu);font-size:11px}
+.reel-list{display:grid;gap:12px;padding:10px}
+.reel-card{position:relative;height:min(72vh,680px);min-height:430px;border-radius:18px;overflow:hidden;background:#08130c;color:#fff}
+.reel-card>img{width:100%;height:100%;object-fit:cover;display:block}
+.reel-card::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000b)}
+.reel-copy{position:absolute;bottom:14px;inset-inline:14px;z-index:1;text-shadow:0 2px 8px #000}
+.reel-actions{position:absolute;z-index:2;bottom:18px;inset-inline-end:12px;display:grid;gap:13px}
+.reel-actions button{display:grid;gap:3px;justify-items:center;color:#fff;text-shadow:0 2px 8px #000;font-size:11px}
+.reel-actions .ic{filter:drop-shadow(0 1px 3px #000)}
+.interest-chip{display:inline-flex;align-items:center;gap:8px;background:var(--hv);border:1px solid var(--bd);border-radius:22px;padding:6px 12px;margin:4px;font-size:12px}
+.interest-chip button{color:var(--pr)}
+.form-row{display:flex;gap:8px;padding:10px 0}
+.form-row input{min-width:0}
+.profile-cover-photo{width:100%;height:150px;object-fit:cover}
+@media(max-width:360px){.hub-grid{gap:7px;padding:10px}.hub-tile{padding:12px 8px}.market-item img{width:94px}.post-grid img{height:165px}}
+
 </style>
 </head>
 <body>
@@ -169,7 +220,7 @@ nav button{min-width:0}
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
-const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14'};
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z'};
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const KEY='tweymirett_v2';
 const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{id:3,n:'سارة عبدالله'},{id:4,n:'يوسف الحربي'},{id:5,n:'نورة القحطاني'},{id:6,n:'عمر الشامي'}];
@@ -183,6 +234,68 @@ if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home'
   {id:2,u:2,t:'من جرّب القهوة العربية بالهيل هنا؟',i:0,rx:{'أضحكني':1,'أعجبني':6},my:null,c:[],sh:0,ts:'منذ 5 ساعات'},
   {id:3,u:4,t:'وصفة اليوم: كبسة دجاج بالمنزل #مطبخ',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'أرسل لي الوصفة'}],sh:1,ts:'أمس'}],
  chats:{1:[{f:0,t:'أهلاً! كيف حالك؟'}],2:[{f:0,t:'مرحباً بك في الخيام'}]},nid:10};
+
+/* Realistic sample content and persistent local feature settings */
+const DEMO_PHOTOS={
+ market:'https://static-cms.routard.com/web-routard/uploads/xlarge_mauritanie-nouakchott-marche-5.1594821_3670c3b07b.jpg',
+ food:'https://fkcydzchtwtckedmrxrs.supabase.co/storage/v1/object/public/recipe-photos/mauritanie/thieboudiene-mauritanien.jpg',
+ oasis:'https://i.f1g.fr/media/cms/704x469_crop/2022/01/17/84a03a17444a6270896c02dc045f393fcc89168d47dcc4f04222a126da4c077d.jpg',
+ friends:'https://images.squarespace-cdn.com/content/v1/5de64509046bfb2883158be7/1674130529589-DW7WDZ6H9GN5PUX5727K/2022-10-05-Spotify%2BAfrica%2BNigeria_SHOT09-PICNIC_2435_RT-3.jpg',
+ stadium:'https://wallpapers.com/images/hd/football-stadium-background-gp338h3qhojykewx.jpg',
+ cafe:'https://img.salehere.co.th/p/1200x0/2024/08/14/twu8oeg49pjh.jpg'
+};
+const STORY_MEDIA={
+ 1:[{img:DEMO_PHOTOS.market,text:'صباح الحركة في نواكشوط'}],
+ 2:[{img:DEMO_PHOTOS.food,text:'غداء اليوم على الطريقة الموريتانية'}],
+ 3:[{img:DEMO_PHOTOS.friends,text:'لحظات جميلة مع الأصدقاء'}],
+ 4:[{img:DEMO_PHOTOS.oasis,text:'مناظر من آدرار'}],
+ 5:[{img:DEMO_PHOTOS.cafe,text:'استراحة قهوة'}],
+ 6:[{img:DEMO_PHOTOS.stadium,text:'ليلة كروية حماسية'}]
+};
+const GROUPS=[
+ {id:1,n:'مجتمع الخيام',desc:'مساحة عامة للتعارف وتبادل الأفكار',members:'12.4 ألف',img:DEMO_PHOTOS.friends},
+ {id:2,n:'موريتانيا اليوم',desc:'أخبار ونقاشات من مختلف المدن',members:'8.2 ألف',img:DEMO_PHOTOS.market},
+ {id:3,n:'المطبخ الموريتاني',desc:'وصفات وتجارب ونصائح الطبخ',members:'5.7 ألف',img:DEMO_PHOTOS.food},
+ {id:4,n:'رحلات الصحراء',desc:'الطبيعة والسياحة والرحلات',members:'3.1 ألف',img:DEMO_PHOTOS.oasis}
+];
+const PAGES=[
+ {id:1,n:'دليل نواكشوط',cat:'خدمات محلية',img:DEMO_PHOTOS.market,followers:'18 ألف'},
+ {id:2,n:'مذاقات موريتانية',cat:'طعام وطبخ',img:DEMO_PHOTOS.food,followers:'9.6 ألف'},
+ {id:3,n:'عدسة الصحراء',cat:'تصوير وسياحة',img:DEMO_PHOTOS.oasis,followers:'7.2 ألف'}
+];
+const EVENTS=[
+ {id:1,n:'لقاء مجتمع الخيام',where:'نواكشوط',when:'الجمعة القادمة · 17:00',img:DEMO_PHOTOS.friends},
+ {id:2,n:'مهرجان المطبخ المحلي',where:'فضاء ثقافي · نواكشوط',when:'السبت · 18:30',img:DEMO_PHOTOS.food},
+ {id:3,n:'جولة تصوير في الصحراء',where:'آدرار',when:'22 ديسمبر · 08:00',img:DEMO_PHOTOS.oasis}
+];
+const MARKET_ITEMS=[
+ {id:1,n:'هاتف ذكي بحالة ممتازة',price:'18,000 أوقية جديدة',where:'تفرغ زينة · نواكشوط',img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=720&q=80'},
+ {id:2,n:'طقم قهوة عربي',price:'2,500 أوقية جديدة',where:'عرفات · نواكشوط',img:DEMO_PHOTOS.cafe},
+ {id:3,n:'دراجة هوائية',price:'7,000 أوقية جديدة',where:'لكصر · نواكشوط',img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=720&q=80'},
+ {id:4,n:'أريكة منزلية',price:'25,000 أوقية جديدة',where:'دار النعيم · نواكشوط',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=720&q=80'}
+];
+if(!Array.isArray(S.myStories))S.myStories=[];
+if(!Array.isArray(S.joinedGroups))S.joinedGroups=[];
+if(!Array.isArray(S.followedPages))S.followedPages=[];
+if(!Array.isArray(S.rsvps))S.rsvps=[];
+if(!Array.isArray(S.savedMarket))S.savedMarket=[];
+if(!Array.isArray(S.interests))S.interests=['موريتانيا','الرياضة','التقنية','الطبخ','السفر'];
+if(!Array.isArray(S.notInterests))S.notInterests=[];
+if(!S.feedMode)S.feedMode='latest';
+if(!S.privacy)S.privacy={defaultAudience:'عام',allowMessages:true};
+if(!S.demoSeeded){
+ S.posts.push(
+  {id:101,u:1,t:'صباح الخير من قلب نواكشوط 🇲🇷 السوق اليوم مليء بالحركة والألوان. من مرّ من هنا؟ #نواكشوط',img:DEMO_PHOTOS.market,rx:{'أحببته':24,'أعجبني':13},my:null,c:[{u:2,t:'أجواء جميلة فعلاً'}],sh:4,ts:'منذ 12 دقيقة',demo:true},
+  {id:102,u:2,t:'هذا طبق اليوم: ثيبودين موريتاني 😍 ما الأكلة التي لا تملّون منها؟ #المطبخ_الموريتاني',img:DEMO_PHOTOS.food,rx:{'أحببته':41,'أعجبني':18},my:null,c:[{u:5,t:'شهّيتنا!'}],sh:7,ts:'منذ 35 دقيقة',demo:true},
+  {id:103,u:4,t:'هدوء الصحراء وجمال النخيل في آدرار. موريتانيا لا تشبه مكاناً آخر 💚 #سياحة',img:DEMO_PHOTOS.oasis,rx:{'أحببته':66,'أعجبني':21},my:null,c:[{u:3,t:'من أجمل المناظر'}],sh:12,ts:'منذ ساعة',demo:true},
+  {id:104,u:3,t:'لا شيء أجمل من جلسة صداقة وضحك في الهواء الطلق ☀️',img:DEMO_PHOTOS.friends,rx:{'أحببته':31,'أضحكني':9},my:null,c:[],sh:2,ts:'منذ ساعتين',demo:true},
+  {id:105,u:6,t:'من يتابع المباراة الليلة؟ ⚽ توقعاتكم للنتيجة؟',img:DEMO_PHOTOS.stadium,rx:{'أعجبني':28,'أدهشني':4},my:null,c:[{u:1,t:'مباراة قوية إن شاء الله'}],sh:3,ts:'منذ 3 ساعات',demo:true},
+  {id:106,u:5,t:'لحظة هدوء وقهوة قبل بداية يوم جديد ☕',img:DEMO_PHOTOS.cafe,rx:{'أحببته':19,'أعجبني':14},my:null,c:[],sh:1,ts:'أمس',demo:true}
+ );
+ S.demoSeeded=true;
+}
+if(!S.nid||S.nid<200)S.nid=200;
+
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
@@ -193,23 +306,29 @@ const tot=p=>Object.values(p.rx).reduce((a,b)=>a+b,0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
 function go(t){S.tab=t;if(t==='notifs')S.notifs.forEach(n=>n.r=1);save();draw();$('#v').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});window.scrollTo(0,0)}
-function nav(){const un=S.notifs.filter(n=>!n.r).length,rq=S.reqs.length;
- $('#nv').innerHTML=[['home','home','الرئيسية',0],['search','search','بحث',0],['friends','users','الأصدقاء',rq],['chat','chat','الرسائل',0],['notifs','bell','الإشعارات',un],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic(i,23)}${l}${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
+function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
+ $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['menu','menu','المزيد',un]].map(([k,i,l,b])=>\`<button data-t="\${k}" class="\${S.tab===k?'on':''}">\${ic(i,22)}\${l}\${b?\`<b class="bd">\${b}</b>\`:''}</button>\`).join('');
  $('#nv').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p);
- return `<article class="c" data-p="${p.id}"><div class="row">${av(p.u)}<div style="flex:1"><b style="font-weight:600">${esc(u.n)}</b><div class="mu row" style="gap:5px">${p.ts} ${ic('globe',13)}</div></div>${mine?`<button data-a="del" aria-label="حذف" class="mu">${ic('trash',18)}</button>`:''}</div>
- <p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">${tag(p.t)}</p>${p.img?`<img class="ph" src="${p.img}" alt="صورة المنشور">`:''}${p.i?`<div class="pimg">${ic('leaf',54)}</div>`:''}
- <div class="mu row" style="justify-content:space-between"><span class="row" style="gap:5px">${t?ic('heart',15,1)+' '+t:''}</span><span>${p.c.length} تعليق · ${p.sh} مشاركة</span></div>
- <div class="acts"><div class="rw"><button data-a="like" class="${p.my?'on':''} ${window._pop===p.id&&p.my?'pop':''}">${ic('heart',19,!!p.my)}${p.my||'أعجبني'}</button><div class="rx">${REX.map(r=>`<button data-a="rx" data-r="${r}">${r}</button>`).join('')}</div></div>
- <button data-a="cm">${ic('chat',19)}تعليق</button><button data-a="sh">${ic('share',19)}مشاركة</button><button data-a="sv" class="${sv?'on':''}" aria-label="حفظ">${ic('bm',19,sv)}</button></div>
- <div>${p.c.map(c=>`<div class="cm"><b style="font-weight:600">${esc(U(c.u).n)}</b> ${esc(c.t)}</div>`).join('')}</div>
- <div class="row" style="margin-top:8px"><input placeholder="اكتب تعليقاً..." data-ci><button class="btn" data-a="send">إرسال</button></div></article>`}
+function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),pics=(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).slice(0,4);
+ const media=pics.length?\`<div class="post-grid \${pics.length===1?'one':pics.length===3?'three':pics.length===4?'four':''}">\${pics.map(src=>\`<img src="\${src}" loading="lazy" alt="صورة منشور">\`).join('')}</div>\`:'';
+ return \`<article class="c" data-p="\${p.id}"><div class="row">\${av(p.u)}<div style="flex:1;min-width:0"><b style="font-weight:600">\${esc(u.n)}</b><div class="mu row" style="gap:5px">\${p.ts||'الآن'} · \${ic('globe',13)} <span class="post-meta-demo">حساب تجريبي</span></div></div>\${mine?\`<button data-a="del" aria-label="حذف" class="mu">\${ic('trash',18)}</button>\`:''}</div>
+ <p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">\${tag(p.t)}</p>\${media}\${p.i&&!pics.length?\`<div class="pimg">\${ic('leaf',54)}</div>\`:''}
+ <div class="mu row" style="justify-content:space-between;padding-top:8px"><span class="row" style="gap:5px">\${t?ic('heart',15,1)+' '+t:''}</span><span>\${p.c.length} تعليق · \${p.sh} مشاركة</span></div>
+ <div class="acts"><div class="rw"><button data-a="like" class="\${p.my?'on':''} \${window._pop===p.id&&p.my?'pop':''}">\${ic('heart',19,!!p.my)}\${p.my||'أعجبني'}</button><div class="rx">\${REX.map(r=>\`<button data-a="rx" data-r="\${r}">\${r}</button>\`).join('')}</div></div>
+ <button data-a="cm">\${ic('chat',19)}تعليق</button><button data-a="sh">\${ic('share',19)}مشاركة</button><button data-a="sv" class="\${sv?'on':''}" aria-label="حفظ">\${ic('bm',19,sv)}</button></div>
+ <div>\${p.c.map(c=>\`<div class="cm"><b style="font-weight:600">\${esc(U(c.u).n)}</b> \${esc(c.t)}</div>\`).join('')}</div>
+ <div class="row" style="margin-top:8px"><input placeholder="اكتب تعليقاً..." data-ci><button class="btn" data-a="send">إرسال</button></div></article>\`}
 function home(){const q=($('#q')||{value:''}).value.trim();
- const ps=S.posts.filter(p=>!q||p.t.includes(q)||U(p.u).n.includes(q));
- return `<div class="feed-title"><b>الخيام</b><span>مساحة تجمعنا</span></div><div class="c"><div class="stories"><div class="st" style="background:var(--g)" data-story="قصتك"><b>${ic('plus',22)}</b>قصتك</div>${FR.slice(0,5).map((f,i)=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${photo(f.id)}')" data-id="${f.id}" data-story="${esc(f.n)}"><b aria-hidden="true"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
- <div class="c"><div class="row" style="align-items:flex-start">${av(0)}<textarea id="nt" rows="2" placeholder="بماذا تفكر يا ${esc(S.me.n)}؟" style="resize:none"></textarea></div><div id="pv"></div>
- <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">${ic('image',18)}صورة<input type="file" id="nfile" accept="image/*" hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select></div><button class="btn" id="pub">نشر</button></div></div>
- ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}`}
+ let ps=S.posts.filter(p=>!q||p.t.includes(q)||U(p.u).n.includes(q));
+ if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
+ if(S.feedMode==='suggested')ps=ps.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
+ return \`<div class="feed-title"><b>الخيام</b><span>مساحة تجمعنا</span><button data-t="search" style="margin-inline-start:auto;color:var(--pr)">\${ic('search',20)} بحث</button></div>
+ <div class="demo-note">نسخة عرض تجريبية: حسابات وصور ومنشورات نموذجية. محتوى أعضائك سيظهر هنا بعد ربط الخادم.</div>
+ <div class="c"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>\${ic('plus',22)}</b>أضف قصة</div>\${FR.map((f,i)=>\`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('\${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="\${f.id}" data-story="\${esc(f.n)}"><b><img src="\${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>\${esc(f.n.split(' ')[0])}</div>\`).join('')}</div></div>
+ <div class="c"><div class="row" style="align-items:flex-start">\${av(0)}<textarea id="nt" rows="2" placeholder="بماذا تفكر يا \${esc(S.me.n)}؟" style="resize:none"></textarea></div><div id="pv"></div>
+ <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">\${ic('image',18)}صور<input type="file" id="nfile" accept="image/*" multiple hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select></div><button class="btn" id="pub">نشر</button></div></div>
+ <div class="feed-tools"><button data-feed="latest" class="\${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="\${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="\${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
+ \${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}\`}
 function friends(){const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id));
  const row=(f,b)=>`<div class="fr">${av(f.id)}<b style="flex:1;font-weight:500">${esc(f.n)}</b>${b}</div>`;
  return `<div class="c"><h3>طلبات الصداقة (${S.reqs.length})</h3>${S.reqs.map(i=>row(U(i)&&FR.find(f=>f.id===i),`<button class="btn" data-ok="${i}">قبول</button><button class="btn g" data-no="${i}">حذف</button>`)).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>'}</div>
