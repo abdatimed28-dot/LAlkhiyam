@@ -127,12 +127,12 @@ jobs:
           dependencies = {}
           dependencies.update(package.get("dependencies", {}))
           dependencies.update(package.get("devDependencies", {}))
-          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/assets"):
+          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/assets", "@capacitor/status-bar"):
               version = dependencies.get(name)
               if not version:
                   raise SystemExit(f"ERROR: package.json is missing {name}.")
               print(f"{name}: {version}")
-          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/app"):
+          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/app", "@capacitor/status-bar"):
               version = dependencies.get(name)
               if not version:
                   raise SystemExit(f"ERROR: package.json is missing {name}.")
@@ -165,6 +165,10 @@ jobs:
 
 
           html = Path("www/index.html").read_bytes()
+          header_art = Path("www/assets/alkhiyam-header.svg")
+          if not header_art.is_file() or b"<svg" not in header_art.read_bytes()[:500]:
+              raise SystemExit("ERROR: High-resolution Alkhiyam vector header artwork is missing or invalid.")
+          print("Verified high-resolution vector header artwork:", header_art.stat().st_size, "bytes.")
           print("Verified www/index.html; SHA-256:", hashlib.sha256(html).hexdigest())
           print("Extracted", len(extracted), "files from the source archive.")
           print("App configuration and official icon checks passed.")

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#075fe0"/>
+      <stop offset=".38" stop-color="#078cf0"/>
+      <stop offset=".76" stop-color="#25b9eb"/>
+      <stop offset="1" stop-color="#8eddf4"/>
+    </linearGradient>
+    <radialGradient id="sunwash" cx=".52" cy=".74" r=".66">
+      <stop offset="0" stop-color="#e7fbff" stop-opacity=".55"/>
+      <stop offset=".44" stop-color="#a8e7fa" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#72c9f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".58" stop-color="#f6fdff"/>
+      <stop offset="1" stop-color="#bdeafa"/>
+    </linearGradient>
+    <linearGradient id="cloudShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".96"/>
+      <stop offset=".58" stop-color="#e6f8ff" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#89d6f2" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="cloudSoft" x="-25%" y="-55%" width="150%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="cloudDepth" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="arcGlow" x="-25%" y="-70%" width="150%" height="240%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#ffffff" stop-opacity=".62"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".78" stop-color="#ffffff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="800" fill="url(#sky)"/>
+  <rect width="1600" height="800" fill="url(#sunwash)"/>
+  <g filter="url(#cloudSoft)" opacity=".42" fill="#ffffff">
+    <ellipse cx="135" cy="440" rx="190" ry="58"/>
+    <ellipse cx="1480" cy="405" rx="190" ry="64"/>
+  </g>
+  <g fill="url(#cloud)">
+    <path d="M-70 482 C-57 435 -13 415 27 430 C36 377 82 350 130 372 C156 316 221 305 262 346 C307 338 346 370 350 412 C390 429 406 462 396 493 C353 518 283 523 207 516 C117 530 17 523 -70 482Z"/>
+    <path d="M-26 457 C-5 430 16 431 39 440 C52 393 84 382 116 398 C140 347 197 342 228 386 C268 366 307 394 306 432 C349 434 366 461 356 486 C273 511 94 502 -26 457Z" fill="url(#cloudShade)" opacity=".8"/>
+    <path d="M1263 448 C1275 406 1314 388 1350 402 C1360 351 1405 325 1451 346 C1484 293 1544 296 1574 341 C1618 337 1650 365 1658 409 C1696 427 1709 461 1693 492 C1624 521 1503 524 1420 511 C1350 520 1291 501 1263 448Z"/>
+    <path d="M1310 430 C1328 407 1349 408 1372 417 C1384 373 1416 369 1443 384 C1468 341 1523 341 1549 382 C1584 369 1618 393 1617 430 C1650 438 1667 460 1651 485 C1544 506 1400 496 1310 430Z" fill="url(#cloudShade)" opacity=".8"/>
+  </g>
+  <g filter="url(#cloudDepth)" fill="#ffffff" opacity=".58">
+    <ellipse cx="145" cy="505" rx="240" ry="20"/>
+    <ellipse cx="1470" cy="493" rx="226" ry="22"/>
+  </g>
+  <g fill="none" stroke="#dff8ff" stroke-width="9" opacity=".24">
+    <path d="M-40 548 C110 500 250 500 425 543"/>
+    <path d="M1180 535 C1330 487 1470 490 1640 530"/>
+  </g>
+  <path d="M250 820 C420 483 578 406 800 406 C1022 406 1180 483 1350 820" fill="none" stroke="#ffffff" stroke-width="28" opacity=".20" filter="url(#arcGlow)"/>
+  <path d="M250 820 C420 483 578 406 800 406 C1022 406 1180 483 1350 820" fill="none" stroke="url(#arc)" stroke-width="7" opacity=".9"/>
+  <path d="M280 820 C450 512 594 438 800 438 C1006 438 1150 512 1320 820" fill="none" stroke="#ffffff" stroke-width="2.5" opacity=".27"/>
+  <g opacity=".22" fill="#ffffff">
+    <circle cx="450" cy="275" r="2.5"/><circle cx="1110" cy="244" r="2"/>
+    <circle cx="1280" cy="300" r="2.5"/><circle cx="315" cy="340" r="1.8"/>
+    <circle cx="965" cy="315" r="1.6"/>
+  </g>
+</svg>
