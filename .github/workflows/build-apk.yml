@@ -131,10 +131,13 @@ jobs:
               if not version:
                   raise SystemExit(f"ERROR: package.json is missing {name}.")
               print(f"{name}: {version}")
-          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli"):
-              version = re.sub(r"^[~^>= ]+", "", dependencies[name])
+          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/app"):
+              version = dependencies.get(name)
+              if not version:
+                  raise SystemExit(f"ERROR: package.json is missing {name}.")
+              version = re.sub(r"^[~^>= ]+", "", version)
               if version.split(".", 1)[0] != "6":
-                  raise SystemExit(f"ERROR: {name} must use Capacitor 6; found {dependencies[name]}.")
+                  raise SystemExit(f"ERROR: {name} must use Capacitor 6; found {dependencies.get(name)}.")
 
           from PIL import Image
           icon_path = Path("assets/icon-only.png")
@@ -286,18 +289,21 @@ jobs:
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
           }
+          if (!context.__backHandler) {
+            throw new Error("Capacitor App backButton listener was not registered.");
+          }
           vm.runInContext('go("profile", {root:true})', context);
           if (!elements.get("#v").innerHTML.includes("المنشورات")) {
             throw new Error("Direct profile navigation did not render the personal profile.");
           }
           vm.runInContext("handleAppBack()", context);
-          if (context.S.tab !== "home") {
+          if (vm.runInContext('S.tab', context) !== "home") {
             throw new Error("Android back handling did not return from Profile to Home.");
           }
           vm.runInContext('go("menu")', context);
           vm.runInContext('go("groups")', context);
           vm.runInContext("handleAppBack()", context);
-          if (context.S.tab !== "menu") {
+          if (vm.runInContext('S.tab', context) !== "menu") {
             throw new Error("Back navigation did not pop a nested group route to the menu.");
           }
           vm.runInContext("handleAppBack()", context);
