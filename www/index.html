@@ -450,7 +450,7 @@ function openStory(s){
  d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('story-photo')){const x=e.clientX;if(x>d.clientWidth*.58)next();else if(x<d.clientWidth*.42)prev()}});
  document.addEventListener('keydown',keys);document.body.append(d);render();
 }
-function draw(){nav();$('#v').innerHTML={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings}[S.tab]||home();theme();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
+function draw(){nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
