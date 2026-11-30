@@ -658,11 +658,28 @@ function compressPhoto(file,maxWidth=900,quality=.72){
 }
 function openStory(s){
  let currentId=Number(s.dataset.id)||0;
- if(currentId===0&&!S.myStories.length){
-  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';
-  picker.onchange=async()=>{const file=picker.files&&picker.files[0];if(!file)return;const img=await compressPhoto(file,1080,.76);if(!img){toast('تعذر قراءة الصورة');return}S.myStories.push({img,text:'قصتي',time:'الآن'});if(!save()){S.myStories.pop();toast('مساحة التخزين لا تكفي لحفظ القصة');return}openStory({dataset:{id:'0',story:S.me.n}})};
-  picker.click();return;
+ function chooseMyStoryFile(onSaved){
+  const picker=document.createElement('input');picker.type='file';picker.accept='image/*,video/*';
+  picker.onchange=async()=>{
+   const file=picker.files&&picker.files[0];if(!file)return;
+   const commit=entry=>{S.myStories.push(entry);if(!save()){S.myStories.pop();toast('مساحة التخزين لا تكفي لحفظ القصة؛ اختر ملفاً أصغر');return}if(onSaved)onSaved(entry)};
+   if(file.type.startsWith('image/')){
+    const img=await compressPhoto(file,1080,.76);
+    if(!img){toast('تعذر قراءة الصورة');return}
+    commit({img,text:'',time:'الآن'});return;
+   }
+   if(file.type.startsWith('video/')){
+    if(file.size>1500000){toast('الفيديو كبير على مساحة الحفظ المحلية؛ اختر فيديو قصيراً بحجم أقل من 1.5 ميغابايت');return}
+    const reader=new FileReader();
+    reader.onload=()=>commit({video:String(reader.result),type:'video',time:'الآن'});
+    reader.onerror=()=>toast('تعذر تجهيز الفيديو');
+    reader.readAsDataURL(file);return;
+   }
+   toast('اختر صورة أو فيديو');
+  };
+  picker.click();
  }
+ if(currentId===0&&!S.myStories.length){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:S.me.n}}));return}
  const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?S.myStories.length>0:(STORY_MEDIA[id]||[]).length>0);
  let sequence=storyIds(),sequenceIndex=sequence.indexOf(currentId);
  if(sequenceIndex<0){sequenceIndex=0;currentId=sequence[0]??0}
@@ -696,13 +713,15 @@ function openStory(s){
   d.innerHTML=media+
    '<div class="story-shade"></div>'+
    '<div class="story-bars">'+bars+'</div>'+
-   '<div class="story-head">'+av(currentId)+'<span><b>'+esc(owner)+'</b><small>'+esc(item.time||'منذ قليل')+'</small></span></div>'+
+   '<div class="story-head">'+av(currentId)+'<span><b>'+esc(owner)+'</b><small>'+esc(item.time||'منذ قليل')+'</small></span>'+(currentId===0?'<button class="story-add" aria-label="إضافة صورة أو فيديو للقصة">＋</button>':'')+'</div>'+
    '<button class="story-close" aria-label="إغلاق">×</button>'+
    '<button class="story-hit prev" aria-label="القصة السابقة"></button><button class="story-hit next" aria-label="القصة التالية"></button>'+
    (caption?'<div class="story-caption">'+esc(caption)+'</div>':'');
   d.querySelector('.story-close').onclick=close;
   d.querySelector('.story-hit.prev').onclick=prev;
   d.querySelector('.story-hit.next').onclick=next;
+  const add=d.querySelector('.story-add');
+  if(add)add.onclick=()=>chooseMyStoryFile(()=>{list=S.myStories;index=list.length-1;render()});
   const video=d.querySelector('video.story-photo');
   timer=setTimeout(next,5800);
   if(video){
