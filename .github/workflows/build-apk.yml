@@ -166,6 +166,11 @@ jobs:
           print("App configuration and official icon checks passed.")
           PY
 
+          mkdir -p www/assets
+          cp assets/icon-only.png www/assets/brand-icon.png
+          test -s www/assets/brand-icon.png
+          echo "Copied the official tent artwork into the Capacitor web bundle."
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
@@ -262,6 +267,29 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Add Android microphone permissions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          if not path.is_file():
+              raise SystemExit("ERROR: AndroidManifest.xml was not generated.")
+          text = path.read_text(encoding="utf-8")
+          permissions = (
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+          )
+          for permission in permissions:
+              if permission not in text:
+                  text = text.replace("<application", permission + "\\n    <application", 1)
+          path.write_text(text, encoding="utf-8")
+          for permission in permissions:
+              if permission not in text:
+                  raise SystemExit("ERROR: Failed to declare microphone permissions.")
+          print("Declared RECORD_AUDIO and MODIFY_AUDIO_SETTINGS for voice comments.")
+          PY
 
       - name: Generate Android app icons
         run: npx capacitor-assets generate --android --iconBackgroundColor '#2fb800' --iconBackgroundColorDark '#0a6b2a'
