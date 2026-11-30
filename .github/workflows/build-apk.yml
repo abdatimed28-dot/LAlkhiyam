@@ -98,6 +98,9 @@ jobs:
                   destination = Path(relative)
                   if destination.is_absolute() or ".." in destination.parts:
                       raise SystemExit(f"ERROR: Unsafe destination path: {relative}")
+                  if destination.exists():
+                      print("Preserving existing repository file:", relative)
+                      continue
                   destination.parent.mkdir(parents=True, exist_ok=True)
                   destination.write_bytes(zf.read(info))
                   extracted.append(relative)
