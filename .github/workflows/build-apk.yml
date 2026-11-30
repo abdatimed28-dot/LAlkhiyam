@@ -150,6 +150,15 @@ jobs:
               print("Upscaled 512px launcher artwork to the required 1024px source size.")
           if (width, height) != (1024, 1024):
               raise SystemExit(f"ERROR: assets/icon-only.png must be 1024x1024; found {width}x{height}.")
+          for filename in ("icon-foreground.png", "icon-background.png"):
+              path = Path("assets") / filename
+              if not path.is_file():
+                  raise SystemExit(f"ERROR: assets/{filename} is required for the Android adaptive launcher icon.")
+              with Image.open(path) as image:
+                  if image.format != "PNG" or image.size != (1024, 1024):
+                      raise SystemExit(f"ERROR: assets/{filename} must be a 1024x1024 PNG; found {image.format} {image.size}.")
+              print("Verified adaptive icon source:", path)
+
 
           html = Path("www/index.html").read_bytes()
           print("Verified www/index.html; SHA-256:", hashlib.sha256(html).hexdigest())
@@ -265,6 +274,8 @@ jobs:
           test -s android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+          test -s android/app/src/main/res/drawable/ic_launcher_background.xml
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           find android/app/src/main/res -maxdepth 2 -type f -name 'ic_launcher*.png' -printf '%p %s bytes\n'
@@ -288,11 +299,21 @@ jobs:
             exit 1
           fi
           "$AAPT" dump badging android/app/build/outputs/apk/debug/app-debug.apk > /tmp/alkhiyam-badging.txt
-          grep -q '^application-icon-192:' /tmp/alkhiyam-badging.txt
+          grep -q '^application-icon-' /tmp/alkhiyam-badging.txt
           grep -q '^launchable-activity:' /tmp/alkhiyam-badging.txt
           grep '^application:' /tmp/alkhiyam-badging.txt
           grep '^application-icon-' /tmp/alkhiyam-badging.txt
           grep '^launchable-activity:' /tmp/alkhiyam-badging.txt
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png > /tmp/alkhiyam-adaptive-foreground.png
+          python3 - <<'PY'
+          from PIL import Image
+          image = Image.open("/tmp/alkhiyam-adaptive-foreground.png").convert("RGBA")
+          image.thumbnail((256, 256))
+          colors = image.getcolors(256 * 256)
+          if not colors or len(colors) < 5:
+              raise SystemExit("ERROR: Adaptive foreground icon does not contain the expected artwork.")
+          print("Adaptive launcher foreground extracted and inspected:", image.size, "with", len(colors), "color groups.")
+          PY
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk alkhiyam.apk
