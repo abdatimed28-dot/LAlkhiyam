@@ -12,12 +12,12 @@
 <!-- A clear open sky keeps the logo and title unobstructed. -->
 <g filter="url(#soft)" fill="#fff" opacity=".32"><ellipse cx="110" cy="575" rx="230" ry="78"/><ellipse cx="1490" cy="552" rx="215" ry="75"/></g>
 <!-- Left cloud: lower and close to the left edge. -->
-<g fill="url(#cloud)">
+<g fill="url(#cloud)" transform="translate(0 125)">
  <path d="M-92 650 C-78 594 -35 566 10 581 C20 522 68 490 121 507 C145 443 213 428 257 476 C310 455 360 490 367 543 C416 554 438 594 423 632 C375 670 293 686 211 676 C101 700 -6 690 -92 650Z"/>
  <path d="M-46 624 C-22 589 8 589 38 602 C52 551 88 544 121 561 C153 505 211 506 244 550 C292 530 332 560 328 600 C374 608 393 637 374 660 C267 685 73 670 -46 624Z" fill="url(#cloudSide)" opacity=".85"/>
 </g>
 <!-- Right cloud: offset slightly higher and tucked against the right edge. -->
-<g fill="url(#cloud)">
+<g fill="url(#cloud)" transform="translate(0 125)">
  <path d="M1240 623 C1254 572 1296 548 1338 561 C1350 505 1395 475 1444 493 C1480 432 1544 438 1577 483 C1623 474 1664 509 1675 554 C1716 572 1733 610 1712 646 C1643 684 1545 689 1467 676 C1376 696 1286 674 1240 623Z"/>
  <path d="M1287 608 C1307 577 1337 575 1363 587 C1379 541 1414 532 1445 551 C1472 504 1528 500 1556 545 C1595 530 1633 554 1631 591 C1670 601 1684 626 1665 650 C1555 679 1388 659 1287 608Z" fill="url(#cloudSide)" opacity=".85"/>
 </g>
