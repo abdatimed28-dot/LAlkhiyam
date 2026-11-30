@@ -309,10 +309,13 @@ jobs:
           from PIL import Image
           image = Image.open("/tmp/alkhiyam-adaptive-foreground.png").convert("RGBA")
           image.thumbnail((256, 256))
+          pixels = list(image.getdata())
           colors = image.getcolors(256 * 256)
-          if not colors or len(colors) < 5:
-              raise SystemExit("ERROR: Adaptive foreground icon does not contain the expected artwork.")
-          print("Adaptive launcher foreground extracted and inspected:", image.size, "with", len(colors), "color groups.")
+          green = sum(1 for r, g, b, a in pixels if a > 100 and g > 125 and g > r * 1.35 and g > b * 1.25)
+          blue = sum(1 for r, g, b, a in pixels if a > 100 and b > 135 and b > r * 1.25)
+          if not colors or len(colors) < 5 or green < 20 or blue < 20:
+              raise SystemExit(f"ERROR: Adaptive foreground is not the supplied tent icon (green={green}, blue={blue}).")
+          print("Verified adaptive icon artwork:", image.size, "color groups:", len(colors), "green pixels:", green, "blue pixels:", blue)
           PY
 
       - name: Rename APK
