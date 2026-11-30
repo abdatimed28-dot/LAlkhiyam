@@ -326,7 +326,7 @@ const KEY='tweymirett_v2';
 const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{id:3,n:'سارة عبدالله'},{id:4,n:'يوسف الحربي'},{id:5,n:'نورة القحطاني'},{id:6,n:'عمر الشامي'}];
 const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
-const REX=['أحببته','أعجبني','أضحكني','أدهشني'];
+const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'ليلى الصباغ أعجبها منشورك',r:0},{t:'خالد المنصور بدأ متابعتك',r:0}],
@@ -413,9 +413,24 @@ const av=(id,x='')=>`<div class="av ${x} ${id&&[1,2,4].includes(id)?'live':''}">
 const tot=p=>Object.values(p.rx).reduce((a,b)=>a+b,0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
-function go(t){S.tab=t;if(t==='notifs')S.notifs.forEach(n=>n.r=1);save();draw();$('#v').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});window.scrollTo(0,0)}
+const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile']);
+window._pageStack=window._pageStack&&window._pageStack.length?window._pageStack:[S.tab||'home'];
+function go(t,options={}){
+ if(!t)return;
+ const root=!!options.root;
+ if(root)window._pageStack=[t];
+ else if(window._pageStack[window._pageStack.length-1]!==t)window._pageStack.push(t);
+ if(window._pageStack.length>24)window._pageStack=window._pageStack.slice(-24);
+ S.tab=t;
+ if(t==='notifs')S.notifs.forEach(n=>n.r=1);
+ save();draw();
+ const view=$('#v');if(view&&view.animate)view.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
+ window.scrollTo({top:0,behavior:'instant'});
+}
+
 function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
- $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
+ $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
+ $('#nv').querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})},{passive:false}));
  const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}
 }
 function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),pics=(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).slice(0,4);
@@ -464,7 +479,7 @@ function search(){
 }
 
 function menu(){
- const items=[['search','search','البحث','ابحث عن أشخاص ومنشورات'],['groups','group','المجموعات','مجتمعات حسب الاهتمام'],['pages','star','الصفحات','تابع الجهات والمبدعين'],['events','calendar','الفعاليات','اكتشف اللقاءات القادمة'],['notifs','bell','الإشعارات','آخر التفاعلات والطلبات'],['saved','bm','المحفوظات','كل ما حفظته'],['profile','user','ملفي الشخصي','منشوراتك ومعلوماتك'],['preferences','settings','تخصيص المحتوى','تحكم في التوصيات'],['settings','settings','الإعدادات والخصوصية','الأمان والتحكم بالحساب']];
+ const items=[['feeds','list','الموجز','الأحدث والأصدقاء والمقترحات'],['search','search','البحث','الأشخاص والمنشورات والصور'],['groups','group','المجموعات','مجتمعات وموضوعات مشتركة'],['pages','star','الصفحات','جهات ومبدعون تتابعهم'],['events','calendar','الفعاليات','لقاءات وفعاليات قادمة'],['marketplace','bag','السوق','إعلانات البيع والشراء'],['reels','video','المقاطع','فيديوهات قصيرة واكتشاف'],['live','video','البث المباشر','معاينة الكاميرا والبث'],['notifs','bell','الإشعارات','آخر التفاعلات والطلبات'],['saved','bm','المحفوظات','كل ما حفظته'],['profile','user','ملفي الشخصي','منشوراتك وصورك ومقاطعك'],['preferences','settings','تخصيص المحتوى','تحكم في التوصيات'],['settings','settings','الإعدادات والخصوصية','الأمان والتحكم بالحساب']];
  return `<div class="feed-title"><b>المزيد</b><span>كل الخيام في مكان واحد</span></div><div class="hub-grid">${items.map(([k,i,t,d])=>`<button class="hub-tile" data-t="${k}"><span class="hub-ico">${ic(i,22)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><div class="c"><h3>مركز المساعدة والسلامة</h3><p class="mu">تجد هنا أدوات التحكم في الخصوصية، وإدارة التوصيات، والإبلاغ عن المحتوى. هذه نسخة تجريبية محلية.</p><button class="btn g" data-t="settings">فتح الإعدادات</button></div>`;
 }
 function saved(){
@@ -506,11 +521,38 @@ function settings(){
 function photos(){const items=S.posts.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
 function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
 function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
-function profile(){const mine=S.posts.filter(p=>p.u===0),sv=S.posts.filter(p=>S.saved.includes(p.id));
- return `<div class="c"><div class="cover"><svg width="84" height="84" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"><path d="M16 6L5 26h22zM16 15l-3.5 11h7z"/></svg></div>${av(0,'pavt')}<div style="text-align:center;margin-top:6px"><h2 style="font-weight:600">${esc(S.me.n)}</h2><p class="mu">${esc(S.me.bio)}</p><p class="mu">${S.friends.length} صديق · ${mine.length} منشور</p>
- <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع"></button></div></div></div>
- <h3 style="margin:6px 4px">منشوراتي</h3>${mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>'}
- <h3 style="margin:6px 4px">المحفوظات</h3>${sv.map(post).join('')||'<div class="c mu">لا توجد منشورات محفوظة.</div>'}`}
+function live(){
+ return `<div class="feed-title"><b>البث المباشر</b><span>تجربة الكاميرا والصوت</span></div><div class="c"><div class="live-status"><span class="live-dot"></span><b>جاهز للمعاينة</b></div><p class="mu">يمكنك اختبار الكاميرا والميكروفون على جهازك. هذه المعاينة لا تبث إلى أعضاء آخرين؛ البث العام يحتاج إلى خادم فيديو مباشر واتصال بحسابات المستخدمين.</p><video id="live-preview" playsinline autoplay muted hidden></video><div class="row live-controls"><button class="btn" id="live-start">تشغيل معاينة الكاميرا</button><button class="btn g" id="live-stop" disabled>إيقاف</button></div></div>`;
+}
+function feeds(){
+ const options=[['latest','الأحدث','كل المنشورات الجديدة'],['friends','الأصدقاء','منشورات أصدقائك'],['suggested','مقترح لك','محتوى بحسب اهتماماتك'],['pages','الصفحات','من الصفحات التي تتابعها'],['groups','المجموعات','من مجتمعاتك']];
+ const filter=S.feedMode||'latest';
+ let list=S.posts.filter(p=>!S.hiddenPosts.includes(p.id));
+ if(filter==='friends')list=list.filter(p=>S.friends.includes(p.u)||p.u===0);
+ if(filter==='suggested')list=list.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
+ if(filter==='pages')list=list.filter(p=>S.followedPages.includes(p.pageId)||p.u===0);
+ if(filter==='groups')list=list.filter(p=>p.groupId&&S.joinedGroups.includes(p.groupId));
+ return `<div class="feed-title"><b>الموجز</b><span>اختر ما تريد متابعته</span></div><div class="feed-filter-list">${options.map(([id,title,desc])=>`<button class="feed-filter ${filter===id?'on':''}" data-feed-mode="${id}"><b>${title}</b><small>${desc}</small></button>`).join('')}</div><div class="feed-tools"><button data-t="home">العودة إلى الرئيسية</button></div>${list.map(post).join('')||'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>'}`;
+}
+function profile(){
+ const mine=S.posts.filter(p=>p.u===0),saved=S.posts.filter(p=>S.saved.includes(p.id));
+ const photos=mine.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,post:p})));
+ const active=S.profileSection||'posts';
+ let content='';
+ if(active==='photos')content=photos.length?`<div class="profile-photo-grid">${photos.map(x=>`<button class="profile-photo" data-photo-view="${esc(x.src)}"><img src="${x.src}" alt="صورة منشورة"></button>`).join('')}</div>`:'<div class="c mu">لم تضف صوراً بعد.</div>';
+ else if(active==='reels')content='<div class="c mu">ستظهر مقاطع الفيديو التي تنشرها هنا. يمكنك الآن تجربة قسم المقاطع من الشريط السفلي.</div>';
+ else content=mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>';
+ return `<div class="profile-cover">
+  <div class="profile-cover-art"><span class="profile-hill"></span><span class="profile-tent">${ic('tent',64)}</span></div>
+  ${av(0,'pavt')}
+  <div class="profile-about"><h2>${esc(S.me.n)}</h2><p class="mu">${esc(S.me.bio)}</p><p class="mu">${S.friends.length} صديق · ${mine.length} منشور</p>
+   <div class="row profile-buttons"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع">${ic('settings',17)} المظهر</button></div>
+  </div>
+ </div>
+ <div class="profile-tabs"><button data-profile-section="posts" class="${active==='posts'?'on':''}">المنشورات</button><button data-profile-section="photos" class="${active==='photos'?'on':''}">الصور</button><button data-profile-section="reels" class="${active==='reels'?'on':''}">المقاطع</button></div>
+ <div class="profile-content">${content}</div>
+ <div class="c"><h3>المحفوظات</h3>${saved.map(post).join('')||'<p class="mu">لا توجد منشورات محفوظة.</p>'}</div>`;
+}
 function compressPhoto(file,maxWidth=900,quality=.72){
  return new Promise(resolve=>{
   const img=new Image(),url=URL.createObjectURL(file);
@@ -554,7 +596,7 @@ function openStory(s){
  d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('story-photo')){const x=e.clientX;if(x>d.clientWidth*.58)next();else if(x<d.clientWidth*.42)prev()}});
  document.addEventListener('keydown',keys);document.body.append(d);render();
 }
-function draw(){nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
+function draw(){nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;$('#fab').style.display=S.tab==='home'?'grid':'none';if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
