@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a6b2a">
 <title>الخيام Lekhyam</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#eaf6ff;--card:#ffffffe8;--solid:#fff;--tx:#0a120c;--mu:#56705c;--pr:#168a1f;--pr2:#e5484d;--bl:#1677ff;--bd:#d6e9d9;--hv:#eef7ef;--g:linear-gradient(120deg,#46c700,#12a150 42%,#0e9fb5 72%,#1677ff);--ov:#f2faffc2;--ink:#070b08;--hl:#ffffffcc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08140c;--card:#102316e8;--solid:#102316;--tx:#e6f5e8;--mu:#97b79d;--pr:#5fd35f;--pr2:#ff6b70;--bl:#5aa2ff;--bd:#1f3a26;--hv:#173022;--ov:#07140ad0;--ink:#f4fbf5;--hl:#ffffff14}}
@@ -392,13 +392,75 @@ main,#v{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
 .story-screen .story-hit{position:absolute;top:12%;bottom:12%;width:42%;z-index:2;opacity:0}
 .story-screen .story-hit.prev{inset-inline-start:0}
 .story-screen .story-hit.next{inset-inline-end:0}
+/* Refined bilingual brand, feed chips, typography and photo editing */
+body,#v,#v input,#v textarea,#v select,#v button{font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",Roboto,"Segoe UI",Tahoma,Arial,sans-serif}
+#v .pt,#v .cm,#v .comment-list,#v .comment-composer input,#nt{font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",Roboto,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.85;font-weight:400;letter-spacing:0}
+#brandbar{min-height:116px;padding:10px 13px 24px;gap:10px;overflow:visible}
+#brandbar::after{inset-inline:-7%;bottom:-82px;height:158px;background:linear-gradient(180deg,#87df16 0%,#31bf27 34%,rgba(33,174,37,.66) 61%,rgba(22,138,31,0) 100%);filter:blur(9px);opacity:.97;mask-image:linear-gradient(to bottom,#000 0%,#000 36%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 36%,transparent 100%)}
+.brand-name{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;gap:1px;text-shadow:0 2px 7px #0754a766}
+.brand-lockup{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}
+.brand-name strong{font-family:"Lalezar","IBM Plex Sans Arabic",sans-serif;font-size:34px;line-height:1.05;font-weight:400;letter-spacing:0;color:#fff;white-space:nowrap}
+.brand-latin{font-family:"Manrope",sans-serif;font-size:11px;line-height:1;font-weight:800;letter-spacing:1.5px;color:#fff;white-space:nowrap;opacity:.97}
+.brand-tagline{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;color:#f3fbff;font-size:9.5px;line-height:1.35;font-weight:600}
+.brand-tagline i{font-style:normal;opacity:.7}
+.brand-tagline span[lang="fr"]{font-family:"Manrope",sans-serif;font-size:8.5px;letter-spacing:.1px}
+.brand-mark{width:48px;height:48px;border-radius:14px}
+@media(max-width:380px){#brandbar{min-height:112px;padding:9px 9px 22px;gap:7px}.brand-mark{width:43px;height:43px}.brand-name strong{font-size:30px}.brand-lockup{gap:7px}.brand-latin{font-size:9px;letter-spacing:1px}.brand-tagline{font-size:8.5px;gap:4px}.brand-tagline span[lang="fr"]{font-size:7.5px}.brand-actions{gap:4px}.brand-actions button{width:33px;height:35px}}
+.home-feed-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch;overflow:visible;padding:12px 11px 14px}
+.home-feed-filters button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:6px 4px;border:1px solid var(--bd);border-radius:14px;background:var(--solid);color:var(--mu);font-size:11px;line-height:1.35;font-weight:600;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:normal;transform:none;box-shadow:0 1px 2px #102a1310}
+.home-feed-filters button.on{background:var(--hv);border-color:var(--pr);color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}
+.home-feed-filters button:active{transform:scale(.98)}
+@media(max-width:360px){.home-feed-filters{gap:5px;padding-inline:8px}.home-feed-filters button{font-size:10px;padding-inline:2px;min-height:42px;border-radius:12px}}
+#v .profile-avatar-wrap[data-frame="green"] .pavt{outline:3px solid #168a1f;outline-offset:2px}
+#v .profile-avatar-wrap[data-frame="mauritania"] .pavt{outline:3px solid #168a1f;outline-offset:2px;box-shadow:0 0 0 5px #d01f2f}
+#v .profile-avatar-wrap[data-frame="white"] .pavt{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #aab5ac}
+.photo-options-layer,.photo-editor-layer{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:#06120bb8;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.photo-options-backdrop{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.photo-options-sheet,.photo-library-sheet,.photo-editor-sheet{position:relative;z-index:1;width:min(100%,540px);max-height:91dvh;overflow:auto;background:var(--solid);color:var(--tx);border:1px solid var(--bd);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 48px #0003;animation:compose-rise .2s ease-out}
+.photo-options-head,.photo-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+.photo-options-head b,.photo-editor-head b{font-size:17px;font-weight:700}
+.photo-options-head button,.photo-editor-head button{width:36px;height:36px;border-radius:50%;background:var(--hv);font-size:22px;flex:none}
+.photo-option{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:9px 8px;border-bottom:1px solid var(--bd);text-align:start;font-size:14px;font-weight:500}
+.photo-option .ic{color:var(--pr)}
+.photo-option.danger{color:#c43c43}
+.photo-option.danger .ic{color:#c43c43}
+.photo-option.cancel{justify-content:center;border:0;margin-top:5px;background:var(--hv);border-radius:12px}
+.photo-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.photo-library-grid button{aspect-ratio:1;padding:0;overflow:hidden;border-radius:10px;background:var(--hv)}
+.photo-library-grid img{width:100%;height:100%;object-fit:cover}
+.frame-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 0 14px}
+.frame-choice-grid button{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--hv);text-align:start;font-size:12px}
+.frame-sample{width:38px;height:38px;flex:none;border-radius:50%;background:var(--solid);border:3px solid var(--bd)}
+.frame-sample.frame-green{border-color:#168a1f;outline:2px solid #168a1f;outline-offset:2px}
+.frame-sample.frame-mauritania{border-color:#168a1f;box-shadow:0 0 0 4px #d01f2f}
+.frame-sample.frame-white{border-color:#fff;box-shadow:0 0 0 3px #aab5ac}
+.photo-editor-layer{align-items:center;padding:12px}
+.photo-editor-sheet{width:min(100%,520px);max-height:94dvh;border-radius:22px;padding:16px;overflow:auto}
+.photo-editor-head{align-items:flex-start}
+.photo-editor-head>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.photo-editor-head small{font-size:11px;color:var(--mu);line-height:1.5}
+.photo-crop-stage{width:min(100%,390px);margin:12px auto 14px;background:#111;border:1px solid #33413a;overflow:hidden;touch-action:none}
+.photo-crop-stage.avatar{aspect-ratio:1/1;border-radius:50%}
+.photo-crop-stage.cover{aspect-ratio:2.5/1;border-radius:12px}
+.photo-crop-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.photo-crop-tools{display:flex;flex-direction:column;gap:8px}
+.photo-crop-tools>label{font-size:13px;font-weight:600}
+.photo-crop-tools input[type=range]{width:100%;accent-color:var(--pr);padding:0;background:transparent;border:0}
+.photo-crop-actions{display:flex;gap:8px}
+.photo-crop-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;flex:1;border:1px solid var(--bd);border-radius:12px;background:var(--hv);font-size:12px}
+.photo-frame-select{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;font-size:12px}
+.photo-frame-select select{max-width:65%;border:1px solid var(--bd);background:var(--hv);border-radius:10px}
+.photo-editor-footer{display:flex;gap:9px;justify-content:flex-end;padding-top:14px;margin-top:12px;border-top:1px solid var(--bd)}
+.photo-editor-footer button{min-width:105px;min-height:43px;padding:7px 15px;border-radius:12px;background:var(--hv);font-size:13px;font-weight:700}
+.photo-editor-footer #crop-save{background:var(--pr);color:#fff}
+@media(prefers-reduced-motion:reduce){.photo-options-sheet,.photo-editor-sheet{animation:none}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <header id="brandbar">
  <div class="brand-mark"><img src="assets/brand-icon.png" alt="شعار الخيام"></div>
- <div class="brand-name"><strong>الخيام</strong><span>مساحة تجمعنا</span></div>
+ <div class="brand-name"><div class="brand-lockup"><strong>الخيام</strong><span class="brand-latin" lang="fr" dir="ltr">ALKHIYAM</span></div><div class="brand-tagline"><span lang="ar" dir="rtl">مساحة تجمعنا</span><i aria-hidden="true">·</i><span lang="fr" dir="ltr">Un espace qui nous rassemble</span></div></div>
  <div class="brand-actions">
   <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   <button type="button" data-t="notifs" aria-label="الإشعارات"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="top-unread" hidden></b></button>
@@ -429,6 +491,7 @@ if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home'
 if(!S.me)S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
 if(typeof S.me.avatar!=='string')S.me.avatar='';
 if(typeof S.me.cover!=='string')S.me.cover='';
+if(typeof S.me.avatarFrame!=='string')S.me.avatarFrame='none';
 
 /* Realistic sample content and persistent local feature settings */
 const DEMO_PHOTOS={
@@ -544,7 +607,7 @@ function home(){const q=(window._q||'').trim();
  if(S.feedMode==='suggested')ps=ps.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
  return `<div class="composer-launch c"><div class="row composer-trigger">${av(0)}<button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
  <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ic('plus',22)}</b>أضف قصة</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
- <div class="feed-tools"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
+ <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
  ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
   <div class="compose-sheet-head"><b>إنشاء منشور</b><button type="button" id="compose-close" aria-label="إغلاق">×</button></div>
@@ -630,6 +693,132 @@ function feeds(){
  if(filter==='groups')list=list.filter(p=>p.groupId&&S.joinedGroups.includes(p.groupId));
  return `<div class="feed-title"><b>الموجز</b><span>اختر ما تريد متابعته</span></div><div class="feed-filter-list">${options.map(([id,title,desc])=>`<button class="feed-filter ${filter===id?'on':''}" data-feed-mode="${id}"><b>${title}</b><small>${desc}</small></button>`).join('')}</div><div class="feed-tools"><button data-t="home">العودة إلى الرئيسية</button></div>${list.map(post).join('')||'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>'}`;
 }
+function openPhotoOptions(field){
+ const isAvatar=field==='avatar',current=S.me[field]||'';
+ const d=document.createElement('div');d.className='photo-options-layer';
+ const title=isAvatar?'الصورة الشخصية':'صورة الغلاف';
+ d.innerHTML='<button class="photo-options-backdrop" aria-label="إغلاق"></button>'+
+  '<section class="photo-options-sheet" role="dialog" aria-modal="true" aria-label="خيارات '+title+'">'+
+   '<div class="photo-options-head"><b>'+title+'</b><button type="button" data-op="close" aria-label="إغلاق">×</button></div>'+
+   (current?'<button class="photo-option" data-op="view">'+ic('eye',20)+'<span>عرض الصورة الحالية</span></button>':'')+
+   '<button class="photo-option" data-op="gallery">'+ic('image',20)+'<span>اختيار صورة من الهاتف</span></button>'+
+   '<button class="photo-option" data-op="camera">'+ic('camera',20)+'<span>التقاط صورة بالكاميرا</span></button>'+
+   '<button class="photo-option" data-op="existing">'+ic('images',20)+'<span>اختيار من صوري المنشورة</span></button>'+
+   (isAvatar?'<button class="photo-option" data-op="frame">'+ic('award',20)+'<span>إضافة إطار للصورة</span></button>':'')+
+   (current?'<button class="photo-option danger" data-op="remove">'+ic('trash',20)+'<span>إزالة الصورة</span></button>':'')+
+   '<button class="photo-option cancel" data-op="close">إلغاء</button>'+
+   '<input id="photo-gallery-input" type="file" accept="image/*" hidden>'+
+   '<input id="photo-camera-input" type="file" accept="image/*" capture="'+(isAvatar?'user':'environment')+'" hidden>'+
+  '</section>';
+ const close=()=>{d.remove();if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ const pick=inputId=>{const input=d.querySelector('#'+inputId);if(!input)return;input.onchange=()=>{const file=input.files&&input.files[0];if(!file)return;close();openPhotoEditor(field,file)};input.click()};
+ d.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
+  const op=b.dataset.op;
+  if(op==='close'){close();return}
+  if(op==='gallery'){pick('photo-gallery-input');return}
+  if(op==='camera'){pick('photo-camera-input');return}
+  if(op==='view'){close();openPhotoViewer(current);return}
+  if(op==='existing'){close();openPhotoLibrary(field);return}
+  if(op==='frame'){close();openAvatarFramePicker();return}
+  if(op==='remove'){
+   const old=S.me[field];S.me[field]='';
+   if(!save()){S.me[field]=old;toast('تعذر الحفظ؛ مساحة التخزين غير كافية');return}
+   close();draw();toast('تمت إزالة '+title);return;
+  }
+ });
+ d.querySelector('.photo-options-backdrop').onclick=close;
+ window._activeOverlayClose=close;document.body.append(d);
+}
+function openPhotoLibrary(field){
+ const photos=[];
+ S.posts.filter(p=>p.u===0).forEach(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).forEach(src=>{if(typeof src==='string'&&src.startsWith('data:image/'))photos.push(src)}));
+ const unique=[...new Set(photos)];
+ if(!unique.length){toast('لا توجد صور منشورة محفوظة على هذا الجهاز بعد');return}
+ const d=document.createElement('div');d.className='photo-options-layer';
+ d.innerHTML='<button class="photo-options-backdrop" aria-label="إغلاق"></button><section class="photo-library-sheet" role="dialog" aria-modal="true"><div class="photo-options-head"><b>اختر من صورك</b><button type="button" data-close aria-label="إغلاق">×</button></div><div class="photo-library-grid">'+unique.map((src,i)=>'<button type="button" data-photo-index="'+i+'"><img src="'+esc(src)+'" alt="صورة منشورة"></button>').join('')+'</div></section>';
+ const close=()=>{d.remove();if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ d.querySelector('.photo-options-backdrop').onclick=close;d.querySelector('[data-close]').onclick=close;
+ d.querySelectorAll('[data-photo-index]').forEach(b=>b.onclick=()=>{const src=unique[Number(b.dataset.photoIndex)];close();openPhotoEditor(field,src)});
+ window._activeOverlayClose=close;document.body.append(d);
+}
+function openAvatarFramePicker(){
+ const frames=[['none','بدون إطار'],['green','أخضر أنيق'],['mauritania','ألوان موريتانيا'],['white','أبيض كلاسيكي']];
+ const d=document.createElement('div');d.className='photo-options-layer';
+ d.innerHTML='<button class="photo-options-backdrop" aria-label="إغلاق"></button><section class="photo-options-sheet" role="dialog" aria-modal="true"><div class="photo-options-head"><b>إطار الصورة</b><button type="button" data-close>×</button></div><div class="frame-choice-grid">'+frames.map(([id,name])=>'<button type="button" data-frame-choice="'+id+'"><span class="frame-sample frame-'+id+'"></span><span>'+name+'</span></button>').join('')+'</div><button class="photo-option cancel" data-close>إلغاء</button></section>';
+ const close=()=>{d.remove();if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ d.querySelector('.photo-options-backdrop').onclick=close;d.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+ d.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{const old=S.me.avatarFrame;S.me.avatarFrame=b.dataset.frameChoice;if(!save()){S.me.avatarFrame=old;toast('تعذر حفظ الإطار');return}close();draw();toast('تم تحديث إطار الصورة')});
+ window._activeOverlayClose=close;document.body.append(d);
+}
+function openPhotoEditor(field,fileOrUrl){
+ const isAvatar=field==='avatar';
+ const oldImage=S.me[field]||'',oldFrame=S.me.avatarFrame||'none';
+ const objectUrl=typeof fileOrUrl==='string'?'':URL.createObjectURL(fileOrUrl);
+ const source=typeof fileOrUrl==='string'?fileOrUrl:objectUrl;
+ const img=new Image();
+ img.onload=()=>{
+  const d=document.createElement('div');d.className='photo-editor-layer';
+  const outW=isAvatar?720:1400,outH=isAvatar?720:560;
+  const frameOptions=isAvatar?'<label class="photo-frame-select"><span>إطار الصورة</span><select id="crop-frame"><option value="none">بدون إطار</option><option value="green">أخضر أنيق</option><option value="mauritania">ألوان موريتانيا</option><option value="white">أبيض كلاسيكي</option></select></label>':'';
+  d.innerHTML='<section class="photo-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل '+(isAvatar?'الصورة الشخصية':'صورة الغلاف')+'">'+
+   '<div class="photo-editor-head"><div><b>ضبط '+(isAvatar?'الصورة الشخصية':'صورة الغلاف')+'</b><small>حرّك الصورة وكبّرها حتى تظهر بالشكل الذي تريده</small></div><button type="button" id="crop-close" aria-label="إغلاق">×</button></div>'+
+   '<div class="photo-crop-stage '+(isAvatar?'avatar':'cover')+'"><canvas id="crop-canvas" width="'+outW+'" height="'+outH+'"></canvas></div>'+
+   '<div class="photo-crop-tools"><label for="crop-zoom">تكبير الصورة</label><input id="crop-zoom" type="range" min="1" max="3.2" step="0.02" value="1"><div class="photo-crop-actions"><button type="button" id="crop-rotate">'+ic('rotate-cw',18)+' تدوير</button><button type="button" id="crop-reset">'+ic('refresh-ccw',18)+' إعادة ضبط</button></div>'+frameOptions+'</div>'+
+   '<div class="photo-editor-footer"><button type="button" id="crop-cancel">إلغاء</button><button type="button" id="crop-save">حفظ الصورة</button></div>'+
+  '</section>';
+  const canvas=d.querySelector('#crop-canvas'),ctx=canvas.getContext('2d'),zoomInput=d.querySelector('#crop-zoom'),frameSelect=d.querySelector('#crop-frame');
+  let zoom=1,rotation=0,offsetX=0,offsetY=0,closed=false;
+  const pointers=new Map();let lastPoint=null,pinchStart=0,pinchZoom=1;
+  if(frameSelect)frameSelect.value=oldFrame;
+  function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+  function metrics(){
+   const rotated=rotation%180!==0;
+   const rw=rotated?img.naturalHeight:img.naturalWidth,rh=rotated?img.naturalWidth:img.naturalHeight;
+   const scale=Math.max(outW/rw,outH/rh)*zoom;
+   const px=outW/(canvas.clientWidth||320),py=outH/(canvas.clientHeight||(canvas.clientWidth||320)*outH/outW);
+   const sw=rw*scale,sh=rh*scale;
+   offsetX=clamp(offsetX,-Math.max(0,(sw-outW)/(2*px)),Math.max(0,(sw-outW)/(2*px)));
+   offsetY=clamp(offsetY,-Math.max(0,(sh-outH)/(2*py)),Math.max(0,(sh-outH)/(2*py)));
+   return {scale,px,py};
+  }
+  function renderCrop(){
+   const {scale,px,py}=metrics();
+   ctx.clearRect(0,0,outW,outH);ctx.fillStyle='#111';ctx.fillRect(0,0,outW,outH);
+   ctx.save();ctx.translate(outW/2+offsetX*px,outH/2+offsetY*py);ctx.rotate(rotation*Math.PI/180);ctx.scale(scale,scale);ctx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);ctx.restore();
+  }
+  function close(){if(closed)return;closed=true;d.remove();if(objectUrl)URL.revokeObjectURL(objectUrl);if(window._activeOverlayClose===close)window._activeOverlayClose=null;document.removeEventListener('keydown',onKey)}
+  function onKey(e){if(e.key==='Escape')close()}
+  d.querySelector('#crop-close').onclick=close;d.querySelector('#crop-cancel').onclick=close;
+  d.querySelector('#crop-rotate').onclick=()=>{rotation=(rotation+90)%360;offsetX=0;offsetY=0;renderCrop()};
+  d.querySelector('#crop-reset').onclick=()=>{zoom=1;rotation=0;offsetX=0;offsetY=0;zoomInput.value='1';renderCrop()};
+  zoomInput.oninput=()=>{zoom=Number(zoomInput.value)||1;renderCrop()};
+  if(frameSelect)frameSelect.onchange=()=>{d.querySelector('.photo-crop-stage').dataset.frame=frameSelect.value};
+  canvas.addEventListener('pointerdown',e=>{
+   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pointers.size===1)lastPoint={x:e.clientX,y:e.clientY};
+   if(pointers.size===2){const a=[...pointers.values()];pinchStart=Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y);pinchZoom=zoom}
+  });
+  canvas.addEventListener('pointermove',e=>{
+   if(!pointers.has(e.pointerId))return;
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pointers.size===1&&lastPoint){offsetX+=e.clientX-lastPoint.x;offsetY+=e.clientY-lastPoint.y;lastPoint={x:e.clientX,y:e.clientY};renderCrop()}
+   else if(pointers.size===2&&pinchStart){const a=[...pointers.values()];const distance=Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y);zoom=clamp(pinchZoom*distance/Math.max(1,pinchStart),1,3.2);zoomInput.value=String(zoom);renderCrop()}
+  });
+  const endPointer=e=>{pointers.delete(e.pointerId);lastPoint=pointers.size===1?[...pointers.values()][0]:null;if(pointers.size<2)pinchStart=0};
+  canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
+  d.querySelector('#crop-save').onclick=()=>{
+   renderCrop();
+   const output=canvas.toDataURL('image/jpeg',.83);
+   S.me[field]=output;if(isAvatar&&frameSelect)S.me.avatarFrame=frameSelect.value;
+   if(!save()){S.me[field]=oldImage;S.me.avatarFrame=oldFrame;toast('تعذر الحفظ؛ جرّب صورة أصغر');return}
+   close();draw();toast('تم حفظ الصورة بعد القص والضبط');
+  };
+  window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);renderCrop();
+ };
+ img.onerror=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);toast('تعذر فتح الصورة؛ اختر صورة أخرى')};
+ img.src=source;
+}
+
 function profile(){
  const mine=S.posts.filter(p=>p.u===0),saved=S.posts.filter(p=>S.saved.includes(p.id));
  const photos=mine.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,post:p})));
@@ -640,7 +829,7 @@ function profile(){
  else content=mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>';
  return `<div class="profile-cover">
   <div class="profile-cover-art">${S.me.cover?`<img class="profile-cover-photo" src="${esc(S.me.cover)}" alt="صورة الغلاف">`:`<span class="profile-hill"></span><span class="profile-tent"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>`}<button type="button" id="cover-photo-edit" class="profile-cover-edit">${ic('image',16)} تغيير الغلاف</button><input type="file" id="cover-photo-file" accept="image/*" hidden></div>
-  <div class="profile-avatar-wrap">${av(0,'pavt')}<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">${ic('image',16)}</button><input type="file" id="avatar-photo-file" accept="image/*" hidden></div>
+  <div class="profile-avatar-wrap" data-frame="${esc(S.me.avatarFrame||'none')}">${av(0,'pavt')}<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">${ic('image',16)}</button><input type="file" id="avatar-photo-file" accept="image/*" hidden></div>
   <div class="profile-about"><h2>${esc(S.me.n)}</h2><p class="mu">${esc(S.me.bio)}</p><p class="mu">${S.friends.length} صديق · ${mine.length} منشور</p>
    <div class="row profile-buttons"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع">${ic('settings',17)} المظهر</button></div>
   </div>
@@ -892,9 +1081,8 @@ function bind(){
  v.querySelectorAll('[data-reel-comment]').forEach(b=>b.onclick=()=>{const t=prompt('اكتب تعليقك على المقطع:');if(t&&t.trim())toast('تم حفظ تعليقك محلياً في العرض التجريبي')});
  v.querySelectorAll('[data-reel-share]').forEach(b=>b.onclick=()=>{toast('يمكن إضافة مشاركة المقاطع عند ربط الحسابات والخادم')});
  const ms=$('#ms');if(ms){const send=()=>{const i=$('#mi'),t=i.value.trim();if(!t)return;const id=S.chat;(S.chats[id]=S.chats[id]||[]).push({f:0,t});window._typ=id;save();draw();setTimeout(()=>{window._typ=null;S.chats[id].push({f:1,t:['وصلت رسالتك!','شكراً لك، سعيد بالتواصل','ما شاء الله','أراك لاحقاً'][Math.floor(Math.random()*4)]});save();if(S.tab==='chat'&&S.chat===id)draw()},1400)};ms.onclick=send;$('#mi').onkeydown=e=>{if(e.key==='Enter')send()}}
- const bindProfileImage=(buttonId,inputId,field,maxWidth,label)=>{const button=$('#'+buttonId),input=$('#'+inputId);if(button&&input)button.onclick=()=>input.click();if(input)input.onchange=async()=>{const file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/')){toast('اختر ملف صورة صالحاً');input.value='';return}const image=await compressPhoto(file,maxWidth,.72);if(!image){toast('تعذر تجهيز الصورة');input.value='';return}const previous=S.me[field]||'';S.me[field]=image;if(!save()){S.me[field]=previous;toast('مساحة التخزين ممتلئة؛ اختر صورة أصغر');input.value='';return}draw();toast('تم تحديث '+label);};};
- bindProfileImage('avatar-photo-edit','avatar-photo-file','avatar',640,'الصورة الشخصية');
- bindProfileImage('cover-photo-edit','cover-photo-file','cover',1280,'صورة الغلاف');
+ const avatarEdit=$('#avatar-photo-edit');if(avatarEdit)avatarEdit.onclick=()=>openPhotoOptions('avatar');
+ const coverEdit=$('#cover-photo-edit');if(coverEdit)coverEdit.onclick=()=>openPhotoOptions('cover');
  const ed=$('#ed');if(ed)ed.onclick=()=>{const n=prompt('اسمك:',S.me.n);if(n===null)return;const bio=prompt('نبذة عنك:',S.me.bio);if(n.trim())S.me.n=n.trim().slice(0,30);if(bio!==null)S.me.bio=bio.slice(0,80);save();draw()};
  const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;save();toast('تم حفظ خصوصية المنشورات')};
  const toggle=$('#toggle-messages');if(toggle)toggle.onclick=()=>{S.privacy.allowMessages=!S.privacy.allowMessages;save();draw()};
