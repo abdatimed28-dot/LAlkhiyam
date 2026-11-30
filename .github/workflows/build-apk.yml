@@ -148,7 +148,8 @@ jobs:
           git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
           if ! git diff --cached --quiet; then
             git commit -m "Extract Alkhiyam app source into repository root"
-            git push origin "HEAD:\${GITHUB_REF_NAME}"
+            branch_name="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
+            git push origin "HEAD:$branch_name"
           else
             echo "Source files are already present at the repository root."
           fi
@@ -187,7 +188,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          target_commitish: \${{ github.ref_name }}
+          target_commitish: main
           name: الخيام - أحدث إصدار
           files: alkhiyam.apk
           fail_on_unmatched_files: true
