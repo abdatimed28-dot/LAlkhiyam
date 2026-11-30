@@ -222,6 +222,7 @@ jobs:
           node - <<'JS'
           const fs = require("fs");
           const vm = require("vm");
+          (async () => {
           const source = fs.readFileSync("/tmp/alkhiyam-inline.js", "utf8");
           class Element {
             constructor() { this.innerHTML = ""; this.style = {}; this.dataset = {}; this.className = ""; this.onclick = null; }
@@ -241,7 +242,24 @@ jobs:
           };
           const context = {
             document,
-            window: { scrollTo() {}, _pop: null },
+            window: {
+            scrollTo() {}, _pop: null,
+            history: { replaceState() {}, pushState() {} },
+            addEventListener() {},
+            Capacitor: {
+              registerPlugin(name) {
+                if (name !== "App") throw new Error("Unexpected native plugin: " + name);
+                return {
+                  addListener(event, callback) {
+                    if (event !== "backButton") throw new Error("Unexpected event: " + event);
+                    context.__backHandler = callback;
+                    return Promise.resolve({ remove() {} });
+                  },
+                  exitApp() { context.__exited = true; return Promise.resolve(); }
+                };
+              }
+            }
+          },
             localStorage: { getItem() { return null; }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
@@ -268,12 +286,32 @@ jobs:
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
           }
-          vm.runInContext('go("profile")', context);
-          if (!elements.get("#v").innerHTML.includes("منشوراتي")) {
+          vm.runInContext('go("profile", {root:true})', context);
+          if (!elements.get("#v").innerHTML.includes("المنشورات")) {
             throw new Error("Direct profile navigation did not render the personal profile.");
           }
-          vm.runInContext('go("home")', context);
-          console.log("Runtime startup passed: home, profile navigation, collapsed composer, six bottom tabs, and main action button.");
+          vm.runInContext("handleAppBack()", context);
+          if (context.S.tab !== "home") {
+            throw new Error("Android back handling did not return from Profile to Home.");
+          }
+          vm.runInContext('go("menu")', context);
+          vm.runInContext('go("groups")', context);
+          vm.runInContext("handleAppBack()", context);
+          if (context.S.tab !== "menu") {
+            throw new Error("Back navigation did not pop a nested group route to the menu.");
+          }
+          vm.runInContext("handleAppBack()", context);
+          if (context.S.tab !== "home") {
+            throw new Error("Back navigation did not return from menu to Home.");
+          }
+          vm.runInContext("handleAppBack()", context);
+          vm.runInContext("handleAppBack()", context);
+          await Promise.resolve();
+          if (!context.__exited) {
+            throw new Error("Double-back on Home did not call the native exit handler.");
+          }
+          console.log("Runtime startup passed: feed, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
+          })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
 
       - name: Install dependencies
@@ -294,6 +332,7 @@ jobs:
           permissions = (
               '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '    <uses-permission android:name="android.permission.CAMERA" />',
           )
           for permission in permissions:
               if permission not in text:
@@ -306,6 +345,7 @@ jobs:
           PY
           grep -q 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
           grep -q 'android.permission.MODIFY_AUDIO_SETTINGS' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml
 
       - name: Generate Android app icons
         run: npx capacitor-assets generate --android --iconBackgroundColor '#2fb800' --iconBackgroundColorDark '#0a6b2a'
