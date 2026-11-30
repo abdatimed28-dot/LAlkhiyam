@@ -454,13 +454,52 @@ body,#v,#v input,#v textarea,#v select,#v button{font-family:"Noto Sans Arabic",
 .photo-editor-footer button{min-width:105px;min-height:43px;padding:7px 15px;border-radius:12px;background:var(--hv);font-size:13px;font-weight:700}
 .photo-editor-footer #crop-save{background:var(--pr);color:#fff}
 @media(prefers-reduced-motion:reduce){.photo-options-sheet,.photo-editor-sheet{animation:none}}
+/* Alkhiyam final polish: contained header fade, clean chat strip and stable composer */
+#brandbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;min-height:138px;padding:10px 12px 18px;align-items:center;overflow:hidden;background:linear-gradient(180deg,#0878f5 0%,#109be9 48%,#18aee1 100%)}
+#brandbar::after{content:"";position:absolute;inset-inline:-6%;bottom:0;height:98px;border-radius:0;background:linear-gradient(180deg,rgba(132,223,16,0) 0%,rgba(91,205,35,.9) 34%,rgba(46,183,37,.88) 66%,rgba(22,138,31,0) 100%);filter:blur(7px);opacity:.98;pointer-events:none}
+#brandbar>*{position:relative;z-index:1}
+.brand-name{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:0;text-shadow:0 2px 7px #0754a766}
+.brand-name strong{font-family:"Lalezar","IBM Plex Sans Arabic",sans-serif;font-size:30px;line-height:1.1;font-weight:400;letter-spacing:0;color:#fff;white-space:nowrap}
+.brand-name .brand-latin{display:block;margin-top:1px;font-family:"Manrope",sans-serif;font-size:10px;font-weight:800;letter-spacing:1.4px;line-height:1.1;color:#fff;white-space:nowrap}
+@media(max-width:380px){#brandbar{min-height:132px;padding:9px 9px 16px;gap:7px}.brand-name strong{font-size:27px}.brand-name .brand-latin{font-size:9px;letter-spacing:1.1px}.brand-mark{width:43px;height:43px}.brand-actions{gap:4px}.brand-actions button{width:33px;height:35px}}
+/* The fade ends before the feed starts; the composer and avatar remain on opaque white. */
+.composer-launch,.composer-launch.c{position:relative;z-index:1;background:var(--solid)!important;background-color:var(--solid)!important}
+.composer-trigger{background:var(--solid)!important}
+.composer-trigger>.av{background:transparent;flex:none}
+.composer-trigger>.composer-entry{background:var(--hv)!important;border:1px solid var(--bd)}
+/* Online/friends strip: each avatar is centered above its first name. */
+#v .chat-friends-strip{display:flex;flex-flow:row nowrap;align-items:flex-start;justify-content:flex-start;direction:rtl;gap:12px;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:9px 14px 14px;margin:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#v .chat-friends-strip::-webkit-scrollbar{display:none}
+#v .chat-friends-strip>button{display:flex;flex:0 0 66px;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:66px;min-width:66px;max-width:66px;padding:3px 2px 7px;border:1px solid transparent;border-radius:14px;background:transparent;white-space:normal;overflow:hidden}
+#v .chat-friends-strip>button.on{background:var(--hv);border-color:var(--bd);color:var(--pr)}
+#v .chat-friend-avatar{display:grid;place-items:center;width:50px;height:50px;flex:none}
+#v .chat-friend-avatar .av{width:46px;height:46px;min-width:46px;margin:0}
+#v .chat-friend-name{display:block;max-width:100%;width:100%;min-width:0;text-align:center;font-size:11px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal}
+#v .chat-friends-strip .mu{flex:none;padding:8px}
+/* Composer options: photo/video full width, then two balanced selectors. */
+.compose-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:12px}
+.compose-action{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 12px;white-space:nowrap}
+.compose-select{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-content:initial;gap:5px;min-width:0;min-height:68px;padding:9px 10px}
+.compose-select>span{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;font-size:12px;line-height:1.4}
+.compose-select select{display:block;width:100%;max-width:none;min-width:0;height:34px;padding:4px 7px;border:1px solid var(--bd);border-radius:9px;background:var(--solid);font-size:12px;white-space:nowrap}
+@media(max-width:360px){.compose-options{gap:6px}.compose-select{padding:8px 7px}.compose-select>span{font-size:11px}.compose-select select{font-size:11px}}
+.compose-sheet #nt{font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",Roboto,Tahoma,sans-serif;font-size:16px;line-height:1.8;direction:rtl;text-align:right;overflow-wrap:anywhere}
+.post-meta-line{align-items:center;flex-wrap:wrap}
+.post-meta-demo{font-size:11px;white-space:nowrap}
+.comment-time{display:inline-block;margin-inline-start:7px;color:var(--mu);font-size:10px;white-space:nowrap}
+.post-grid{width:100%;min-width:0}
+.post-grid img,.post-grid video{display:block;width:100%;max-width:100%;max-height:520px;min-width:0;object-fit:contain;background:var(--hv)}
+.post-grid video{aspect-ratio:16/9}
+.post-grid.one img{height:auto;max-height:520px}
+.post-grid:not(.one) img{height:190px;object-fit:cover}
+.post-grid.one video{height:auto;max-height:520px}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <header id="brandbar">
  <div class="brand-mark"><img src="assets/brand-icon.png" alt="شعار الخيام"></div>
- <div class="brand-name"><div class="brand-lockup"><strong>الخيام</strong><span class="brand-latin" lang="fr" dir="ltr">ALKHIYAM</span></div><div class="brand-tagline"><span lang="ar" dir="rtl">مساحة تجمعنا</span><i aria-hidden="true">·</i><span lang="fr" dir="ltr">Un espace qui nous rassemble</span></div></div>
+ <div class="brand-name"><strong>الخيام</strong><span class="brand-latin" lang="fr" dir="ltr">ALKHIYAM</span></div>
  <div class="brand-actions">
   <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   <button type="button" data-t="notifs" aria-label="الإشعارات"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="top-unread" hidden></b></button>
@@ -592,15 +631,36 @@ function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
  $('#nv').querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})},{passive:false}));
  const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}
 }
-function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),pics=(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).slice(0,4);
- const media=pics.length?`<div class="post-grid ${pics.length===1?'one':pics.length===3?'three':pics.length===4?'four':''}">${pics.map(src=>`<img src="${src}" loading="lazy" alt="صورة منشور">`).join('')}</div>`:'';
- return `<article class="c post-card" data-p="${p.id}"><div class="row post-author">${av(p.u)}<div style="flex:1;min-width:0"><b style="font-weight:600">${esc(u.n)}</b><div class="mu row" style="gap:5px;min-width:0">${p.ts||'الآن'} · ${ic('globe',13)} <span class="post-meta-demo">حساب تجريبي</span></div></div>${mine?`<button data-a="del" aria-label="حذف" class="mu">${ic('trash',18)}</button>`:`<div class="post-more"><button data-a="more" aria-label="خيارات المنشور">•••</button><div class="post-menu"><button data-a="hide">إخفاء المنشور</button><button data-a="notinterested">لست مهتماً</button><button data-a="report">إبلاغ عن المنشور</button></div></div>`}</div>
- <p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">${tag(p.t)}</p>${media}${p.i&&!pics.length?`<div class="pimg">${ic('leaf',54)}</div>`:''}
- <div class="mu row post-stats" style="justify-content:space-between;padding-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px">${t?ic('heart',15,1)+' '+t:''}</span><span>${p.c.length} تعليق · ${p.sh} مشاركة</span></div>
- <div class="acts"><div class="rw"><button data-a="like" class="${p.my?'on':''} ${window._pop===p.id&&p.my?'pop':''}">${ic('heart',19,!!p.my)}${p.my||'أعجبني'}</button><div class="rx">${REX.map(r=>`<button data-a="rx" data-r="${r}">${r}</button>`).join('')}</div></div>
- <button data-a="cm">${ic('chat',19)}تعليق</button><button data-a="sh">${ic('share',19)}مشاركة</button><button data-a="sv" class="${sv?'on':''}" aria-label="حفظ">${ic('bm',19,sv)}</button></div>
- <div class="comment-list">${p.c.map(c=>`<div class="cm"><b style="font-weight:600">${esc(U(c.u).n)}</b>${c.t?` <span>${esc(c.t)}</span>`:''}${c.audio?`<audio controls preload="metadata" src="${esc(c.audio)}" aria-label="تعليق صوتي"></audio>`:''}</div>`).join('')}</div>
- <div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button class="voice-btn" data-a="voice" aria-label="تسجيل تعليق صوتي">${ic('mic',19)}<span>صوت</span></button><button class="send-comment" data-a="send">إرسال</button></div></article>`}
+function postAge(item){
+ const stamp=Number(item&&item.createdAt);
+ if(!Number.isFinite(stamp)||stamp<=0)return item&&item.ts?String(item.ts):'الآن';
+ const seconds=Math.max(0,Math.floor((Date.now()-stamp)/1000));
+ if(seconds<60)return 'الآن';
+ if(seconds<3600)return 'منذ '+Math.floor(seconds/60)+' دقيقة';
+ if(seconds<86400)return 'منذ '+Math.floor(seconds/3600)+' ساعة';
+ if(seconds<604800)return 'منذ '+Math.floor(seconds/86400)+' يوم';
+ try{return new Date(stamp).toLocaleDateString('ar-MR',{day:'numeric',month:'short'})}catch(e){return 'منذ مدة'}
+}
+function post(p){
+ const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p);
+ const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
+ const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
+  const src=typeof item==='string'?item:item.src||'';
+  const type=typeof item==='string'?'image':item.type||'image';
+  return type==='video'?'<video src="'+esc(src)+'" controls playsinline preload="metadata" aria-label="فيديو المنشور"></video>':'<img src="'+esc(src)+'" loading="lazy" alt="صورة منشور">';
+ }).join('')+'</div>':'';
+ const audience=p.audience||'عام';
+ const audienceIcon=audience==='أنا فقط'?'lock':audience==='الأصدقاء'?'users':'globe';
+ const meta=postAge(p)+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>';
+ return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author">'+av(p.u)+'<div style="flex:1;min-width:0"><b style="font-weight:600">'+esc(u.n)+'</b><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
+ (mine?'<button data-a="del" aria-label="حذف" class="mu">'+ic('trash',18)+'</button>':'<div class="post-more"><button data-a="more" aria-label="خيارات المنشور">•••</button><div class="post-menu"><button data-a="hide">إخفاء المنشور</button><button data-a="notinterested">لست مهتماً</button><button data-a="report">إبلاغ عن المنشور</button></div></div>')+
+ '</div><p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
+ '<div class="mu row post-stats" style="justify-content:space-between;padding-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?ic('heart',15,1)+' '+t:'')+'</span><span>'+p.c.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
+ '<div class="acts"><div class="rw"><button data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',19,!!p.my)+(p.my||'أعجبني')+'</button><div class="rx">'+REX.map(r=>'<button data-a="rx" data-r="'+esc(r)+'">'+r+'</button>').join('')+'</div></div>'+
+ '<button data-a="cm">'+ic('chat',19)+'تعليق</button><button data-a="sh">'+ic('share',19)+'مشاركة</button><button data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',19,sv)+'</button></div>'+
+ '<div class="comment-list">'+p.c.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+(comment.audio?'<audio controls preload="metadata" src="'+esc(comment.audio)+'" aria-label="تعليق صوتي"></audio>':'')+'</div>').join('')+'</div>'+
+ '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button class="voice-btn" data-a="voice" aria-label="تسجيل تعليق صوتي">'+ic('mic',19)+'<span>صوت</span></button><button class="send-comment" data-a="send">إرسال</button></div></article>';
+}
 function home(){const q=(window._q||'').trim();
  let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&(!q||p.t.includes(q)||U(p.u).n.includes(q)));
  if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
@@ -614,9 +674,9 @@ function home(){const q=(window._q||'').trim();
   <div class="row compose-identity">${av(0)}<div><b>${esc(S.me.n)}</b><div class="mu">شارك لحظتك مع الآخرين</div></div></div>
   <textarea id="nt" rows="4" placeholder="بماذا تفكر؟ اكتب ما تريد مشاركته..."></textarea><div id="pv" class="composer-preview"></div>
   <div class="compose-options">
-   <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور</span><input type="file" id="nfile" accept="image/*" multiple hidden></label>
+   <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور وفيديو</span><input type="file" id="nfile" accept="image/*,video/*" multiple hidden></label>
    <label class="compose-select"><span>${ic('heart',18)} الشعور</span><select id="nf" aria-label="الشعور"><option value="">اختر شعورك</option><option value="سعيد">سعيد</option><option value="ممتن">ممتن</option><option value="متحمس">متحمس</option><option value="متعب">متعب</option><option value="يحتفل">يحتفل</option><option value="يستمع إلى الموسيقى">يستمع إلى الموسيقى</option></select></label>
-   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option>عام</option><option>الأصدقاء</option><option>أنا فقط</option></select></label>
+   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="أنا فقط">أنا فقط</option></select></label>
   </div>
   <div class="compose-footer"><button type="button" class="btn g" id="compose-cancel">إلغاء</button><button type="button" class="btn" id="pub">نشر</button></div>
  </section></div>`}
@@ -625,8 +685,8 @@ function friends(){const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.inc
  return `<div class="c"><h3>طلبات الصداقة (${S.reqs.length})</h3>${S.reqs.map(i=>row(U(i)&&FR.find(f=>f.id===i),`<button class="btn" data-ok="${i}">قبول</button><button class="btn g" data-no="${i}">حذف</button>`)).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>'}</div>
  <div class="c"><h3>أشخاص قد تعرفهم</h3>${sug.map(f=>row(f,`<button class="btn" data-add="${f.id}">إضافة</button>`)).join('')||'<p class="mu">أضفت الجميع.</p>'}</div>
  <div class="c"><h3>أصدقاؤك (${S.friends.length})</h3>${S.friends.map(i=>row(FR.find(f=>f.id===i),`<button class="btn g" data-msg="${i}">رسالة</button><button class="btn g" data-rm="${i}">إزالة</button>`)).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>'}</div>`}
-function chat(){const id=S.chat,msgs=S.chats[id]||[];
- return `<div class="tabs">${FR.map(f=>`<button data-ch="${f.id}" class="${f.id===id?'on':''}">${av(f.id)}${esc(f.n.split(' ')[0])}</button>`).join('')}</div>
+function chat(){const id=S.chat,msgs=S.chats[id]||[],chatFriends=FR.filter(f=>S.friends.includes(f.id));
+ return `<div class="tabs chat-friends-strip" aria-label="الأصدقاء">${chatFriends.map(f=>`<button type="button" data-ch="${f.id}" class="${f.id===id?'on':''}"><span class="chat-friend-avatar">${av(f.id)}</span><span class="chat-friend-name">${esc(f.n.split(' ')[0])}</span></button>`).join('')||'<span class="mu">أضف أصدقاء لبدء المحادثة</span>'}</div>
  <div class="c"><div class="row">${av(id)}<b style="font-weight:600">${esc(U(id).n)}</b></div><div class="chat" id="cb">${msgs.map(m=>`<div class="m ${m.f?'':'me'}">${esc(m.t)}</div>`).join('')||'<p class="mu">ابدأ المحادثة بتحية.</p>'}${window._typ===id?'<div class="m typ"><i></i><i></i><i></i></div>':''}</div>
  <div class="row"><input id="mi" placeholder="اكتب رسالة..."><button class="btn" id="ms">إرسال</button></div></div>`}
 function notifs(){return `<div class="c"><h3>الإشعارات</h3>${S.notifs.map(n=>`<div class="fr"><span class="dot"></span><span>${esc(n.t)}</span></div>`).join('')||'<p class="mu">لا توجد إشعارات.</p>'}</div>`}
@@ -1055,16 +1115,37 @@ function bind(){
   else if(a==='like')react(p,p.my||'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
-  else if(a==='sh'){p.sh++;S.posts.unshift({id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],rx:{},my:null,c:[],sh:0,ts:'الآن',audience:S.privacy.defaultAudience});save();toast('تمت المشاركة على صفحتك');draw()}
+  else if(a==='sh'){p.sh++;S.posts.unshift({id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience});S.feedMode='latest';save();toast('تمت المشاركة على صفحتك');draw()}
   else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
-  else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){p.c.push({u:0,t:i.value.trim()});save();draw()}}
+  else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){p.c.push({u:0,t:i.value.trim(),createdAt:Date.now()});save();draw()}}
   else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}
  });
  v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.nextElementSibling.click()});
- const nf=$('#nfile');if(nf)nf.onchange=async()=>{const files=[...(nf.files||[])].slice(0,4);if(!files.length)return;window._imgs=(await Promise.all(files.map(x=>compressPhoto(x)))).filter(Boolean);$('#pv').innerHTML=window._imgs.map(src=>'<img class="thumb" alt="معاينة" src="'+src+'">').join('');};
- const pub=$('#pub');if(pub)pub.onclick=()=>{const field=$('#nt'),t=field.value.trim(),feeling=$('#nf').value,imgs=window._imgs||[];if(!t&&!imgs.length){toast('اكتب شيئاً أو أرفق صورة قبل النشر');return}
-  S.posts.unshift({id:S.nid++,u:0,t:t+(feeling?'\n— يشعر بأنه '+feeling:''),i:0,img:imgs[0]||'',imgs,rx:{},my:null,c:[],sh:0,ts:'الآن',audience:($('#post-audience')||{}).value||S.privacy.defaultAudience});window._imgs=[];save();toast('تم النشر على صفحتك');draw()};
+ const nf=$('#nfile');if(nf)nf.onchange=async()=>{
+  const files=[...(nf.files||[])].slice(0,4);if(!files.length)return;
+  const totalVideoBytes=files.filter(f=>f.type.startsWith('video/')).reduce((sum,f)=>sum+f.size,0);
+  if(totalVideoBytes>1500000){toast('اختر فيديو قصيراً بحجم إجمالي أقل من 1.5 ميغابايت؛ مساحة الحفظ المحلية محدودة');nf.value='';return}
+  const converted=await Promise.all(files.map(async file=>{
+   if(file.type.startsWith('image/')){const src=await compressPhoto(file,1000,.68);return src?{type:'image',src}:null}
+   if(file.type.startsWith('video/'))return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve({type:'video',src:String(reader.result)});reader.onerror=()=>resolve(null);reader.readAsDataURL(file)});
+   return null;
+  }));
+  window._postMedia=converted.filter(Boolean);
+  $('#pv').innerHTML=window._postMedia.map(item=>item.type==='video'?'<video class="thumb" controls muted playsinline src="'+item.src+'"></video>':'<img class="thumb" alt="معاينة" src="'+item.src+'">').join('');
+ };
+ const pub=$('#pub');if(pub)pub.onclick=()=>{
+  const field=$('#nt'),t=field.value.trim(),feeling=$('#nf').value,media=window._postMedia||[];
+  if(!t&&!media.length){toast('اكتب شيئاً أو أرفق صورة أو فيديو قبل النشر');return}
+  const imgs=media.filter(item=>item.type==='image').map(item=>item.src);
+  const entry={id:S.nid++,u:0,t:t+(feeling?'\n— يشعر بأنه '+feeling:''),i:0,img:imgs[0]||'',imgs,media,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:($('#post-audience')||{}).value||S.privacy.defaultAudience||'عام'};
+  S.posts.unshift(entry);
+  S.feedMode='latest';S.tab='home';window._pageStack=['home'];
+  S.hiddenPosts=S.hiddenPosts.filter(id=>id!==entry.id);
+  if(!save()){S.posts=S.posts.filter(p=>p!==entry);S.nid=Math.max(200,S.nid-1);toast('لم يُحفظ المنشور: مساحة الهاتف غير كافية. قلّل عدد الصور أو حجمها ثم أعد المحاولة.');return}
+  window._postMedia=[];nf.value='';
+  setComposer(false);toast('تم نشر المنشور في آخر الأخبار وعلى ملفك الشخصي');draw();window.scrollTo({top:0,behavior:'smooth'});
+ };
  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
  v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
