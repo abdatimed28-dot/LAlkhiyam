@@ -1,0 +1,6 @@
+{
+  "appId": "com.alkhiyam.app",
+  "appName": "الخيام",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
