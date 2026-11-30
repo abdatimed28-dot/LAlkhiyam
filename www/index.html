@@ -557,14 +557,63 @@ function draw(){nav();const views={home,friends,chat,notifs,profile,search,menu,
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
+function setComposer(open){const layer=$('#compose-layer');if(!layer)return;layer.classList.toggle('open',!!open);layer.setAttribute('aria-hidden',open?'false':'true');if(open){const field=$('#nt');if(field)field.focus()}}
+async function recordVoiceComment(button,p){
+ if(window._voiceSession&&window._voiceSession.postId===p.id){try{window._voiceSession.recorder.stop()}catch(e){}return}
+ if(window._voiceSession){try{window._voiceSession.recorder.stop()}catch(e){}}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('تسجيل الصوت غير متاح في هذا الجهاز أو إصدار التطبيق');return}
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mime=['audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
+  const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const session={postId:p.id,recorder,button,stream,timer:null};
+  window._voiceSession=session;
+  button.classList.add('recording');
+  button.innerHTML=ic('mic',18)+'<span>إيقاف</span>';
+  toast('يتم التسجيل الآن… اضغط إيقاف عند الانتهاء');
+  recorder.onerror=()=>{stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');window._voiceSession=null;toast('تعذر تسجيل الصوت')};
+  recorder.onstop=()=>{
+   if(session.timer)clearTimeout(session.timer);
+   stream.getTracks().forEach(t=>t.stop());
+   button.classList.remove('recording');
+   window._voiceSession=null;
+   const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+   if(!blob.size){toast('لم يتم التقاط صوت');return}
+   if(blob.size>1400000){toast('التسجيل طويل جداً؛ حاول أن يكون أقصر من 25 ثانية');return}
+   const reader=new FileReader();
+   reader.onload=()=>{
+    p.c.push({u:0,t:'',audio:String(reader.result),audioType:blob.type,voice:true,ts:'الآن'});
+    save();toast('تمت إضافة التعليق الصوتي');
+    if(S.tab==='home')draw();
+   };
+   reader.onerror=()=>toast('تعذر تجهيز التسجيل');
+   reader.readAsDataURL(blob);
+  };
+  recorder.start(250);
+  session.timer=setTimeout(()=>{if(window._voiceSession===session&&recorder.state==='recording'){toast('انتهت مدة التسجيل القصوى');recorder.stop()}},25000);
+ }catch(error){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  window._voiceSession=null;
+  const msg=error&&error.name==='NotAllowedError'?'اسمح للخيام باستخدام الميكروفون من إعدادات الهاتف.':'تعذر فتح الميكروفون؛ تحقق من إذن الصوت.';
+  toast(msg);
+ }
+}
 function bind(){
  const v=$('#v');
+ const brand=$('#brandbar');if(brand)brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+ const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
+ ['compose-close','compose-cancel','compose-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=()=>setComposer(false)});
+ const layer=$('#compose-layer');if(layer)layer.onclick=e=>{if(e.target===layer)setComposer(false)};
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';save();draw()});
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const p=find(b),a=b.dataset.a;
+  if(a==='voice'){recordVoiceComment(b,p);return}
   if(a==='like')react(p,p.my||'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
@@ -576,7 +625,7 @@ function bind(){
  v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.nextElementSibling.click()});
  const nf=$('#nfile');if(nf)nf.onchange=async()=>{const files=[...(nf.files||[])].slice(0,4);if(!files.length)return;window._imgs=(await Promise.all(files.map(x=>compressPhoto(x)))).filter(Boolean);$('#pv').innerHTML=window._imgs.map(src=>'<img class="thumb" alt="معاينة" src="'+src+'">').join('');};
- const pub=$('#pub');if(pub)pub.onclick=()=>{const t=$('#nt').value.trim(),feeling=$('#nf').value,imgs=window._imgs||[];if(!t&&!imgs.length){toast('اكتب شيئاً أو أرفق صورة قبل النشر');return}
+ const pub=$('#pub');if(pub)pub.onclick=()=>{const field=$('#nt'),t=field.value.trim(),feeling=$('#nf').value,imgs=window._imgs||[];if(!t&&!imgs.length){toast('اكتب شيئاً أو أرفق صورة قبل النشر');return}
   S.posts.unshift({id:S.nid++,u:0,t:t+(feeling?'\n— يشعر بأنه '+feeling:''),i:0,img:imgs[0]||'',imgs,rx:{},my:null,c:[],sh:0,ts:'الآن',audience:($('#post-audience')||{}).value||S.privacy.defaultAudience});window._imgs=[];save();toast('تم النشر على صفحتك');draw()};
  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
  v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
@@ -611,7 +660,7 @@ function bind(){
  const logout=$('#logout');if(logout)logout.onclick=()=>{if(confirm('الخروج من العرض التجريبي؟')){S.tab='home';toast('تم الخروج التجريبي');draw()}};
 }
 theme();draw();
-$('#fab').innerHTML=ic('plus',24);$('#fab').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nt')&&$('#nt').focus(),350)};
+$('#fab').innerHTML=ic('plus',24);$('#fab').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>setComposer(true),180)};
 
 </script>
 </body>
