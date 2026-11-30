@@ -217,6 +217,14 @@ jobs:
               raise SystemExit("ERROR: The official brand mark or phone-width overflow lock is missing.")
           if "navigator.mediaDevices.getUserMedia" not in html or "function recordVoiceComment(" not in html:
               raise SystemExit("ERROR: Voice comment recording is not wired.")
+          if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
+              raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
+          if "rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html:
+              raise SystemExit("ERROR: The brand header must fade out without a hard bottom edge.")
+          if "function handleAppBack()" not in html or "registerPlugin('App')" not in html:
+              raise SystemExit("ERROR: Android hardware-back navigation is not wired to Capacitor App.")
+          if "function feeds()" not in html or "function live()" not in html or "data-profile-section" not in html:
+              raise SystemExit("ERROR: One of the social feed, profile or live preview views is missing.")
           PY
 
       - name: Runtime smoke test for app startup
