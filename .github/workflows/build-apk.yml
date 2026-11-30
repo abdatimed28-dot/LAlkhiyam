@@ -307,7 +307,7 @@ jobs:
             throw new Error("Back navigation did not pop a nested group route to the menu.");
           }
           vm.runInContext("handleAppBack()", context);
-          if (context.S.tab !== "home") {
+          if (vm.runInContext("S.tab", context) !== "home") {
             throw new Error("Back navigation did not return from menu to Home.");
           }
           vm.runInContext("handleAppBack()", context);
