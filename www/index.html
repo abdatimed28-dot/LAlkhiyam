@@ -607,7 +607,7 @@ function profile(){
  else if(active==='reels')content='<div class="c mu">ستظهر مقاطع الفيديو التي تنشرها هنا. يمكنك الآن تجربة قسم المقاطع من الشريط السفلي.</div>';
  else content=mine.map(post).join('')||'<div class="c mu">لم تنشر شيئاً بعد. شارك أول منشور من الرئيسية.</div>';
  return `<div class="profile-cover">
-  <div class="profile-cover-art"><span class="profile-hill"></span><span class="profile-tent">${ic('tent',64)}</span></div>
+  <div class="profile-cover-art"><span class="profile-hill"></span><span class="profile-tent"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span></div>
   ${av(0,'pavt')}
   <div class="profile-about"><h2>${esc(S.me.n)}</h2><p class="mu">${esc(S.me.bio)}</p><p class="mu">${S.friends.length} صديق · ${mine.length} منشور</p>
    <div class="row profile-buttons"><button class="btn" id="ed">تعديل الملف الشخصي</button><button class="btn g" id="th" aria-label="تبديل الوضع">${ic('settings',17)} المظهر</button></div>
