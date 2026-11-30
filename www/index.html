@@ -217,12 +217,103 @@ nav button{min-width:0}
 .reel-upload{margin:10px 14px}
 .reel-card .reel-video-label{position:absolute;top:14px;inset-inline-start:14px;z-index:2;background:#0008;border-radius:16px;padding:5px 9px;font-size:10px}
 
+
+/* Phone-first layout: lock the document to the device width */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:none}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+main{display:block;width:100%;max-width:100%;min-width:0;margin:0;padding:0 0 calc(92px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+#v{display:block;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+#v *{min-width:0}
+#v img,#v video,#v canvas{max-width:100%}
+.c,article.c{width:100%;max-width:100%;min-width:0;padding-inline:14px}
+.row{max-width:100%;min-width:0}
+.row>*{min-width:0}
+.stories,.feed-tools{width:100%;max-width:100%;min-width:0}
+.post-grid{width:calc(100% + 28px);max-width:calc(100% + 28px);margin-inline:-14px}
+.post-grid img{min-width:0;max-width:100%}
+.market-list,.event-list,.group-list,.page-list{width:100%;max-width:100%;min-width:0}
+.market-item,.event-item,.group-item,.page-item{min-width:0;max-width:100%}
+.market-item>div,.event-item>div,.group-item>div,.page-item>div{min-width:0;flex:1}
+.reel-list{width:100%;max-width:100%;min-width:0;padding-inline:8px}
+.reel-card{width:100%;max-width:100%;min-width:0}
+#nv{position:fixed;bottom:0;inset-inline:0;width:100%;max-width:100%;min-width:0;margin:0;border-radius:0;padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}
+#nv button{min-width:0;max-width:none;flex:1;padding-inline:0}
+#fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#brandbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;display:flex;align-items:center;gap:10px;width:100%;max-width:100%;min-width:0;min-height:82px;padding:9px 13px 14px;overflow:hidden;color:#fff;background:linear-gradient(180deg,#0878f5 0%,#109be9 72%,#21bde9 100%);border:0;border-radius:0;box-shadow:0 3px 12px #0878f522}
+#brandbar::before{content:"";position:absolute;inset:0;background:radial-gradient(65px 27px at 24% 15%,#ffffff32 0 48%,transparent 52%),radial-gradient(50px 22px at 71% 20%,#ffffff2b 0 48%,transparent 52%);pointer-events:none}
+#brandbar::after{content:"";position:absolute;inset-inline:-6%;bottom:-31px;height:51px;border-radius:50% 50% 0 0/75% 75% 0 0;background:linear-gradient(100deg,#84df10,#21bf19 58%,#0e9b2b);pointer-events:none}
+#brandbar>*{position:relative;z-index:1}
+.brand-mark{width:52px;height:52px;flex:none;border:2px solid #ffffffb3;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 4px 12px #034b8b55}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:cover}
+.brand-name{display:flex;flex-direction:column;gap:0;min-width:0;text-shadow:0 2px 5px #0754a766}
+.brand-name strong{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.6px}
+.brand-name span{font-size:11px;font-weight:500;color:#f2fbff;white-space:nowrap}
+.brand-actions{display:flex;gap:6px;margin-inline-start:auto;flex:none}
+.brand-actions button{position:relative;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#ffffff26;color:#fff;border:1px solid #ffffff35}
+#top-unread:not([hidden]){position:absolute;top:1px;inset-inline-end:1px;min-width:15px;height:15px;padding:0 3px;border-radius:10px;background:#e93232;color:#fff;font-size:9px;line-height:15px}
+.feed-title{display:none}
+.composer-launch{padding:12px 14px!important;border-bottom:1px solid var(--bd);background:var(--solid)!important}
+.composer-trigger{gap:10px}
+.composer-entry{flex:1;min-width:0;text-align:right;padding:11px 14px;border:1px solid var(--bd);border-radius:25px;background:var(--hv);color:var(--mu);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stories-section{padding-top:9px!important;padding-bottom:9px!important}
+.compose-layer{display:none;position:fixed;inset:0;z-index:100;background:#07130b88;align-items:flex-end;justify-content:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.compose-layer.open{display:flex}
+.compose-backdrop{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.compose-sheet{position:relative;z-index:1;width:min(100%,560px);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;background:var(--solid);padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -15px 55px #0003;animation:compose-rise .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes compose-rise{from{transform:translateY(30px);opacity:.7}to{transform:none;opacity:1}}
+.compose-sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--bd);font-size:17px}
+.compose-sheet-head button{width:34px;height:34px;border-radius:50%;background:var(--hv);font-size:23px}
+.compose-identity{padding:12px 0;gap:10px}
+.compose-sheet #nt{width:100%;min-height:120px;border:0;background:transparent;border-radius:10px;padding:8px 2px;resize:vertical;font-size:16px}
+.compose-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--bd)}
+.compose-action,.compose-select{min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--hv);font-size:12px;color:var(--tx)}
+.compose-action{cursor:pointer;color:var(--pr);font-weight:600}
+.compose-select{justify-content:space-between}
+.compose-select>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.compose-select select{width:auto;max-width:58%;min-width:0;padding:5px 4px;font-size:11px;background:transparent;border:0}
+.composer-preview{display:flex;gap:7px;overflow-x:auto;max-width:100%;padding-bottom:8px}
+.composer-preview .thumb{flex:none;width:74px;height:74px;object-fit:cover;border-radius:10px}
+.compose-footer{display:flex;gap:8px;justify-content:flex-end;padding-top:13px}
+.compose-footer button{min-width:92px;justify-content:center}
+.comment-composer{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;min-width:0;margin-top:8px}
+.comment-composer input{flex:1;min-width:0;width:0;padding:9px 11px;font-size:13px}
+.voice-btn,.send-comment{flex:none;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;border-radius:12px;background:var(--hv);color:var(--pr);font-size:12px}
+.send-comment{background:var(--pr);color:#fff}
+.voice-btn.recording{background:#ffe7e7;color:#b51d27;animation:voice-pulse 1s infinite}
+@keyframes voice-pulse{50%{box-shadow:0 0 0 5px #e9383820}}
+.comment-list audio{display:block;width:100%;max-width:240px;height:38px;margin-top:7px}
+.comment-list .cm{max-width:100%;overflow-wrap:anywhere}
+.comment-list .cm audio{max-width:100%}
+.post-card{overflow:hidden}
+.post-author,.post-stats{max-width:100%;overflow-wrap:anywhere}
+.post-meta-demo{white-space:nowrap}
+@media(max-width:380px){
+ #brandbar{min-height:76px;padding:8px 10px 12px;gap:8px}
+ .brand-mark{width:45px;height:45px;border-radius:13px}
+ .brand-name strong{font-size:22px}
+ .brand-actions{gap:4px}
+ .brand-actions button{width:34px;height:36px}
+ .compose-sheet{padding-inline:12px}
+ .compose-options{gap:6px}
+ .compose-action,.compose-select{padding:7px 6px;font-size:11px}
+ .compose-select>span{gap:3px}
+ .voice-btn,.send-comment{padding-inline:8px}
+ .acts button{min-width:0}
+}
+
 </style>
 </head>
 <body>
 <div id="bg"></div>
-
-
+<header id="brandbar">
+ <div class="brand-mark"><img src="assets/brand-icon.png" alt="شعار الخيام"></div>
+ <div class="brand-name"><strong>الخيام</strong><span>مساحة تجمعنا</span></div>
+ <div class="brand-actions">
+  <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button type="button" data-t="notifs" aria-label="الإشعارات"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="top-unread" hidden></b></button>
+  <button type="button" data-t="menu" aria-label="المزيد"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ </div>
+</header>
 <main id="v"></main>
 <nav id="nv"></nav>
 <button id="fab" aria-label="منشور جديد"></button>
@@ -230,7 +321,7 @@ nav button{min-width:0}
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
-const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z'};
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const KEY='tweymirett_v2';
 const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{id:3,n:'سارة عبدالله'},{id:4,n:'يوسف الحربي'},{id:5,n:'نورة القحطاني'},{id:6,n:'عمر الشامي'}];
@@ -323,28 +414,37 @@ function toast(m){const d=document.createElement('div');d.className='toast';d.te
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
 function go(t){S.tab=t;if(t==='notifs')S.notifs.forEach(n=>n.r=1);save();draw();$('#v').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});window.scrollTo(0,0)}
 function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
- $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['menu','menu','المزيد',un]].map(([k,i,l,b])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic(i,22)}${l}${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
- $('#nv').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+ $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
+ const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}
+}
 function post(p){const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),pics=(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).slice(0,4);
  const media=pics.length?`<div class="post-grid ${pics.length===1?'one':pics.length===3?'three':pics.length===4?'four':''}">${pics.map(src=>`<img src="${src}" loading="lazy" alt="صورة منشور">`).join('')}</div>`:'';
- return `<article class="c" data-p="${p.id}"><div class="row">${av(p.u)}<div style="flex:1;min-width:0"><b style="font-weight:600">${esc(u.n)}</b><div class="mu row" style="gap:5px">${p.ts||'الآن'} · ${ic('globe',13)} <span class="post-meta-demo">حساب تجريبي</span></div></div>${mine?`<button data-a="del" aria-label="حذف" class="mu">${ic('trash',18)}</button>`:''}</div>
+ return `<article class="c post-card" data-p="${p.id}"><div class="row post-author">${av(p.u)}<div style="flex:1;min-width:0"><b style="font-weight:600">${esc(u.n)}</b><div class="mu row" style="gap:5px;min-width:0">${p.ts||'الآن'} · ${ic('globe',13)} <span class="post-meta-demo">حساب تجريبي</span></div></div>${mine?`<button data-a="del" aria-label="حذف" class="mu">${ic('trash',18)}</button>`:`<div class="post-more"><button data-a="more" aria-label="خيارات المنشور">•••</button><div class="post-menu"><button data-a="hide">إخفاء المنشور</button><button data-a="notinterested">لست مهتماً</button><button data-a="report">إبلاغ عن المنشور</button></div></div>`}</div>
  <p class="pt" style="margin:10px 0 4px;white-space:pre-wrap">${tag(p.t)}</p>${media}${p.i&&!pics.length?`<div class="pimg">${ic('leaf',54)}</div>`:''}
- <div class="mu row" style="justify-content:space-between;padding-top:8px"><span class="row" style="gap:5px">${t?ic('heart',15,1)+' '+t:''}</span><span>${p.c.length} تعليق · ${p.sh} مشاركة</span></div>
+ <div class="mu row post-stats" style="justify-content:space-between;padding-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px">${t?ic('heart',15,1)+' '+t:''}</span><span>${p.c.length} تعليق · ${p.sh} مشاركة</span></div>
  <div class="acts"><div class="rw"><button data-a="like" class="${p.my?'on':''} ${window._pop===p.id&&p.my?'pop':''}">${ic('heart',19,!!p.my)}${p.my||'أعجبني'}</button><div class="rx">${REX.map(r=>`<button data-a="rx" data-r="${r}">${r}</button>`).join('')}</div></div>
  <button data-a="cm">${ic('chat',19)}تعليق</button><button data-a="sh">${ic('share',19)}مشاركة</button><button data-a="sv" class="${sv?'on':''}" aria-label="حفظ">${ic('bm',19,sv)}</button></div>
- <div>${p.c.map(c=>`<div class="cm"><b style="font-weight:600">${esc(U(c.u).n)}</b> ${esc(c.t)}</div>`).join('')}</div>
- <div class="row" style="margin-top:8px"><input placeholder="اكتب تعليقاً..." data-ci><button class="btn" data-a="send">إرسال</button></div></article>`}
-function home(){const q=($('#q')||{value:''}).value.trim();
- let ps=S.posts.filter(p=>!q||p.t.includes(q)||U(p.u).n.includes(q));
+ <div class="comment-list">${p.c.map(c=>`<div class="cm"><b style="font-weight:600">${esc(U(c.u).n)}</b>${c.t?` <span>${esc(c.t)}</span>`:''}${c.audio?`<audio controls preload="metadata" src="${esc(c.audio)}" aria-label="تعليق صوتي"></audio>`:''}</div>`).join('')}</div>
+ <div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button class="voice-btn" data-a="voice" aria-label="تسجيل تعليق صوتي">${ic('mic',19)}<span>صوت</span></button><button class="send-comment" data-a="send">إرسال</button></div></article>`}
+function home(){const q=(window._q||'').trim();
+ let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&(!q||p.t.includes(q)||U(p.u).n.includes(q)));
  if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
  if(S.feedMode==='suggested')ps=ps.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
- return `<div class="feed-title"><b>الخيام</b><span>مساحة تجمعنا</span><button data-t="search" style="margin-inline-start:auto;color:var(--pr)">${ic('search',20)} بحث</button></div>
- <div class="demo-note">نسخة عرض تجريبية: حسابات وصور ومنشورات نموذجية. محتوى أعضائك سيظهر هنا بعد ربط الخادم.</div>
- <div class="c"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ic('plus',22)}</b>أضف قصة</div>${FR.map((f,i)=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
- <div class="c"><div class="row" style="align-items:flex-start">${av(0)}<textarea id="nt" rows="2" placeholder="بماذا تفكر يا ${esc(S.me.n)}؟" style="resize:none"></textarea></div><div id="pv"></div>
- <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><label class="btn g" style="cursor:pointer">${ic('image',18)}صور<input type="file" id="nfile" accept="image/*" multiple hidden></label><select id="nf" aria-label="شعور"><option value="">الشعور</option><option>سعيد</option><option>ممتن</option><option>متحمس</option><option>متعب</option></select><select id="post-audience" aria-label="جمهور المنشور"><option>عام</option><option>الأصدقاء</option><option>أنا فقط</option></select></div><button class="btn" id="pub">نشر</button></div></div>
+ return `<div class="composer-launch c"><div class="row composer-trigger">${av(0)}<button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
+ <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ic('plus',22)}</b>أضف قصة</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
- ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}`}
+ ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}
+ <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
+  <div class="compose-sheet-head"><b>إنشاء منشور</b><button type="button" id="compose-close" aria-label="إغلاق">×</button></div>
+  <div class="row compose-identity">${av(0)}<div><b>${esc(S.me.n)}</b><div class="mu">شارك لحظتك مع الآخرين</div></div></div>
+  <textarea id="nt" rows="4" placeholder="بماذا تفكر؟ اكتب ما تريد مشاركته..."></textarea><div id="pv" class="composer-preview"></div>
+  <div class="compose-options">
+   <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور</span><input type="file" id="nfile" accept="image/*" multiple hidden></label>
+   <label class="compose-select"><span>${ic('heart',18)} الشعور</span><select id="nf" aria-label="الشعور"><option value="">اختر شعورك</option><option value="سعيد">سعيد</option><option value="ممتن">ممتن</option><option value="متحمس">متحمس</option><option value="متعب">متعب</option><option value="يحتفل">يحتفل</option><option value="يستمع إلى الموسيقى">يستمع إلى الموسيقى</option></select></label>
+   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option>عام</option><option>الأصدقاء</option><option>أنا فقط</option></select></label>
+  </div>
+  <div class="compose-footer"><button type="button" class="btn g" id="compose-cancel">إلغاء</button><button type="button" class="btn" id="pub">نشر</button></div>
+ </section></div>`}
 function friends(){const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id));
  const row=(f,b)=>`<div class="fr">${av(f.id)}<b style="flex:1;font-weight:500">${esc(f.n)}</b>${b}</div>`;
  return `<div class="c"><h3>طلبات الصداقة (${S.reqs.length})</h3>${S.reqs.map(i=>row(U(i)&&FR.find(f=>f.id===i),`<button class="btn" data-ok="${i}">قبول</button><button class="btn g" data-no="${i}">حذف</button>`)).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>'}</div>
