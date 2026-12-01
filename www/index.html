@@ -183,7 +183,7 @@ nav button{min-width:0}
 .story-seg{height:3px;flex:1;background:#ffffff55;border-radius:8px;overflow:hidden}
 .story-seg i{display:block;height:100%;width:0;background:#fff}
 .story-seg.done i{width:100%}
-.story-caption{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));inset-inline:18px;text-align:center;font-size:16px;text-shadow:0 2px 8px #000;z-index:3}
+.story-caption{position:absolute;bottom:calc(82px + env(safe-area-inset-bottom,0px));inset-inline:18px;text-align:center;font-size:16px;text-shadow:0 2px 8px #000;z-index:3}
 .story-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);inset-inline-end:12px;z-index:4;color:#fff;font-size:26px}
 .story-hit{position:absolute;top:65px;bottom:70px;width:35%;z-index:2;background:transparent}
 .story-hit.prev{inset-inline-start:0}.story-hit.next{inset-inline-end:0}
@@ -1396,6 +1396,7 @@ function bind(){
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
    
   if(a==='edit'){openPostEditor(p);return}
+  if(a==='react-menu'){const box=b.closest('.rw'),menu=box&&box.querySelector('.rx');if(menu)menu.classList.toggle('open');return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
   if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
   else if(a==='report'){if(!S.reportedPosts.includes(p.id))S.reportedPosts.push(p.id);save();toast('تم تسجيل البلاغ للمراجعة');draw()}
