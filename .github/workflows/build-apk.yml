@@ -495,6 +495,7 @@ jobs:
               throw new Error("A section failed to recover from malformed legacy storage: " + tab);
             }
           }
+          vm.runInContext("go('notifs', {root:true})", context);
           if (!elements.get("#v").innerHTML.includes("data-notif-read-all") ||
               !elements.get("#v").innerHTML.includes("data-notif-read=") ||
               !elements.get("#v").innerHTML.includes("data-notif-delete")) {
