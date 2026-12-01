@@ -1438,7 +1438,7 @@ function importLocalBackup(file){
   if(payload&&payload.version&&Number(payload.version)>1){toast('هذه النسخة أحدث من إصدار التطبيق الحالي؛ حدّث الخيام أولاً');return}
   if(!state||typeof state!=='object'||Array.isArray(state)||!state.me||typeof state.me!=='object'||Array.isArray(state.me)||!Array.isArray(state.posts)||state.posts.length>5000||state.posts.some(post=>!post||typeof post!=='object'||Array.isArray(post))){toast('الملف لا يحتوي على بيانات خيام صالحة');return}
   if(state.chats!==undefined&&(!state.chats||typeof state.chats!=='object'||Array.isArray(state.chats))){toast('بيانات المحادثات في النسخة الاحتياطية غير سليمة');return}
-  if(!serialized||serialized.length>20*1024*1024){toast('حجم البيانات بعد فك النسخة يتجاوز الحد الآمن للاستعادة');return}
+  if(!serialized||serialized.length>MAX_LOCAL_STATE_CHARS){toast('حجم البيانات بعد فك النسخة يتجاوز الحد الآمن للحفظ على الهاتف؛ احذف بعض الوسائط أو خفّض حجم النسخة.');return}
   if(!await appConfirm('سيتم استبدال بيانات الخيام الموجودة على هذا الهاتف بالنسخة المختارة. هل تريد المتابعة؟','استعادة النسخة',true))return;
   try{localStorage.setItem(KEY,serialized);toast('تمت استعادة النسخة الاحتياطية');location.reload()}catch(error){toast('تعذرت الاستعادة؛ قد لا توجد مساحة كافية في الهاتف')}
  };
@@ -1458,7 +1458,7 @@ function appDialog(options={}){
   const previousClose=window._activeOverlayClose;
   const mode=options.mode||'text',isConfirm=mode==='confirm',readOnly=mode==='readonly';
   const overlay=document.createElement('div');overlay.className='app-dialog-overlay';
-  const field=isConfirm?'':'<textarea class="app-dialog-field" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+' '+(readOnly?'readonly':'')+'>'+esc(options.value||'')+'</textarea>';
+  const field=isConfirm?'':'<textarea class="app-dialog-field" aria-label="'+esc(options.title||options.message||'حقل النص')+'" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+' '+(readOnly?'readonly':'')+'>'+esc(options.value||'')+'</textarea>';
   const copyValue=String(options.value||'');
   overlay.innerHTML='<section class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title"><div class="app-dialog-mark" aria-hidden="true">'+(isConfirm?'؟':readOnly?'▤':'✎')+'</div><h3 id="app-dialog-title">'+esc(options.title||'الخيام')+'</h3><p>'+esc(options.message||'')+'</p>'+field+'<div class="app-dialog-actions"><button type="button" class="btn g" data-dialog-cancel>'+esc(options.cancelText||'إلغاء')+'</button><button type="'+(isConfirm?'button':'submit')+'" class="btn app-dialog-primary '+(options.danger?'app-dialog-danger':'')+'" data-dialog-accept>'+esc(options.acceptText||(isConfirm?'تأكيد':readOnly?'نسخ النص':'حفظ'))+'</button></div></section>';
   const form=overlay.querySelector('.app-dialog-card');
@@ -2263,7 +2263,7 @@ function compressPhoto(file,maxWidth=900,quality=.72){
    const img=new Image();url=URL.createObjectURL(file);
    img.onload=()=>{
     try{
-     if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>16000||img.naturalHeight>16000){finish('');return}
+     if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>16000||img.naturalHeight>16000||img.naturalWidth*img.naturalHeight>65000000){finish('');return}
      const baseScale=Math.min(1,Math.max(240,Number(maxWidth)||900)/Math.max(img.naturalWidth,img.naturalHeight));
      const render=(factor,q)=>{
       const canvas=document.createElement('canvas');
