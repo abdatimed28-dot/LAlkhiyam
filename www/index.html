@@ -702,13 +702,20 @@ const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
 const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
+if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'ليلى الصباغ أعجبها منشورك',r:0},{t:'خالد المنصور بدأ متابعتك',r:0}],
  posts:[{id:1,u:1,t:'صباح الخير يا أصدقاء! زرعت اليوم أول شجرة في حديقتي #طبيعة',i:1,rx:{'أحببته':5,'أعجبني':3},my:null,c:[{u:2,t:'ما شاء الله، مبروك!'}],sh:2,ts:'منذ ساعتين'},
   {id:2,u:2,t:'من جرّب القهوة العربية بالهيل هنا؟',i:0,rx:{'أضحكني':1,'أعجبني':6},my:null,c:[],sh:0,ts:'منذ 5 ساعات'},
   {id:3,u:4,t:'وصفة اليوم: كبسة دجاج بالمنزل #مطبخ',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'أرسل لي الوصفة'}],sh:1,ts:'أمس'}],
  chats:{1:[{f:0,t:'أهلاً! كيف حالك؟'}],2:[{f:0,t:'مرحباً بك في الخيام'}]},nid:10};
-if(!S.me)S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
+// Recover safely from older or incomplete saved sessions before the first render.
+if(!S.me||typeof S.me!=='object'||Array.isArray(S.me))S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
+for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
+if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
+if(!S.tab||typeof S.tab!=='string')S.tab='home';
+if(!Number.isFinite(Number(S.nid))||Number(S.nid)<1)S.nid=10;else S.nid=Number(S.nid);
+S.posts.forEach(p=>{if(!p||typeof p!=='object')return;if(!p.rx||typeof p.rx!=='object'||Array.isArray(p.rx))p.rx={};if(!Array.isArray(p.c))p.c=[];if(!('my'in p))p.my=null});
+
 if(!S.storyReactions||typeof S.storyReactions!=='object')S.storyReactions={};
 if(!S.chatTouched||typeof S.chatTouched!=='object')S.chatTouched={};
 if(typeof S.me.avatar!=='string')S.me.avatar='';
