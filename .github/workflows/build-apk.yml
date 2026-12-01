@@ -363,7 +363,7 @@ jobs:
               "img.naturalWidth*img.naturalHeight>65000000" not in html):
               raise SystemExit("ERROR: Local storage and all imported media must stay within phone-safe size and memory limits.")
           if ("function ensureCommentData(comment,baseId,depth=0,budget=null)" not in html or
-              "comment.replies.slice(0,100)" not in html or
+              "comment.replies=rawReplies.slice(0,100)" not in html or
               "(p.c||[]).length>=500" not in html or
               "(comment.replies||[]).length>=100" not in html or
               "S.reelComments[id].length>=300" not in html):
