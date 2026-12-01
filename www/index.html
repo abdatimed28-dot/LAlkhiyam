@@ -1095,16 +1095,23 @@ function home(){const q=(window._q||'').trim();
   <div class="compose-options">
    <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور وفيديو</span><input type="file" id="nfile" accept="image/*,video/*" multiple hidden></label>
    <label class="compose-select"><span>${ic('heart',18)} الشعور</span><select id="nf" aria-label="الشعور"><option value="">اختر شعورك</option><option value="سعيد">سعيد</option><option value="ممتن">ممتن</option><option value="متحمس">متحمس</option><option value="متعب">متعب</option><option value="يحتفل">يحتفل</option><option value="يستمع إلى الموسيقى">يستمع إلى الموسيقى</option></select></label>
-   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="أنا فقط">أنا فقط</option></select></label>
+   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام" ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option value="الأصدقاء" ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option value="أنا فقط" ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></label>
   </div>
   <div class="compose-location-row"><label for="post-location">⌖ الموقع</label><input id="post-location" type="text" maxlength="70" placeholder="مثلاً: نواكشوط، تفرغ زينة"></div>
   <div class="compose-footer"><button type="button" class="btn g" id="compose-cancel">إلغاء</button><button type="button" class="btn" id="pub">نشر</button></div>
  </section></div>`}
-function friends(){const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id));
- const row=(f,b)=>f?`<div class="fr">${av(f.id)}<b class="friend-display-name">${esc(f.n)}</b><div class="friend-actions">${b}</div></div>`:''
- return `<div class="c"><h3>طلبات الصداقة (${S.reqs.length})</h3>${S.reqs.map(i=>row(U(i)&&FR.find(f=>f.id===i),`<button class="btn" data-ok="${i}">قبول</button><button class="btn g" data-no="${i}">حذف</button>`)).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>'}</div>
- <div class="c"><h3>أشخاص قد تعرفهم</h3>${sug.map(f=>row(f,`<button class="btn" data-add="${f.id}">إضافة</button>`)).join('')||'<p class="mu">أضفت الجميع.</p>'}</div>
- <div class="c"><h3>أصدقاؤك (${S.friends.length})</h3>${S.friends.map(i=>row(FR.find(f=>f.id===i),`<button class="btn g" data-msg="${i}">رسالة</button><button class="btn g" data-rm="${i}">إزالة</button>`)).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>'}</div>`}
+function friends(){
+ const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id)&&!S.sentReqs.includes(f.id)&&!S.blockedUsers.includes(f.id));
+ const row=(f,b)=>f?'<div class="fr">'+av(f.id)+'<b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div>':'';
+ return '<div class="c"><h3>طلبات الصداقة الواردة ('+S.reqs.length+')</h3>'+
+  (S.reqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn" data-ok="'+id+'">قبول</button><button class="btn g" data-no="'+id+'">حذف</button>')).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>')+'</div>'+
+  '<div class="c"><h3>الطلبات المرسلة ('+S.sentReqs.length+')</h3>'+
+  (S.sentReqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-cancel-request="'+id+'">إلغاء الطلب</button>')).join('')||'<p class="mu">لا توجد طلبات مرسلة.</p>')+'</div>'+
+  '<div class="c"><h3>أشخاص قد تعرفهم</h3>'+
+  (sug.map(f=>row(f,'<button class="btn" data-add="'+f.id+'">إضافة</button>')).join('')||'<p class="mu">لا توجد اقتراحات جديدة.</p>')+'</div>'+
+  '<div class="c"><h3>أصدقاؤك ('+S.friends.length+')</h3>'+
+  (S.friends.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-msg="'+id+'">رسالة</button><button class="btn g" data-rm="'+id+'">إزالة</button>')).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>')+'</div>';
+}
 function chat(){
  const id=S.chat,msgs=S.chats[id]||[];
  const lastActivity=friendId=>{const list=(S.chats&&S.chats[friendId])||[],last=list[list.length-1];return Number((S.chatTouched&&S.chatTouched[friendId])||(last&&last.ts)||0)||list.length};
@@ -1945,9 +1952,18 @@ function bind(){
   setComposer(false);toast('تم نشر المنشور في آخر الأخبار وعلى ملفك الشخصي');draw();window.scrollTo({top:0,behavior:'smooth'});
  };
  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
- v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
+ v.querySelectorAll('[data-story-archive-index]').forEach(button=>button.onclick=()=>{
+  const item=(S.storyArchive||[]).slice().reverse().map(id=>(S.myStories||[]).find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.storyArchiveIndex)];
+  if(item){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+ });
+ v.querySelectorAll('[data-profile-story-highlight]').forEach(button=>button.onclick=()=>{
+  const item=(S.me.storyHighlights||[]).map(id=>(S.myStories||[]).find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.profileStoryHighlight)];
+  if(item){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+ });
+ v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);S.notifs.unshift({t:'أصبحت صديقاً مع '+U(i).n,r:0});save();draw();toast('تمت إضافة الصديق')});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
- v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i))S.sentReqs.push(i);toast('تم إرسال طلب الصداقة');save();draw()});
+ v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});toast('تم إرسال طلب الصداقة')}save();draw()});
+ v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);save();draw();toast('تم إلغاء طلب الصداقة')});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.friends=S.friends.filter(x=>x!=b.dataset.rm);save();draw()});
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.msg;S.chatTouched[S.chat]=Date.now();save();go('chat')});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatTouched[S.chat]=Date.now();save();draw()});
