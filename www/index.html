@@ -938,7 +938,7 @@ if(!S.chatTouched||typeof S.chatTouched!=='object'||Array.isArray(S.chatTouched)
 if(!S.friendProfiles||typeof S.friendProfiles!=='object'||Array.isArray(S.friendProfiles))S.friendProfiles={};
 Object.keys(S.friendProfiles).forEach(id=>{const profile=S.friendProfiles[id];if(!profile||typeof profile!=='object'||Array.isArray(profile)){delete S.friendProfiles[id];return}if(!Array.isArray(profile.stories))profile.stories=[];if(!Array.isArray(profile.storyHighlights))profile.storyHighlights=[]});
 S.notifs=S.notifs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string');
-for(const key of ['friends','reqs','sentReqs','following','blockedUsers'])S[key]=S[key].map(Number).filter(id=>Number.isSafeInteger(id)&&id>0);
+for(const key of ['friends','reqs','sentReqs','following','blockedUsers'])S[key]=(Array.isArray(S[key])?S[key]:[]).map(Number).filter(id=>Number.isSafeInteger(id)&&id>0);
 if(!Array.isArray(S.saved))S.saved=[];
 if(!Array.isArray(S.hiddenPosts))S.hiddenPosts=[];
 if(!Array.isArray(S.reportedPosts))S.reportedPosts=[];
