@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: alkhiyam-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -346,6 +350,29 @@ jobs:
               "canvas.getContext('2d')" not in html or
               "URL.revokeObjectURL(url)" not in html):
               raise SystemExit("ERROR: Photo uploads must enforce source-size/dimension limits, compress safely, and always release temporary object URLs.")
+          if ("function appDialog(options={})" not in html or
+              "function appPrompt(message,initial='',options={})" not in html or
+              "function appConfirm(message,acceptText='تأكيد',danger=false)" not in html or
+              "app-dialog-card" not in html or
+              re.search(r"\\b(?:prompt|confirm)\\s*\\(", html)):
+              raise SystemExit("ERROR: All user prompts and confirmations must use the accessible in-app Arabic dialog system.")
+          if ("const MAX_LOCAL_STATE_CHARS=2200000" not in html or
+              "serialized.length>MAX_LOCAL_STATE_CHARS" not in html or
+              "encodedMediaChars>1350000" not in html or
+              "maxEncodedChars=480000" not in html or
+              "img.naturalWidth*img.naturalHeight>65000000" not in html):
+              raise SystemExit("ERROR: Local storage and all imported media must stay within phone-safe size and memory limits.")
+          if ("function ensureCommentData(comment,baseId,depth=0,budget=null)" not in html or
+              "comment.replies.slice(0,100)" not in html or
+              "(p.c||[]).length>=500" not in html or
+              "(comment.replies||[]).length>=100" not in html or
+              "S.reelComments[id].length>=300" not in html):
+              raise SystemExit("ERROR: Restored and newly created comment threads must remain bounded.")
+          if ("function markAllNotificationsRead()" not in html or
+              "function clearNotifications()" not in html or
+              "S.savedMarket.some(id=>String(id)===String(x.id))" not in html or
+              "window._pageStack[window._pageStack.length-1]!=='feeds'" not in html):
+              raise SystemExit("ERROR: Notification, marketplace bookmark, and navigation history regressions detected.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
           if ("rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html or
