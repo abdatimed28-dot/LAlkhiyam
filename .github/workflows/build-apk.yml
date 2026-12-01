@@ -243,25 +243,24 @@ jobs:
           green_hue = hue.point(lambda pixel: 255 if 42 <= pixel <= 132 else 0)
           green_sat = saturation.point(lambda pixel: 255 if pixel >= 34 else 0)
           green_band_mask = ImageChops.multiply(ImageChops.multiply(green_hue, green_sat), band)
-          green_pixels = sum(1 for count, _ in enumerate(green_band_mask.histogram()) if count > 0)  # histogram availability check
           if green_band_mask.getbbox() is None:
               raise SystemExit("ERROR: Could not locate the green hillside beneath the tents in the header crop.")
-          original_green_saturation = ImageStat.Stat(saturation, mask=green_band_mask).mean[0]
-          richer_saturation = saturation.point(lambda pixel: min(255, round(pixel * 1.10)))
-          richer_value = value.point(lambda pixel: min(255, round(pixel * 1.015)))
+          original_green_value = ImageStat.Stat(value, mask=green_band_mask).mean[0]
+          richer_saturation = saturation.point(lambda pixel: min(255, round(pixel * 1.08)))
+          richer_value = value.point(lambda pixel: max(0, round(pixel * 0.96)))
           richer = Image.merge("HSV", (hue, richer_saturation, richer_value)).convert("RGB")
           # A tiny feathered expansion makes the existing green strip read as fuller, without painting over the tents.
           fuller_mask = green_band_mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.0))
           banner = Image.composite(richer, banner, fuller_mask)
-          final_saturation = ImageStat.Stat(banner.convert("HSV").split()[1], mask=green_band_mask).mean[0]
-          if final_saturation < original_green_saturation * 1.06:
-              raise SystemExit("ERROR: The green hillside enhancement was not strong enough to verify.")
+          final_green_value = ImageStat.Stat(banner.convert("HSV").split()[2], mask=green_band_mask).mean[0]
+          if final_green_value > original_green_value * 0.985:
+              raise SystemExit("ERROR: The green hillside depth enhancement was not strong enough to verify.")
           target = Path("www/assets/alkhiyam-header.webp")
           banner.save(target, format="WEBP", quality=93, method=6)
           with Image.open(target) as check:
               if check.width != 1600 or check.height < 780:
                   raise SystemExit("ERROR: Generated header artwork is not high-resolution or does not include the fuller green hillside.")
-          print("Generated the fuller, gently enriched green hillside header:", target.stat().st_size, "bytes; saturation:", round(original_green_saturation, 1), "->", round(final_saturation, 1), "green mask pixels:", green_band_mask.getbbox())
+          print("Generated the fuller, gently deepened green hillside header:", target.stat().st_size, "bytes; green value:", round(original_green_value, 1), "->", round(final_green_value, 1), "green mask:", green_band_mask.getbbox())
           PY
           test -s www/assets/alkhiyam-header.webp
           python3 - <<'PY'
