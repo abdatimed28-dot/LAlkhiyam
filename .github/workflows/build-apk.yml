@@ -351,8 +351,9 @@ jobs:
               "p.taggedUsers=p.taggedUsers.map" not in html):
               raise SystemExit("ERROR: Imported profile and post fields must be normalized before rendering.")
           if ("function findCommentById(items,id){const stack=" not in html or
-              "depth<6&&!comment.repliesTruncated" not in html):
-              raise SystemExit("ERROR: Comment traversal and rendering must be depth-bounded.")
+              "depth<6&&!comment.repliesTruncated" not in html or
+              "const commentBudget={left:1000};" not in html):
+              raise SystemExit("ERROR: Comment traversal, normalization, and rendering must be bounded per post.")
           if ("data-notif-read-all" not in html or "data-notif-delete" not in html or
               "function markAllNotificationsRead()" not in html or "function clearNotifications()" not in html):
               raise SystemExit("ERROR: The notification center needs read, delete, and clear actions.")
@@ -444,6 +445,10 @@ jobs:
           const deepMarkup = vm.runInContext('commentMarkup(S.posts.find(p=>p.id===10), deepComment)', context);
           if (!deepMarkup.includes("رد إضافي") || deepMarkup.length > 20000) {
             throw new Error("Deep comment trees must be safely summarized without recursive rendering.");
+          }
+          const renderedCommentCount = vm.runInContext(`(()=>{const p=S.posts.find(x=>x.id===10),old=p.c,expanded=p.showAllComments;p.c=Array.from({length:40},(_,i)=>({id:"root"+i,u:0,t:"تعليق",replies:Array.from({length:100},(_,j)=>({id:"reply"+i+"-"+j,u:0,t:"رد",replies:[]}))}));p.showAllComments=true;const html=post(p);p.c=old;p.showAllComments=expanded;return (html.match(/class="comment-card /g)||[]).length})()`, context);
+          if (renderedCommentCount > 1040) {
+            throw new Error("Rendering a post with many comment branches exceeded the per-post comment budget: " + renderedCommentCount);
           }
           if (!feed.includes('id="composer-open"') || !feed.includes('id="compose-layer"')) {
             throw new Error("Tap-to-open post composer is missing.");
