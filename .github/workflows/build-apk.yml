@@ -227,19 +227,41 @@ jobs:
           from pathlib import Path
           from PIL import Image
 
+          from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageStat
           source = Image.open("assets/icon-only.png").convert("RGB")
           width, height = source.size
           if width != height or width < 512:
               raise SystemExit(f"ERROR: Header art source must be a large square icon; found {source.size}.")
-          # Use the real app-icon artwork: sky, three white tents and a strip of green hillside.
-          banner = source.crop((0, round(height * 0.15625), width, round(height * 0.625)))
+          # Show a slightly deeper slice of the real green hillside beneath the three tents.
+          banner = source.crop((0, round(height * 0.15625), width, round(height * 0.67)))
           banner = banner.resize((1600, round(1600 * banner.height / banner.width)), Image.Resampling.LANCZOS)
+          # Gently enrich only green pixels in the lower hillside band; keep white tents and blue sky untouched.
+          hue, saturation, value = banner.convert("HSV").split()
+          band = Image.new("L", banner.size, 0)
+          from PIL import ImageDraw
+          ImageDraw.Draw(band).rectangle((0, round(banner.height * 0.55), banner.width, banner.height), fill=255)
+          green_hue = hue.point(lambda pixel: 255 if 42 <= pixel <= 132 else 0)
+          green_sat = saturation.point(lambda pixel: 255 if pixel >= 34 else 0)
+          green_band_mask = ImageChops.multiply(ImageChops.multiply(green_hue, green_sat), band)
+          green_pixels = sum(1 for count, _ in enumerate(green_band_mask.histogram()) if count > 0)  # histogram availability check
+          if green_band_mask.getbbox() is None:
+              raise SystemExit("ERROR: Could not locate the green hillside beneath the tents in the header crop.")
+          original_green_saturation = ImageStat.Stat(saturation, mask=green_band_mask).mean[0]
+          richer_saturation = saturation.point(lambda pixel: min(255, round(pixel * 1.10)))
+          richer_value = value.point(lambda pixel: min(255, round(pixel * 1.015)))
+          richer = Image.merge("HSV", (hue, richer_saturation, richer_value)).convert("RGB")
+          # A tiny feathered expansion makes the existing green strip read as fuller, without painting over the tents.
+          fuller_mask = green_band_mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.0))
+          banner = Image.composite(richer, banner, fuller_mask)
+          final_saturation = ImageStat.Stat(banner.convert("HSV").split()[1], mask=green_band_mask).mean[0]
+          if final_saturation < original_green_saturation * 1.06:
+              raise SystemExit("ERROR: The green hillside enhancement was not strong enough to verify.")
           target = Path("www/assets/alkhiyam-header.webp")
-          banner.save(target, format="WEBP", quality=92, method=6)
+          banner.save(target, format="WEBP", quality=93, method=6)
           with Image.open(target) as check:
-              if check.width != 1600 or check.height < 700:
-                  raise SystemExit("ERROR: Generated header artwork is not high-resolution enough.")
-          print("Generated the icon-inspired, high-resolution Alkhiyam header:", target.stat().st_size, "bytes.")
+              if check.width != 1600 or check.height < 780:
+                  raise SystemExit("ERROR: Generated header artwork is not high-resolution or does not include the fuller green hillside.")
+          print("Generated the fuller, gently enriched green hillside header:", target.stat().st_size, "bytes; saturation:", round(original_green_saturation, 1), "->", round(final_saturation, 1), "green mask pixels:", green_band_mask.getbbox())
           PY
           test -s www/assets/alkhiyam-header.webp
           python3 - <<'PY'
@@ -321,8 +343,9 @@ jobs:
               raise SystemExit("ERROR: Safe photo gallery, backup import limits, and storage rollback are required.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
-          if "rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html:
-              raise SystemExit("ERROR: The brand header must fade out without a hard bottom edge.")
+          if ("rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html or
+              "#000 57%,rgba(0,0,0,.92) 84%,transparent 100%" not in html):
+              raise SystemExit("ERROR: The brand header must retain the richer green lower edge while fading out smoothly.")
           if ('id="launch-splash"' not in html or
               'assets/alkhiyam-splash.webp' not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
