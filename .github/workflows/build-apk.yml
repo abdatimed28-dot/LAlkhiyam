@@ -346,6 +346,16 @@ jobs:
               raise SystemExit("ERROR: Android hardware-back navigation is not wired to Capacitor App.")
           if "function feeds()" not in html or "function live()" not in html or "data-profile-section" not in html:
               raise SystemExit("ERROR: One of the social feed, profile or live preview views is missing.")
+          if ("if(typeof S.me.n!=='string'" not in html or
+              "p.media=p.media.filter" not in html or
+              "p.taggedUsers=p.taggedUsers.map" not in html):
+              raise SystemExit("ERROR: Imported profile and post fields must be normalized before rendering.")
+          if ("function findCommentById(items,id){const stack=" not in html or
+              "depth<6&&!comment.repliesTruncated" not in html):
+              raise SystemExit("ERROR: Comment traversal and rendering must be depth-bounded.")
+          if ("data-notif-read-all" not in html or "data-notif-delete" not in html or
+              "function markAllNotificationsRead()" not in html or "function clearNotifications()" not in html):
+              raise SystemExit("ERROR: The notification center needs read, delete, and clear actions.")
           PY
 
       - name: Runtime smoke test for app startup
@@ -395,7 +405,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار",storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad"],reqs:[null,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:123,storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad",1],reqs:[null,2,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],my:null,c:[],sh:0},{id:12,u:0,t:"منشور ببيانات مشوهة",audience:"عام",imgs:"نص غير صالح",media:"نص غير صالح",taggedUsers:"نص غير صالح",rx:{},c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -411,6 +421,29 @@ jobs:
           const nav = elements.get("#nv").innerHTML;
           if (!feed.includes("composer-launch") || feed.includes("function home()")) {
             throw new Error("Startup did not render the compact home feed and composer entry.");
+          }
+          if (vm.runInContext("S.me.n", context) !== "أنا") {
+            throw new Error("A non-text legacy profile name must be repaired before the first render.");
+          }
+          if (vm.runInContext("S.friends.length", context) !== 1 || vm.runInContext("S.reqs.length", context) !== 1) {
+            throw new Error("Duplicate relationship IDs must be removed during migration.");
+          }
+          vm.runInContext('go("feeds", {root:true})', context);
+          if (!elements.get("#v").innerHTML.includes("منشور ببيانات مشوهة")) {
+            throw new Error("A post with malformed media fields must not break the feed renderer.");
+          }
+          vm.runInContext('go("home", {root:true})', context);
+          context.deepComment = {id:"deep-root",u:0,t:"تعليق عميق",likes:0,replies:[]};
+          let deepCursor = context.deepComment;
+          for (let i = 0; i < 80; i++) {
+            const child = {id:"deep-"+i,u:0,t:"رد متداخل",likes:0,replies:[]};
+            deepCursor.replies = [child];
+            deepCursor = child;
+          }
+          vm.runInContext('ensureCommentData(deepComment, "deep-root")', context);
+          const deepMarkup = vm.runInContext('commentMarkup(S.posts.find(p=>p.id===10), deepComment)', context);
+          if (!deepMarkup.includes("رد إضافي") || deepMarkup.length > 20000) {
+            throw new Error("Deep comment trees must be safely summarized without recursive rendering.");
           }
           if (!feed.includes('id="composer-open"') || !feed.includes('id="compose-layer"')) {
             throw new Error("Tap-to-open post composer is missing.");
@@ -462,6 +495,11 @@ jobs:
               throw new Error("A section failed to recover from malformed legacy storage: " + tab);
             }
           }
+          if (!elements.get("#v").innerHTML.includes("data-notif-read-all") ||
+              !elements.get("#v").innerHTML.includes("data-notif-read=") ||
+              !elements.get("#v").innerHTML.includes("data-notif-delete")) {
+            throw new Error("Notification read, delete, and clear controls were not rendered.");
+          }
           vm.runInContext("go('search', {root:true})", context);
           if (elements.get("#v").innerHTML.includes('data-profile-open="1"')) {
             throw new Error("Blocked profiles must be removed from people search.");
@@ -478,8 +516,29 @@ jobs:
               vm.runInContext("S.chats[1].length", context) !== 1) {
             throw new Error("Legacy state migration did not remove malformed child records.");
           }
+          vm.runInContext("markNotificationRead(0)", context);
+          if (vm.runInContext("S.notifs[0].r", context) !== true) {
+            throw new Error("Marking one notification as read did not update its state.");
+          }
+          vm.runInContext('S.notifs.push({t:"إشعار ثان",r:false}); markAllNotificationsRead()', context);
+          if (vm.runInContext("S.notifs.some(item=>!item.r)", context)) {
+            throw new Error("Mark-all-read did not update every notification.");
+          }
+          vm.runInContext("deleteNotification(0)", context);
+          if (vm.runInContext("S.notifs.length", context) !== 1) {
+            throw new Error("Deleting one notification removed the wrong number of items.");
+          }
+          vm.runInContext("clearNotifications()", context);
+          if (vm.runInContext("S.notifs.length", context) !== 0) {
+            throw new Error("Clear-all did not empty the notification center.");
+          }
+          vm.runInContext('S.notifs.push({t:"إشعار اختبار",r:false})', context);
           const reactionBefore = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
           context.localStorage.setItem = () => { throw new Error("simulated quota exceeded"); };
+          vm.runInContext("markNotificationRead(0)", context);
+          if (vm.runInContext("S.notifs[0].r", context) !== false) {
+            throw new Error("A notification read-state change must roll back when storage is full.");
+          }
           vm.runInContext("react(S.posts.find(p => p.id === 10), 'أعجبني')", context);
           const reactionAfter = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
           if (reactionBefore !== reactionAfter) {
