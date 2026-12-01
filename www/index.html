@@ -1573,6 +1573,7 @@ function appDialog(options={}){
  return new Promise(resolve=>{
   let settled=false;
   const previousClose=window._activeOverlayClose;
+  const previousFocus=document.activeElement;
   const mode=options.mode||'text',isConfirm=mode==='confirm',readOnly=mode==='readonly';
   const overlay=document.createElement('div');overlay.className='app-dialog-overlay';
   const field=isConfirm?'':'<textarea class="app-dialog-field" aria-label="'+esc(options.title||options.message||'حقل النص')+'" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+' '+(readOnly?'readonly':'')+'>'+esc(options.value||'')+'</textarea>';
@@ -1585,10 +1586,20 @@ function appDialog(options={}){
    document.removeEventListener('keydown',onKey);
    overlay.remove();
    if(window._activeOverlayClose===close||window._activeOverlayClose===null)window._activeOverlayClose=previousClose||null;
+   if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function'){try{previousFocus.focus()}catch(error){}}
    resolve(value);
   };
   const close=()=>finish(isConfirm?false:null);
-  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
+  const onKey=event=>{
+   if(event.key==='Escape'){event.preventDefault();close();return}
+   if(event.key==='Tab'){
+    const focusable=[...overlay.querySelectorAll('button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node=>!node.hidden);
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+   }
+  };
   overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
   overlay.querySelector('[data-dialog-cancel]').onclick=close;
   overlay.querySelector('[data-dialog-accept]').onclick=async()=>{
