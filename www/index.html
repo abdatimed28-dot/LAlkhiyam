@@ -1166,6 +1166,22 @@ body.profile-focus #v .profile-tabs{top:0}
 #v .profile-tabs{top:calc(env(safe-area-inset-top,0px) + 116px)}
 @media(max-width:380px){#v .profile-tabs{top:calc(env(safe-area-inset-top,0px) + 112px)}}
 
+
+/* Premium in-app dialogs: replace browser prompt/confirm surfaces */
+.app-dialog-overlay{position:fixed;inset:0;z-index:160;display:grid;place-items:center;padding:18px;background:#04130bb8;backdrop-filter:blur(7px);animation:app-dialog-fade .16s ease-out}
+.app-dialog-card{width:min(100%,430px);max-height:min(82dvh,680px);overflow:auto;padding:20px 18px 16px;border:1px solid var(--bd);border-radius:22px;background:var(--solid);color:var(--tx);box-shadow:0 22px 70px #0004;animation:app-dialog-rise .2s cubic-bezier(.2,.8,.2,1)}
+.app-dialog-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:12px;border-radius:14px;background:var(--hv);color:var(--pr);font-size:19px}
+.app-dialog-card h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.app-dialog-card p{margin:0 0 14px;color:var(--mu);font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.app-dialog-field{display:block;width:100%;min-height:46px;max-height:32dvh;padding:11px 13px;border:1px solid var(--bd);border-radius:13px;background:var(--hv);color:var(--tx);font-size:14px;line-height:1.7;resize:vertical}
+.app-dialog-field:focus{outline:2px solid color-mix(in srgb,var(--pr) 35%,transparent);border-color:var(--pr)}
+.app-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.app-dialog-actions button{min-width:92px;min-height:42px;justify-content:center;border-radius:12px}
+.app-dialog-actions .app-dialog-primary{background:var(--pr);color:#fff}
+.app-dialog-actions .app-dialog-danger{background:#d9363e;color:#fff}
+@keyframes app-dialog-fade{from{opacity:0}to{opacity:1}}
+@keyframes app-dialog-rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.app-dialog-overlay,.app-dialog-card{animation:none}}
 </style>
 </head>
 <body>
@@ -1384,8 +1400,13 @@ if(!S.marketCategory)S.marketCategory='الكل';
 S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
 S.myStories.forEach(item=>{if(item&&typeof item==='object'&&!Number.isFinite(Number(item.createdAt)))item.createdAt=Date.now()});
+const MAX_LOCAL_STATE_CHARS=2200000;
 const save=(options={})=>{
- try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+ try{
+  const serialized=JSON.stringify(S);
+  if(serialized.length>MAX_LOCAL_STATE_CHARS){const limitError=new Error('ALKHIYAM_STORAGE_BUDGET');limitError.code='ALKHIYAM_STORAGE_BUDGET';throw limitError}
+  localStorage.setItem(KEY,serialized);return true
+ }
  catch(e){
   if(options.rollback!==false){
    try{
@@ -1400,7 +1421,7 @@ const save=(options={})=>{
    }catch(restoreError){console.error('Alkhiyam storage rollback failed:',restoreError)}
    try{theme()}catch(themeError){}
   }
-  toast('تعذر حفظ التغييرات؛ لم يتم اعتمادها. تحقق من مساحة التخزين في هاتفك.');
+  toast(e&&e.code==='ALKHIYAM_STORAGE_BUDGET'?'اقتربت بيانات الخيام من الحد الآمن للحفظ على الهاتف. احذف بعض الوسائط القديمة أو نزّل نسخة احتياطية.':'تعذر حفظ التغييرات؛ لم يتم اعتمادها. تحقق من مساحة التخزين في هاتفك.');
   return false
  }
 };
@@ -1430,7 +1451,49 @@ const photo=id=>PIC[id]||PIC[0];
 const av=(id,x='')=>{const friendAvatar=id!==0&&S.friendProfiles&&S.friendProfiles[id]&&S.friendProfiles[id].avatar;const src=id===0&&S.me.avatar?S.me.avatar:friendAvatar||photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
 const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 const reactionEntries=p=>REX.map(kind=>[kind,Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0))]).filter(([,count])=>count>0);
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function appDialog(options={}){
+ return new Promise(resolve=>{
+  let settled=false;
+  const previousClose=window._activeOverlayClose;
+  const mode=options.mode||'text',isConfirm=mode==='confirm',readOnly=mode==='readonly';
+  const overlay=document.createElement('div');overlay.className='app-dialog-overlay';
+  const field=readOnly?'':'<textarea class="app-dialog-field" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+'>'+esc(options.value||'')+'</textarea>';
+  const copyValue=String(options.value||'');
+  overlay.innerHTML='<section class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title"><div class="app-dialog-mark" aria-hidden="true">'+(isConfirm?'؟':readOnly?'▤':'✎')+'</div><h3 id="app-dialog-title">'+esc(options.title||'الخيام')+'</h3><p>'+esc(options.message||'')+'</p>'+field+'<div class="app-dialog-actions"><button type="button" class="btn g" data-dialog-cancel>'+esc(options.cancelText||'إلغاء')+'</button><button type="'+(isConfirm?'button':'submit')+'" class="btn app-dialog-primary '+(options.danger?'app-dialog-danger':'')+'" data-dialog-accept>'+esc(options.acceptText||(isConfirm?'تأكيد':readOnly?'نسخ النص':'حفظ'))+'</button></div></section>';
+  const form=overlay.querySelector('.app-dialog-card');
+  const input=overlay.querySelector('.app-dialog-field');
+  const finish=value=>{
+   if(settled)return;settled=true;
+   document.removeEventListener('keydown',onKey);
+   overlay.remove();
+   if(window._activeOverlayClose===close)window._activeOverlayClose=previousClose||null;
+   resolve(value);
+  };
+  const close=()=>finish(isConfirm?false:null);
+  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
+  overlay.querySelector('[data-dialog-cancel]').onclick=close;
+  overlay.querySelector('[data-dialog-accept]').onclick=async()=>{
+   if(isConfirm){finish(true);return}
+   if(readOnly){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(copyValue);toast('تم نسخ النص')}else toast('اضغط مطولاً على النص لتحديده ونسخه')}catch(error){toast('اضغط مطولاً على النص لتحديده ونسخه')}
+    if(input){input.focus();input.select()}
+    return;
+   }
+   finish(input?input.value:null);
+  };
+  if(!isConfirm&&!readOnly)form.onsubmit=event=>{event.preventDefault();finish(input?input.value:null)};
+  window._activeOverlayClose=close;
+  document.addEventListener('keydown',onKey);
+  document.body.append(overlay);
+  if(input){input.focus();if(input.setSelectionRange){const end=input.value.length;try{input.setSelectionRange(end,end)}catch(error){}}}
+  else overlay.querySelector('[data-dialog-accept]').focus();
+ });
+}
+const appPrompt=(message,initial='',options={})=>appDialog({mode:'text',title:options.title||'الخيام',message,value:initial,multiline:!!options.multiline,placeholder:options.placeholder||'اكتب هنا...',maxLength:options.maxLength||1000});
+const appConfirm=(message,acceptText='تأكيد',danger=false)=>appDialog({mode:'confirm',title:'تأكيد الإجراء',message,acceptText,danger});
+const appShowCopy=(value)=>appDialog({mode:'readonly',title:'نسخ نص المنشور',message:'اضغط زر النسخ، أو اضغط مطولاً على النص لتحديده.',value,multiline:true,acceptText:'نسخ النص'});
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
 const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile']);
 window._pageStack=window._pageStack&&window._pageStack.length?window._pageStack:[S.tab||'home'];
@@ -2201,23 +2264,25 @@ function compressPhoto(file,maxWidth=900,quality=.72){
    img.onload=()=>{
     try{
      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>16000||img.naturalHeight>16000){finish('');return}
-     let scale=Math.min(1,Math.max(240,Number(maxWidth)||900)/Math.max(img.naturalWidth,img.naturalHeight));
+     const baseScale=Math.min(1,Math.max(240,Number(maxWidth)||900)/Math.max(img.naturalWidth,img.naturalHeight));
      const render=(factor,q)=>{
       const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale*factor));
-      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale*factor));
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*baseScale*factor));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*baseScale*factor));
       const context=canvas.getContext('2d');
       if(!context)return '';
       context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
       context.drawImage(img,0,0,canvas.width,canvas.height);
       return canvas.toDataURL('image/jpeg',q);
      };
+     const maxEncodedChars=480000;
      let data=render(1,Math.min(.88,Math.max(.45,Number(quality)||.72)));
      if(!data){finish('');return}
-     if(data.length>950000)data=render(1,.58);
-     if(data.length>950000)data=render(.78,.54);
-     if(data.length>1250000)data=render(.62,.48);
-     finish(data&&data.length<=1500000?data:'');
+     if(data.length>maxEncodedChars)data=render(1,.58);
+     if(data.length>maxEncodedChars)data=render(.78,.54);
+     if(data.length>maxEncodedChars)data=render(.62,.48);
+     if(data.length>maxEncodedChars)data=render(.48,.44);
+     finish(data&&data.length<=maxEncodedChars?data:'');
     }catch(error){console.warn('Alkhiyam image compression failed:',error);finish('')}
    };
    img.onerror=()=>finish('');
@@ -2250,7 +2315,7 @@ function openStory(s){
     commit({img,text:'',time:'الآن'});return;
    }
    if(file.type.startsWith('video/')){
-    if(file.size>1500000){toast('الفيديو كبير على مساحة الحفظ المحلية؛ اختر فيديو قصيراً بحجم أقل من 1.5 ميغابايت');return}
+    if(file.size>400000){toast('الفيديو كبير على مساحة الحفظ المحلية؛ اختر مقطعاً أقصر من 400 كيلوبايت');return}
     const reader=new FileReader();
     reader.onload=()=>commit({video:String(reader.result),type:'video',time:'الآن'});
     reader.onerror=()=>toast('تعذر تجهيز الفيديو');
@@ -2641,7 +2706,7 @@ async function recordVoiceComment(button,p){
    window._voiceSession=null;
    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
    if(!blob.size){toast('لم يتم التقاط صوت');return}
-   if(blob.size>1400000){toast('التسجيل طويل جداً؛ حاول أن يكون أقصر من 25 ثانية');return}
+   if(blob.size>500000){toast('التسجيل كبير على مساحة الحفظ المحلية؛ حاول أن يكون أقصر من 15 ثانية');return}
    const reader=new FileReader();
    reader.onload=()=>{
     p.c.push({u:0,t:'',audio:String(reader.result),audioType:blob.type,voice:true,ts:'الآن',createdAt:Date.now()});
@@ -2821,15 +2886,30 @@ function bind(){
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.parentElement.querySelector('[data-a="send"]').click()});
  v.querySelectorAll('[data-voice-record]').forEach(button=>button.onclick=()=>{const p=find(button);if(p)recordVoiceComment(button,p)});
  const nf=$('#nfile');if(nf)nf.onchange=async()=>{
-  const files=[...(nf.files||[])].slice(0,4);if(!files.length)return;
+  const selectedFiles=[...(nf.files||[])];if(!selectedFiles.length)return;if(selectedFiles.length>4)toast('يمكنك إرفاق أربعة ملفات كحد أقصى؛ ستُستخدم الملفات الأربعة الأولى.');const files=selectedFiles.slice(0,4);
   const totalVideoBytes=files.filter(f=>f.type.startsWith('video/')).reduce((sum,f)=>sum+f.size,0);
-  if(totalVideoBytes>1500000){toast('اختر فيديو قصيراً بحجم إجمالي أقل من 1.5 ميغابايت؛ مساحة الحفظ المحلية محدودة');nf.value='';return}
-  const converted=await Promise.all(files.map(async file=>{
-   if(file.type.startsWith('image/')){const src=await compressPhoto(file,1000,.68);return src?{type:'image',src}:null}
-   if(file.type.startsWith('video/'))return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve({type:'video',src:String(reader.result)});reader.onerror=()=>resolve(null);reader.readAsDataURL(file)});
-   return null;
-  }));
-  window._postMedia=converted.filter(Boolean);
+  if(totalVideoBytes>400000){toast('اختر فيديو قصيراً بحجم إجمالي أقل من 400 كيلوبايت؛ مساحة الحفظ المحلية محدودة');nf.value='';return}
+  const converted=[];
+  let encodedMediaChars=0;
+  for(const file of files){
+   let item=null;
+   if(file.type.startsWith('image/')){
+    const src=await compressPhoto(file,1000,.68);
+    if(src)item={type:'image',src};
+   }else if(file.type.startsWith('video/')){
+    item=await new Promise(resolve=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve({type:'video',src:String(reader.result)});
+     reader.onerror=()=>resolve(null);
+     try{reader.readAsDataURL(file)}catch(error){resolve(null)}
+    });
+   }
+   if(!item){toast('تعذر تجهيز أحد الملفات المرفقة؛ تحقق من صيغته وحجمه.');continue}
+   encodedMediaChars+=String(item.src||'').length;
+   if(encodedMediaChars>1350000){toast('تجاوزت المرفقات الحد الآمن للحفظ. قلّل عدد الصور أو اختر صوراً أصغر.');nf.value='';window._postMedia=[];$('#pv').innerHTML='';return}
+   converted.push(item);
+  }
+  window._postMedia=converted;
   $('#pv').innerHTML=window._postMedia.map(item=>item.type==='video'?'<video class="thumb" controls muted playsinline src="'+esc(safeVideoSrc(item.src))+'"></video>':'<img class="thumb" alt="معاينة" src="'+esc(safeImageSrc(item.src))+'">').join('');
  };
  const pub=$('#pub');if(pub)pub.onclick=()=>{
@@ -2966,7 +3046,7 @@ function bind(){
  const liveStart=$('#live-start'),liveStop=$('#live-stop'),livePreview=$('#live-preview');
  if(liveStart&&livePreview){liveStart.onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة في هذا الإصدار');return}try{window._liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});livePreview.srcObject=window._liveStream;livePreview.hidden=false;liveStart.disabled=true;liveStop.disabled=false;toast('هذه معاينة محلية فقط وليست بثاً عاماً')}catch(e){toast('اسمح للخيام باستخدام الكاميرا والميكروفون')}}}
  if(liveStop)liveStop.onclick=stopLivePreview;
- const pickReel=$('#pick-reel'),reelFile=$('#reel-file');if(pickReel&&reelFile){pickReel.onclick=()=>reelFile.click();reelFile.onchange=()=>{const file=reelFile.files&&reelFile.files[0];if(!file)return;if(!file.type.startsWith('video/')){toast('اختر ملف فيديو صالحاً');return}if(file.size>1000000){toast('حجم المقطع يجب ألا يتجاوز 1 ميغابايت للحفظ المحلي');reelFile.value='';return}const reader=new FileReader();reader.onerror=()=>toast('تعذر قراءة الفيديو');reader.onload=()=>{const item={id:'u-'+Date.now(),u:0,t:file.name.slice(0,90),video:String(reader.result),type:'video',createdAt:Date.now()};S.myReels.push(item);if(save()){toast('تم حفظ المقطع على هذا الهاتف');draw()}else{S.myReels.pop();toast('تعذر حفظ المقطع؛ مساحة التخزين غير كافية')}reelFile.value=''};reader.readAsDataURL(file)}}
+ const pickReel=$('#pick-reel'),reelFile=$('#reel-file');if(pickReel&&reelFile){pickReel.onclick=()=>reelFile.click();reelFile.onchange=()=>{const file=reelFile.files&&reelFile.files[0];if(!file)return;if(!file.type.startsWith('video/')){toast('اختر ملف فيديو صالحاً');return}if(file.size>400000){toast('حجم المقطع يجب ألا يتجاوز 400 كيلوبايت للحفظ المحلي');reelFile.value='';return}const reader=new FileReader();reader.onerror=()=>toast('تعذر قراءة الفيديو');reader.onload=()=>{const item={id:'u-'+Date.now(),u:0,t:file.name.slice(0,90),video:String(reader.result),type:'video',createdAt:Date.now()};S.myReels.push(item);if(save()){toast('تم حفظ المقطع على هذا الهاتف');draw()}else{S.myReels.pop();toast('تعذر حفظ المقطع؛ مساحة التخزين غير كافية')}reelFile.value=''};reader.readAsDataURL(file)}}
  const report=$('#report-problem');if(report)report.onclick=()=>{const t=prompt('اكتب وصف المشكلة:');if(t&&t.trim()){const entry={text:t.trim().slice(0,1000),createdAt:Date.now()};S.supportReports.push(entry);if(save())toast('تم حفظ البلاغ على هذا الجهاز');else{S.supportReports.pop();toast('تعذر حفظ البلاغ؛ مساحة التخزين غير كافية')}draw()}};
  const backupExport=$('#backup-export');if(backupExport)backupExport.onclick=exportLocalBackup;
  const backupOpen=$('#backup-import-open'),backupFile=$('#backup-import-file');if(backupOpen&&backupFile){backupOpen.onclick=()=>backupFile.click();backupFile.onchange=()=>{const file=backupFile.files&&backupFile.files[0];if(file)importLocalBackup(file);backupFile.value=''}}
