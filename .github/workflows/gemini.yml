@@ -1,0 +1,31 @@
+name: Gemini AI Assistant
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What should Gemini do?"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  gemini:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            You are a senior software engineer.
+            Examine this repository carefully.
+            Follow the user's task:
+            ${{ inputs.task }}
+            Make necessary code changes, test your work,
+            and explain what you changed.
