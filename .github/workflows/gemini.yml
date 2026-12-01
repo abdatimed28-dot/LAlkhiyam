@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "What should Gemini do?"
+        description: "Describe the task for Gemini"
         required: true
         type: string
 
@@ -14,18 +14,36 @@ permissions:
 jobs:
   gemini:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Run Gemini
+        id: gemini
         uses: google-github-actions/run-gemini-cli@v0
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: |
-            You are a senior software engineer.
-            Examine this repository carefully.
+            You are a senior software engineer working on this repository.
+            Carefully inspect the existing project before making changes.
             Follow the user's task:
             ${{ inputs.task }}
-            Make necessary code changes, test your work,
-            and explain what you changed.
+
+            Make the requested code changes in the checked-out workspace.
+            Run relevant tests or validation commands when available.
+            Do not expose secrets or make unrelated changes.
+            Summarize the files changed, tests run, and any remaining issues.
+
+      - name: Commit and push Gemini changes
+        if: steps.gemini.outcome == 'success'
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Apply Gemini code changes"
+            git push
+          else
+            echo "Gemini completed without repository file changes."
+          fi
