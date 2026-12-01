@@ -305,8 +305,13 @@ jobs:
               raise SystemExit("ERROR: The tent-inspired brand header is missing.")
           if 'src="assets/brand-icon.png"' not in html or "overflow-x:hidden" not in html:
               raise SystemExit("ERROR: The official brand mark or phone-width overflow lock is missing.")
-          if "navigator.mediaDevices.getUserMedia" not in html or "function recordVoiceComment(" not in html:
-              raise SystemExit("ERROR: Voice comment recording is not wired.")
+          if ("navigator.mediaDevices.getUserMedia" not in html or
+              "function recordVoiceComment(" not in html or
+              "data-voice-record" not in html or
+              "v.querySelectorAll('[data-voice-record]')" not in html or
+              'class="comment-audio"' not in html or
+              "image|video|audio" not in html):
+              raise SystemExit("ERROR: Voice comments must have a wired recording control and a playable audio element.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
           if "rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html:
