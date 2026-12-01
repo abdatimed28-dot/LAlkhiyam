@@ -340,6 +340,12 @@ jobs:
               "function persistOrRollback(" not in html or
               "تعذر حفظ التفاعل؛ لم يتغير المنشور." not in html):
               raise SystemExit("ERROR: Safe photo gallery, backup import limits, and storage rollback are required.")
+          if ("function compressPhoto(file,maxWidth=900,quality=.72)" not in html or
+              "Number(file.size)>15*1024*1024" not in html or
+              "img.naturalWidth>16000" not in html or
+              "canvas.getContext('2d')" not in html or
+              "URL.revokeObjectURL(url)" not in html):
+              raise SystemExit("ERROR: Photo uploads must enforce source-size/dimension limits, compress safely, and always release temporary object URLs.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
           if ("rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html or
