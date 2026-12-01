@@ -41,6 +41,7 @@ jobs:
           from zipfile import ZipFile
           import base64
           import hashlib
+          import io
           import json
           import re
           import struct
@@ -115,7 +116,7 @@ jobs:
                   raise SystemExit(f"ERROR: Extraction did not create required path: {wanted}")
 
           # Rebuild the official launcher image from small text chunks committed to Git.
-          source_dir = Path("assets/icon-source")
+          source_dir = Path("assets/icon-source-v2")
           source_parts = sorted(source_dir.glob("part-*.b64")) if source_dir.is_dir() else []
           if source_parts:
               encoded_icon = "".join(part.read_text(encoding="ascii").strip() for part in source_parts)
@@ -123,20 +124,25 @@ jobs:
                   icon_bytes = base64.b64decode(encoded_icon, validate=True)
               except Exception as exc:
                   raise SystemExit(f"ERROR: Official app icon source could not be decoded: {exc}")
-              if icon_bytes[:8] != b"\x89PNG\r\n\x1a\n":
+              if icon_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
                   raise SystemExit("ERROR: Official app icon source is not a PNG.")
-              icon_width, icon_height = struct.unpack(">II", icon_bytes[16:24])
-              if (icon_width, icon_height) != (1024, 1024):
-                  raise SystemExit(f"ERROR: Official app icon must be 1024x1024; found {icon_width}x{icon_height}.")
-              Path("assets/icon-only.png").write_bytes(icon_bytes)
-              Path("assets/icon-foreground.png").write_bytes(icon_bytes)
               from PIL import Image
+              try:
+                  with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
+                      if supplied_icon.width != supplied_icon.height or supplied_icon.width < 256:
+                          raise SystemExit(f"ERROR: Official app icon must be a square image at least 256px wide; found {supplied_icon.size}.")
+                      launcher_icon = supplied_icon.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
+                      launcher_icon.save("assets/icon-only.png", format="PNG", optimize=True)
+              except SystemExit:
+                  raise
+              except Exception as exc:
+                  raise SystemExit(f"ERROR: Official app icon failed image validation: {exc}")
+              Path("assets/icon-foreground.png").write_bytes(Path("assets/icon-only.png").read_bytes())
               Image.new("RGB", (1024, 1024), (8, 123, 234)).save("assets/icon-background.png", format="PNG", optimize=True)
               for part in source_parts:
                   part.unlink()
               source_dir.rmdir()
-              print("Installed the user's official 1024x1024 Alkhiyam image as icon-only and adaptive foreground.")
-
+              print("Installed and verified the user's official Alkhiyam image as the 1024x1024 launcher icon and adaptive foreground.")
           config = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           expected = {
               "appId": "com.alkhiyam.app",
