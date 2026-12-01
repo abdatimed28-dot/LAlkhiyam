@@ -127,7 +127,7 @@ jobs:
           dependencies = {}
           dependencies.update(package.get("dependencies", {}))
           dependencies.update(package.get("devDependencies", {}))
-          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/assets", "@capacitor/status-bar"):
+          for name in ("@capacitor/core", "@capacitor/android", "@capacitor/cli", "@capacitor/assets", "@capacitor/status-bar", "@capacitor/splash-screen"):
               version = dependencies.get(name)
               if not version:
                   raise SystemExit(f"ERROR: package.json is missing {name}.")
