@@ -389,6 +389,24 @@ jobs:
           if ("data-notif-read-all" not in html or "data-notif-delete" not in html or
               "function markAllNotificationsRead()" not in html or "function clearNotifications()" not in html):
               raise SystemExit("ERROR: The notification center needs read, delete, and clear actions.")
+          if ("function profileCompletionData()" not in html or
+              "profile-completion-card" not in html or
+              "profile-edit-section" not in html or
+              "profile-editor-privacy-note" not in html or
+              "profile-complete-open" not in html):
+              raise SystemExit("ERROR: Profile completion and the grouped profile editor must remain available.")
+          if ("function pauseStory()" not in html or
+              "function resumeStory()" not in html or
+              "story-reply-form" not in html or
+              "data-story-index" not in html or
+              "data-story-react" not in html or
+              "visibilitychange" not in html):
+              raise SystemExit("ERROR: Stories need persistent progress, pause/resume, segment navigation, reactions and replies.")
+          if ("رد على القصة:" not in html or
+              "story-reaction-total" not in html or
+              "story-sound" not in html or
+              "story-delete" not in html):
+              raise SystemExit("ERROR: Story interactions and local reply handling are incomplete.")
           PY
 
       - name: Runtime smoke test for app startup
@@ -455,6 +473,19 @@ jobs:
           if (!feed.includes("composer-launch") || feed.includes("function home()")) {
             throw new Error("Startup did not render the compact home feed and composer entry.");
           }
+          vm.runInContext('S.profileViewId=0;S.previewProfile=false;go("profile",{root:true})', context);
+          const profileMarkup = elements.get("#v").innerHTML;
+          if (!profileMarkup.includes('profile-completion-card') ||
+              !profileMarkup.includes('استكمال الملف الشخصي') ||
+              !profileMarkup.includes('profile-tabs')) {
+            throw new Error("The profile must render its completion card and organized profile sections.");
+          }
+          const completion = vm.runInContext('profileCompletionData()', context);
+          if (!Number.isFinite(completion.percent) || completion.percent < 0 || completion.percent > 100 ||
+              completion.completed + completion.missing.length !== completion.total) {
+            throw new Error("Profile completion percentage and missing-field counts are inconsistent.");
+          }
+          vm.runInContext('go("home",{root:true})', context);
           vm.runInContext('S.myStories=[{id:"video-thumb-probe",video:"data:video/mp4;base64,AA==",type:"video",createdAt:Date.now()}];go("home",{root:true})', context);
           const storyMarkup = elements.get("#v").innerHTML;
           if (!storyMarkup.includes('class="story-video-thumb"') || storyMarkup.includes('src="data:video/mp4;base64,AA=="')) {
