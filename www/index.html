@@ -923,13 +923,50 @@ if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب ال�
  chats:{1:[{f:0,t:'أهلاً! كيف حالك؟'}],2:[{f:0,t:'مرحباً بك في الخيام'}]},nid:10};
 // Recover safely from older or incomplete saved sessions before the first render.
 if(!S.me||typeof S.me!=='object'||Array.isArray(S.me))S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
+if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='أنا';else S.me.n=S.me.n.trim().slice(0,60);
 for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
 if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
 if(!S.tab||typeof S.tab!=='string')S.tab='home';
 if(!Number.isFinite(Number(S.nid))||Number(S.nid)<1)S.nid=10;else S.nid=Number(S.nid);
-function ensureCommentData(comment,baseId){if(!comment||typeof comment!=='object')return;if(comment.id===undefined||comment.id===null)comment.id=baseId;if(!Array.isArray(comment.replies))comment.replies=[];if(!Number.isFinite(Number(comment.likes)))comment.likes=0;comment.replies.forEach((reply,index)=>ensureCommentData(reply,String(baseId)+'-'+index))}
-S.posts=S.posts.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
-S.posts.forEach(p=>{if(!p.rx||typeof p.rx!=='object'||Array.isArray(p.rx))p.rx={};if(!Array.isArray(p.c))p.c=[];if(!('my'in p))p.my=null;p.sh=Math.max(0,Math.floor(Number(p.sh)||0));p.c=p.c.filter(comment=>comment&&typeof comment==='object'&&!Array.isArray(comment));p.c.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index))});
+function ensureCommentData(comment,baseId,depth=0,budget=null){
+ if(!comment||typeof comment!=='object'||Array.isArray(comment))return;
+ if(!budget)budget={left:1000};
+ if(comment.id===undefined||comment.id===null)comment.id=baseId;
+ if(!Array.isArray(comment.replies))comment.replies=[];
+ comment.replies=comment.replies.filter(reply=>reply&&typeof reply==='object'&&!Array.isArray(reply)).slice(0,100);
+ if(!Number.isFinite(Number(comment.likes)))comment.likes=0;
+ comment.likes=Math.max(0,Math.floor(Number(comment.likes)||0));
+ if(budget.left<=0||depth>=6){
+  comment.hiddenReplyCount=Math.max(Number(comment.hiddenReplyCount)||0,comment.replies.length);
+  comment.repliesTruncated=true;
+  return;
+ }
+ budget.left--;
+ comment.replies.forEach((reply,index)=>ensureCommentData(reply,String(baseId)+'-'+index,depth+1,budget));
+}
+S.posts=S.posts.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)).slice(0,5000);
+const seenPostIds=new Set();
+S.posts.forEach((p,index)=>{
+ if((typeof p.id!=='string'&&typeof p.id!=='number')||String(p.id).trim()===''||seenPostIds.has(String(p.id)))p.id='legacy-'+Date.now()+'-'+index;
+ seenPostIds.add(String(p.id));
+ p.u=Number(p.u);if(!Number.isSafeInteger(p.u)||p.u<0)p.u=0;
+ p.t=String(p.t??'').slice(0,10000);
+ if(!Array.isArray(p.imgs))p.imgs=[];p.imgs=p.imgs.filter(src=>typeof src==='string').slice(0,4);
+ if(typeof p.img!=='string')p.img='';
+ if(!Array.isArray(p.media))p.media=[];
+ p.media=p.media.filter(item=>typeof item==='string'||(item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.src==='string'&&['image','video'].includes(item.type))).slice(0,4);
+ if(!Array.isArray(p.taggedUsers))p.taggedUsers=[];
+ p.taggedUsers=p.taggedUsers.map(Number).filter(id=>Number.isSafeInteger(id)&&id>=0).slice(0,50);
+ if(!p.rx||typeof p.rx!=='object'||Array.isArray(p.rx))p.rx={};
+ const safeReactions={};REX.forEach(kind=>{const count=Math.max(0,Math.floor(Number(p.rx[kind])||0));if(count)safeReactions[kind]=count});p.rx=safeReactions;
+ if(!p.reactionUsers||typeof p.reactionUsers!=='object'||Array.isArray(p.reactionUsers))p.reactionUsers={};
+ if(!Array.isArray(p.c))p.c=[];
+ p.c=p.c.filter(comment=>comment&&typeof comment==='object'&&!Array.isArray(comment)).slice(-500);
+ if(!('my'in p)||!REX.includes(p.my))p.my=null;
+ p.sh=Math.max(0,Math.floor(Number(p.sh)||0));
+ const commentBudget={left:1000};
+ p.c.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
+});
 if(!Array.isArray(S.storyArchive))S.storyArchive=[];
 
 if(!S.storyReactions||typeof S.storyReactions!=='object'||Array.isArray(S.storyReactions))S.storyReactions={};
@@ -937,8 +974,8 @@ Object.keys(S.storyReactions).forEach(key=>{const value=S.storyReactions[key];if
 if(!S.chatTouched||typeof S.chatTouched!=='object'||Array.isArray(S.chatTouched))S.chatTouched={};
 if(!S.friendProfiles||typeof S.friendProfiles!=='object'||Array.isArray(S.friendProfiles))S.friendProfiles={};
 Object.keys(S.friendProfiles).forEach(id=>{const profile=S.friendProfiles[id];if(!profile||typeof profile!=='object'||Array.isArray(profile)){delete S.friendProfiles[id];return}if(!Array.isArray(profile.stories))profile.stories=[];if(!Array.isArray(profile.storyHighlights))profile.storyHighlights=[]});
-S.notifs=S.notifs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string');
-for(const key of ['friends','reqs','sentReqs','following','blockedUsers'])S[key]=(Array.isArray(S[key])?S[key]:[]).map(Number).filter(id=>Number.isSafeInteger(id)&&id>0);
+S.notifs=S.notifs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string').slice(0,300).map(item=>({...item,r:item.r===true||item.r===1||item.r==='1'}));
+for(const key of ['friends','reqs','sentReqs','following','blockedUsers'])S[key]=[...new Set((Array.isArray(S[key])?S[key]:[]).map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))];
 if(!Array.isArray(S.saved))S.saved=[];
 if(!Array.isArray(S.hiddenPosts))S.hiddenPosts=[];
 if(!Array.isArray(S.reportedPosts))S.reportedPosts=[];
@@ -961,7 +998,11 @@ if(!Array.isArray(S.storyArchive))S.storyArchive=[];
 if(!Array.isArray(S.me.featuredPhotos))S.me.featuredPhotos=[];
 if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object')S.me.profileVisibility={};
 PROFILE_FIELDS.forEach(field=>{if(!S.me.profileVisibility[field.key])S.me.profileVisibility[field.key]='عام';if(typeof S.me[field.key]!=='string')S.me[field.key]=field.key==='bio'?(S.me.bio||''):''});
-S.privacy=Object.assign({defaultAudience:'عام',storyAudience:'الأصدقاء',profileAudience:'عام',friendsAudience:'الأصدقاء',allowMessages:true,tagReview:true,timelineReview:true},S.privacy||{});
+if(!S.privacy||typeof S.privacy!=='object'||Array.isArray(S.privacy))S.privacy={};
+S.privacy=Object.assign({defaultAudience:'عام',storyAudience:'الأصدقاء',profileAudience:'عام',friendsAudience:'الأصدقاء',allowMessages:true,tagReview:true,timelineReview:true},S.privacy);
+const validAudiences=['عام','الأصدقاء','أنا فقط'];
+for(const key of ['defaultAudience','storyAudience','profileAudience','friendsAudience'])if(!validAudiences.includes(S.privacy[key]))S.privacy[key]=key==='storyAudience'?'الأصدقاء':'عام';
+for(const key of ['allowMessages','tagReview','timelineReview'])S.privacy[key]=S.privacy[key]!==false;
 if(typeof S.previewProfile!=='boolean')S.previewProfile=false;
 
 /* Realistic sample content and persistent local feature settings */
@@ -1104,16 +1145,19 @@ function postAge(item){
  if(seconds<604800)return 'منذ '+Math.floor(seconds/86400)+' يوم';
  try{return new Date(stamp).toLocaleDateString('ar-MR',{day:'numeric',month:'short'})}catch(e){return 'منذ مدة'}
 }
-function findCommentById(items,id){for(const comment of (Array.isArray(items)?items:[])){if(String(comment.id)===String(id))return comment;const found=findCommentById(comment.replies,id);if(found)return found}return null}
+function findCommentById(items,id){const stack=(Array.isArray(items)?items:[]).slice().reverse(),seen=new Set();let visited=0;while(stack.length&&visited<10000){const comment=stack.pop();if(!comment||typeof comment!=='object'||seen.has(comment))continue;seen.add(comment);visited++;if(String(comment.id)===String(id))return comment;if(Array.isArray(comment.replies)){for(let i=Math.min(comment.replies.length,100)-1;i>=0;i--)stack.push(comment.replies[i])}}return null}
 function commentMarkup(p,comment,depth=0){
  const mine=Number(comment.u)===0,liked=!!comment.likedByMe,likes=Math.max(0,Number(comment.likes)||0),pinned=!!comment.pinned;
  const voice=comment.audio?'<audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio>':'';
  const actions='<div class="comment-actions"><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="'+(liked?'on':'')+'">'+(liked?'أعجبني':'إعجاب')+(likes?' · '+likes:'')+'</button><button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button>'+
  (mine?'<button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button>':'<button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button>')+
  (Number(p.u)===0?'<button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button>':'')+'</div>';
- const replies=(Array.isArray(comment.replies)?comment.replies:[]).map(reply=>commentMarkup(p,reply,depth+1)).join('');
+ const nested=Array.isArray(comment.replies)?comment.replies:[];
+ const replies=depth<6&&!comment.repliesTruncated?nested.map(reply=>commentMarkup(p,reply,depth+1)).join(''):'';
+ const hiddenReplies=Math.max(0,Number(comment.hiddenReplyCount)||((depth>=6||comment.repliesTruncated)?nested.length:0));
+ const hiddenNote=hiddenReplies?'<small class="comment-time">يوجد '+hiddenReplies+' رد إضافي لم يُعرض لتخفيف التحميل.</small>':'';
  return '<div class="comment-card '+(pinned?'is-pinned':'')+'" style="--comment-depth:'+Math.min(depth,3)+'">'+(pinned?'<span class="comment-pinned-label">تعليق مثبت</span>':'')+
- '<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>'+voice+actions+replies+'</div>';
+ '<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>'+voice+actions+replies+hiddenNote+'</div>';
 }
 function post(p){
  const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),entries=reactionEntries(p);
@@ -1194,7 +1238,35 @@ function chat(){
  return `<div class="tabs chat-friends-strip" aria-label="الأصدقاء وآخر المحادثات">${chatFriends.map(f=>`<button type="button" data-ch="${f.id}" class="${f.id===id?'on':''}"><span class="chat-friend-avatar">${av(f.id)}</span><span class="chat-friend-name">${esc(f.n.split(' ')[0])}</span></button>`).join('')||'<span class="mu">أضف أصدقاء لبدء المحادثة</span>'}</div>
  <div class="c"><div class="chat-local-note">محادثة تجريبية: الرسائل تُحفظ على هذا الجهاز فقط ولا تصل إلى الطرف الآخر قبل ربط الحسابات والخادم.</div><div class="row">${av(id)}<b style="font-weight:600">${esc(U(id).n)}</b></div><div class="chat" id="cb">${msgs.map(m=>`<div class="m ${m.f?'':'me'}">${esc(m.t)}</div>`).join('')||'<p class="mu">ابدأ المحادثة بتحية.</p>'}${window._typ===id?'<div class="m typ"><i></i><i></i><i></i></div>':''}</div>${composer}</div>`;
 }
-function notifs(){return `<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>${S.notifs.map(n=>`<div class="fr"><span class="dot"></span><span>${esc(n.t)}</span></div>`).join('')||'<p class="mu">لا توجد إشعارات.</p>'}</div>`}
+function notifs(){
+ const unread=S.notifs.filter(item=>!item.r).length;
+ const controls=S.notifs.length?'<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:10px"><span class="mu">غير المقروء: '+unread+'</span><span class="row"><button type="button" class="btn g" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" class="btn g" data-notif-clear>مسح الكل</button></span></div>':'';
+ const rows=S.notifs.map((item,index)=>'<div class="fr" style="align-items:center;opacity:'+(item.r?'.72':'1')+'"><span class="dot" style="opacity:'+(item.r?'.2':'1')+'"></span><span style="flex:1;min-width:0">'+esc(item.t)+'</span><span class="row"><button type="button" class="btn g" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'قراءة')+'</button><button type="button" class="btn g" data-notif-delete="'+index+'">حذف</button></span></div>').join('');
+ return '<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>'+controls+(rows||'<p class="mu">لا توجد إشعارات.</p>')+'</div>';
+}
+function markNotificationRead(index){
+ const item=S.notifs[Number(index)];if(!item||item.r)return false;
+ item.r=true;
+ if(!persistOrRollback(()=>{item.r=false},'تعذر حفظ حالة الإشعار.'))return false;
+ draw();return true;
+}
+function markAllNotificationsRead(){
+ const previous=S.notifs.map(item=>item.r);
+ S.notifs.forEach(item=>item.r=true);
+ if(!persistOrRollback(()=>S.notifs.forEach((item,index)=>{item.r=previous[index]}),'تعذر حفظ حالة الإشعارات.'))return false;
+ draw();return true;
+}
+function deleteNotification(index){
+ const position=Number(index);if(!Number.isInteger(position)||position<0||position>=S.notifs.length)return false;
+ const removed=S.notifs.splice(position,1)[0];
+ if(!persistOrRollback(()=>S.notifs.splice(position,0,removed),'تعذر حذف الإشعار.'))return false;
+ draw();return true;
+}
+function clearNotifications(){
+ const previous=S.notifs.slice();S.notifs=[];
+ if(!persistOrRollback(()=>{S.notifs=previous},'تعذر مسح الإشعارات.'))return false;
+ draw();return true;
+}
 function search(){
  const q=String(window._q||'').trim().toLocaleLowerCase(),match=value=>!q||String(value||'').toLocaleLowerCase().includes(q);
  const posts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))&&match(p.t));
@@ -1940,6 +2012,10 @@ function bind(){
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t)});
+ v.querySelectorAll('[data-notif-read]').forEach(b=>b.onclick=()=>markNotificationRead(b.dataset.notifRead));
+ v.querySelectorAll('[data-notif-read-all]').forEach(b=>b.onclick=markAllNotificationsRead);
+ v.querySelectorAll('[data-notif-delete]').forEach(b=>b.onclick=()=>deleteNotification(b.dataset.notifDelete));
+ v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];save();draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;save();draw()});
  v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';save();window._pageStack.push('feeds');draw()});
