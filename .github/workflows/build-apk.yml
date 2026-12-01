@@ -369,6 +369,9 @@ jobs:
               raise SystemExit("ERROR: Android hardware-back navigation is not wired to Capacitor App.")
           if "function feeds()" not in html or "function live()" not in html or "data-profile-section" not in html:
               raise SystemExit("ERROR: One of the social feed, profile or live preview views is missing.")
+          profile_add_bindings = html.count("v.querySelectorAll('[data-profile-add]')")
+          if profile_add_bindings != 1 or "S.sentReqs.push(id)" not in html:
+              raise SystemExit("ERROR: Adding a friend from a profile must send one request, not directly create a friendship.")
           if ("if(typeof S.me.n!=='string'" not in html or
               "p.media=p.media.filter" not in html or
               "p.taggedUsers=p.taggedUsers.map" not in html):
