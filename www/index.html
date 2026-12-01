@@ -711,6 +711,10 @@ body.profile-focus #v .profile-tabs{top:0}
 .story-reaction-buttons button.selected{background:#ffffff35;outline:2px solid #fff;transform:translateY(-3px)}
 @media(max-width:380px){.post-reaction-breakdown{gap:4px}.post-reaction-kind{gap:2px}.post-stat-meta{font-size:10px}.rx{width:min(292px,calc(100vw - 34px));max-width:calc(100vw - 34px)}}
 
+
+/* Never reveal the reaction palette on hover/focus; only explicit long-press/tap opens it. */
+#v .rw:hover .rx:not(.open),#v .rw:focus-within .rx:not(.open){display:none!important}
+#v .rx.open{display:grid!important}
 </style>
 </head>
 <body>
