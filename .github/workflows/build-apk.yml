@@ -321,7 +321,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return null; }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",posts:[],chats:{}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -374,7 +374,7 @@ jobs:
           if (!context.__exited) {
             throw new Error("Double-back on Home did not call the native exit handler.");
           }
-          console.log("Runtime startup passed: feed, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
+          console.log("Runtime startup passed with incomplete legacy storage: feed, safe state migration, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
 
