@@ -1924,59 +1924,69 @@ function openProfileEditor(){
  setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
 }
 
+
 function profile(){
  const profileId=Number(S.profileViewId)||0,preview=profileId===0&&S.previewProfile,isMine=profileId===0&&!preview;
  const person=profileId===0?S.me:U(profileId);
  const profileData=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{});
  if(profileId!==0&&S.blockedUsers.includes(profileId))return '<div class="c profile-blocked"><h3>هذا الملف غير متاح</h3><p class="mu">لقد حظرت هذا الحساب على هذا الجهاز.</p><button class="btn g" data-unblock-profile="'+profileId+'">إلغاء الحظر</button></div>';
- const profileCover=profileData.cover||'';
+ const profileCover=safeImageSrc(profileData.cover||'');
  const allMemberPosts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&((Number(p.u)===profileId)||(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)))&&!S.blockedUsers.includes(Number(p.u)));
  const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(Number(p.u),p.audience||'عام',Number(p.u)===0&&isMine)&&!(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)&&((S.privacy.timelineReview&&!p.timelineApproved)||p.timelineHidden)));
- const saved=isMine?S.posts.filter(p=>S.saved.includes(p.id)):[];
  const photos=profilePhotoSources(profileId);
  const featured=(profileData.featuredPhotos||[]).filter(src=>photos.includes(src)).slice(0,5);
  const active=S.profileSection||'posts';let content='';
- if(active==='photos')content=photos.length?'<div class="profile-photo-grid">'+photos.map((src,index)=>'<button class="profile-photo" data-profile-photo-index="'+index+'"><img src="'+esc(src)+'" alt="صورة منشورة"></button>').join('')+'</div>':'<div class="c mu">لم تضف صوراً بعد.</div>';
+ if(active==='photos')content=photos.length?'<div class="profile-photo-grid">'+photos.map((src,index)=>'<button type="button" class="profile-photo" data-profile-photo-index="'+index+'"><img src="'+esc(safeImageSrc(src))+'" alt="صورة منشورة" loading="lazy"></button>').join('')+'</div>':'<div class="c profile-empty-state"><span>▧</span><b>لا توجد صور بعد</b><small>الصور التي تشاركها في منشوراتك ستظهر هنا.</small></div>';
  else if(active==='about'){
   const visible=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine));
-  content='<section class="c profile-info-card"><h3>معلومات عن '+esc(person.n)+'</h3>'+ (visible.length?visible.map(field=>'<div class="profile-info-row"><span>'+field.label+'</span><b>'+esc(profileData[field.key])+'</b></div>').join(''):'<p class="mu">لم يضف هذا العضو معلومات عامة إلى ملفه الشخصي.</p>')+
-   (isMine?'<button class="btn g" id="profile-edit-open-about">تعديل المعلومات</button>':'')+'</section>';
+  content='<section class="c profile-info-card"><div class="profile-section-heading"><div><h3>معلومات عن '+esc(person.n)+'</h3><p>التفاصيل التي اختار صاحب الملف مشاركتها</p></div>'+(isMine?'<button type="button" class="btn g" id="profile-edit-open-about">تعديل</button>':'')+'</div>'+ (visible.length?visible.map(field=>'<div class="profile-info-row"><span>'+field.label+'</span><b>'+esc(profileData[field.key])+'</b></div>').join(''):'<div class="profile-empty-state"><span>⌑</span><b>المعلومات غير متاحة</b><small>لم يضف هذا العضو معلومات عامة إلى ملفه الشخصي.</small></div>')+'</section>';
  }
  else if(active==='friends'){
   const friendListAudience=profileId===0?(S.privacy.friendsAudience||'عام'):(profileData.friendsAudience||'عام');
   const friendListVisible=isMine||canSeeProfileAudience(profileId,friendListAudience,false);
   const list=friendListVisible?(profileId===0?S.friends:(Array.isArray(profileData.friends)?profileData.friends:[])).filter(id=>!S.blockedUsers.includes(id)):[];
-  content='<section class="c"><h3>'+(isMine?'أصدقاؤك':'الأصدقاء المشتركون')+' ('+list.length+')</h3>'+ (friendListVisible?(list.length?list.map(id=>'<div class="profile-friend-row">'+av(id)+'<button type="button" data-profile-open="'+id+'">'+esc(U(id).n)+'</button></div>').join(''):'<p class="mu">لا توجد بيانات أصدقاء متاحة للعرض.</p>'):'<p class="mu">قائمة الأصدقاء غير متاحة للعرض.</p>')+'</section>';
+  content='<section class="c profile-info-card"><div class="profile-section-heading"><div><h3>'+(isMine?'الأصدقاء':'الأصدقاء')+'</h3><p>'+(isMine?'الأشخاص المرتبطون بملفك':'الأصدقاء الذين يمكن عرضهم')+'</p></div><strong>'+list.length+'</strong></div>'+ (friendListVisible?(list.length?list.map(id=>'<div class="profile-friend-row">'+av(id)+'<button type="button" data-profile-open="'+id+'">'+esc(U(id).n)+'</button><span>صديق</span></div>').join(''):'<div class="profile-empty-state"><span>♙</span><b>لا توجد بيانات أصدقاء متاحة</b></div>'):'<div class="profile-empty-state"><span>🔒</span><b>قائمة الأصدقاء خاصة</b><small>لا يمكن عرض هذه القائمة وفق إعدادات الخصوصية.</small></div>')+'</section>';
  }
  else if(active==='reels'){
-  const videos=memberPosts.filter(p=>(p.media||[]).some(m=>m&&m.type==='video'));
-  content=videos.length?videos.map(post).join(''):'<div class="c mu">لا توجد مقاطع فيديو منشورة في هذا الملف بعد.</div>';
+  const videos=memberPosts.filter(p=>(p.media||[]).some(m=>m&&m.type==='video')||(p.imgs||[]).some(src=>/\.(mp4|webm|ogg)(?:$|[?#])/i.test(src)));
+  content=videos.length?videos.map(post).join(''):'<div class="c profile-empty-state"><span>▷</span><b>لا توجد مقاطع منشورة</b><small>ستظهر مقاطع الفيديو التي يشاركها هذا الملف هنا.</small></div>';
  }
- else content=memberPosts.map(post).join('')||'<div class="c mu">لا توجد منشورات بعد.</div>';
- const coverMarkup=profileCover?'<img class="profile-cover-photo" src="'+esc(profileCover)+'" alt="صورة الغلاف">':'<span class="profile-hill"></span><span class="profile-tent"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>';
- const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('image',16)+'</button>':'';
- const coverEditControl=isMine?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?' تغيير الغلاف':' إضافة صورة الغلاف')+'</button>':'';
+ else content=memberPosts.map(post).join('')||'<div class="c profile-empty-state"><span>▤</span><b>لا توجد منشورات بعد</b><small>'+(isMine?'شارك أول منشور ليبدأ ملفك الشخصي في التكوّن.':'لم يشارك هذا العضو منشورات يمكن عرضها حالياً.')+'</small>'+(isMine?'<button type="button" class="btn" data-t="home">إنشاء منشور</button>':'')+'</div>';
+ const coverMarkup=profileCover?'<img class="profile-cover-photo" src="'+esc(profileCover)+'" alt="صورة الغلاف">':'<span class="profile-hill"></span><span class="profile-tent"><svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>';
+ const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('camera',16)+'</button>':'';
+ const coverEditControl=isMine?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?'تغيير الغلاف':'إضافة صورة الغلاف')+'</button>':'';
  const isFriend=profileId!==0&&S.friends.includes(profileId);
  const isFollowing=profileId!==0&&S.following.includes(profileId);
  const hasSent=profileId!==0&&S.sentReqs.includes(profileId);
- const profileActions=isMine?'<button type="button" class="btn profile-edit-main" id="profile-edit-open">'+ic('edit',16)+' تعديل الملف الشخصي</button><div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" id="view-profile-public">'+ic('eye',16)+' عرض الملف كما يراه الآخرون</button><button type="button" id="avatar-photo-edit-menu">'+ic('user',16)+' تغيير الصورة الشخصية</button><button type="button" data-t="settings">'+ic('settings',16)+' الخصوصية والإعدادات</button></div></div>'
- :'<div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" data-profile-report="'+profileId+'">'+ic('flag',16)+' الإبلاغ عن الملف</button><button type="button" data-profile-block="'+profileId+'">'+ic('slash',16)+' حظر الحساب</button>'+(isFriend?'<button type="button" data-profile-unfriend="'+profileId+'">'+ic('user-minus',16)+' إزالة من الأصدقاء</button>':'')+'</div></div><button class="btn" type="button" data-profile-follow="'+profileId+'">'+ic('user-plus',16)+(isFollowing?' تتابع':' متابعة')+'</button>'+(isFriend?'<span class="profile-friend-badge">صديق</span>':hasSent?'<span class="profile-friend-badge">تم إرسال طلب الصداقة</span>':'<button class="btn g" type="button" data-profile-add="'+profileId+'">'+ic('users',16)+' إضافة صديق</button>')+'<button class="btn g" type="button" data-profile-message="'+profileId+'">'+ic('chat',16)+' مراسلة</button>';
+ const profileActions=isMine?
+  '<button type="button" class="btn profile-edit-main" id="profile-edit-open">'+ic('edit',16)+' تعديل الملف الشخصي</button><div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" id="view-profile-public">'+ic('eye',16)+' عرض الملف كما يراه الآخرون</button><button type="button" id="avatar-photo-edit-menu">'+ic('user',16)+' تغيير الصورة الشخصية</button><button type="button" data-t="settings">'+ic('settings',16)+' الخصوصية والإعدادات</button></div></div>'
+  :
+  '<div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" data-profile-report="'+profileId+'">'+ic('flag',16)+' الإبلاغ عن الملف</button><button type="button" data-profile-block="'+profileId+'">'+ic('slash',16)+' حظر الحساب</button>'+(isFriend?'<button type="button" data-profile-unfriend="'+profileId+'">'+ic('user-minus',16)+' إزالة من الأصدقاء</button>':'')+'</div></div><button class="btn" type="button" data-profile-follow="'+profileId+'">'+ic('user-plus',16)+(isFollowing?' تتابع':' متابعة')+'</button>'+(isFriend?'<span class="profile-friend-badge">صديق</span>':hasSent?'<span class="profile-friend-badge">تم إرسال طلب الصداقة</span>':'<button class="btn g" type="button" data-profile-add="'+profileId+'">'+ic('users',16)+' إضافة صديق</button>')+'<button class="btn g" type="button" data-profile-message="'+profileId+'">'+ic('chat',16)+' مراسلة</button>';
  const storyOwner=profileId===0?S.me:profileData;
  const storyPool=profileId===0?S.myStories:(Array.isArray(profileData.stories)?profileData.stories:[]);
  const canShowHighlights=profileId===0?canSeeProfileAudience(0,S.privacy.storyAudience||'الأصدقاء',isMine):canSeeProfileAudience(profileId,profileData.storyAudience||'عام',false);
  const storyHighlights=canShowHighlights?(storyOwner.storyHighlights||[]).map(id=>storyPool.find(item=>String(item.id)===String(id))).filter(Boolean):[];
- const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'"><img src="'+esc(item.img||item.video||'')+'" alt="قصة مميزة"><span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
- const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(src)+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
+ const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip profile-stories-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'">'+((item.video||item.type==='video')?'<span class="profile-story-video">'+ic('play',22)+'</span>':'<img src="'+esc(safeImageSrc(item.img||''))+'" alt="قصة مميزة">')+'<span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
+ const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(safeImageSrc(src))+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
  const intro=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
- return (preview?'<div class="profile-preview-banner">معاينة الملف كما يراه الآخرون <button type="button" id="profile-preview-exit">إنهاء المعاينة</button></div>':'')+
+ const username=profileData.username?'<p class="profile-username">@'+esc(profileData.username)+'</p>':'';
+ const stats=isMine?[
+  [S.friends.length,'الأصدقاء'],[S.following.length,'يتابعهم'],[memberPosts.length,'المنشورات']
+ ]:[[memberPosts.length,'المنشورات'],[isFriend?'✓':'—','الصداقة'],[isFollowing?'✓':'—','المتابعة']];
+ const statsMarkup='<div class="profile-stats">'+stats.map(([value,label])=>'<div><b>'+value+'</b><span>'+label+'</span></div>').join('')+'</div>';
+ const completion=profileCompletionData();
+ const missingPreview=completion.missing.slice(0,3).map(item=>'<span>'+esc(item.label)+'</span>').join('');
+ const completionMarkup=isMine?'<section class="profile-completion-card"><div class="profile-completion-top"><div><b>اكتمال ملفك الشخصي</b><small>'+(completion.percent===100?'أحسنت! أضفت كل المعلومات الأساسية.':'أضف بعض التفاصيل ليصبح ملفك أكثر اكتمالاً.')+'</small></div><strong>'+completion.percent+'٪</strong></div><div class="profile-completion-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+completion.percent+'"><i style="width:'+completion.percent+'%"></i></div><div class="profile-completion-bottom"><span>'+completion.completed+' من '+completion.total+' عناصر مكتملة</span><button type="button" id="profile-complete-open">'+(completion.percent===100?'مراجعة الملف':'استكمال الملف الشخصي')+'</button></div>'+(missingPreview?'<div class="profile-completion-missing"><small>ما يزال ينقصك:</small>'+missingPreview+'</div>':'')+'</section>':'';
+ return (preview?'<div class="profile-preview-banner"><span>معاينة الملف كما يراه الآخرون</span><button type="button" id="profile-preview-exit">إنهاء المعاينة</button></div>':'')+
   '<div class="profile-cover"><div class="profile-cover-art">'+coverMarkup+coverEditControl+'</div>'+
   '<div class="profile-avatar-wrap" data-frame="'+esc(profileData.avatarFrame||'none')+'">'+av(profileId,'pavt')+avatarControls+'</div>'+
-  '<div class="profile-about"><h2>'+esc(person.n)+'</h2><p class="mu">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p>'+
-  '<div class="profile-intro-list">'+intro+'</div><p class="profile-count-line">'+(isMine?S.friends.length+' صديق · '+S.following.length+' يتابعهم · '+memberPosts.length+' منشور':(isFriend?'صديق · ':'')+memberPosts.length+' منشور')+'</p>'+
-  '<div class="row profile-buttons">'+profileActions+'</div></div></div>'+featuredMarkup+storyHighlightsMarkup+
-  '<div class="profile-tabs"><button data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">المنشورات</button><button data-profile-section="about" class="'+(active==='about'?'on':'')+'">حول</button><button data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
-  '<div class="profile-content">'+content+'</div>'+(isMine?'<div class="c"><h3>المحفوظات</h3>'+(saved.map(post).join('')||'<p class="mu">لا توجد منشورات محفوظة.</p>')+'</div>':'');
+  '<div class="profile-about"><h2>'+esc(person.n)+'</h2>'+username+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p>'+
+  '<div class="profile-intro-list">'+intro+'</div>'+statsMarkup+
+  '<div class="row profile-buttons">'+profileActions+'</div></div></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+
+  '<div class="profile-tabs" role="tablist" aria-label="أقسام الملف الشخصي"><button role="tab" aria-selected="'+(active==='posts')+'" data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">المنشورات</button><button role="tab" aria-selected="'+(active==='about')+'" data-profile-section="about" class="'+(active==='about'?'on':'')+'">حول</button><button role="tab" aria-selected="'+(active==='photos')+'" data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button role="tab" aria-selected="'+(active==='friends')+'" data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button role="tab" aria-selected="'+(active==='reels')+'" data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
+  '<div class="profile-content">'+content+'</div>';
 }
+
 function compressPhoto(file,maxWidth=900,quality=.72){
  return new Promise(resolve=>{
   const img=new Image(),url=URL.createObjectURL(file);
