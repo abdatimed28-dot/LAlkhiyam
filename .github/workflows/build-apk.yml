@@ -486,6 +486,75 @@ jobs:
             throw new Error("Profile completion percentage and missing-field counts are inconsistent.");
           }
           vm.runInContext('go("home",{root:true})', context);
+          const originalCreateElement = document.createElement.bind(document);
+          const storyNode = new Element();
+          const storyClasses = new Set();
+          storyNode.classList = {
+            add(name) { storyClasses.add(name); },
+            remove(name) { storyClasses.delete(name); },
+            toggle(name, force) {
+              const enabled = force === undefined ? !storyClasses.has(name) : !!force;
+              if (enabled) storyClasses.add(name); else storyClasses.delete(name);
+              return enabled;
+            },
+            contains(name) { return storyClasses.has(name); }
+          };
+          storyNode.clientWidth = 360;
+          storyNode.listeners = {};
+          storyNode.addEventListener = (name, callback) => { storyNode.listeners[name] = callback; };
+          storyNode.remove = () => { storyNode.wasRemoved = true; };
+          const storyButton = () => ({ dataset: {}, classList: { toggle() {} }, onclick: null });
+          const storyReactionButtons = ["أعجبني","أحببته","أهتم","أضحكني","أدهشني","أحزنني","أغضبني"].map(kind => {
+            const button = storyButton();
+            button.dataset.storyReact = kind;
+            return button;
+          });
+          const storyInput = new Element();
+          storyInput.value = "";
+          storyInput.addEventListener = () => {};
+          const storyForm = new Element();
+          storyForm.querySelector = () => storyInput;
+          const progressNode = { style: { setProperty() {}, animationDuration: "", animationPlayState: "" } };
+          const countNode = { textContent: "0" };
+          const storyNodes = {
+            ".story-close": storyButton(),
+            ".story-hit.prev": storyButton(),
+            ".story-hit.next": storyButton(),
+            ".story-seg.current i": progressNode,
+            ".story-reply-form": storyForm,
+            ".story-reaction-total": countNode
+          };
+          storyNode.querySelector = selector => storyNodes[selector] || null;
+          storyNode.querySelectorAll = selector => selector === "[data-story-react]" ? storyReactionButtons : [];
+          document.createElement = tag => tag === "div" ? storyNode : originalCreateElement(tag);
+          vm.runInContext('openStory({dataset:{id:"1"}})', context);
+          if (!storyNode.innerHTML.includes("story-bottom-panel") ||
+              !storyNode.innerHTML.includes("story-reply-form") ||
+              !storyNode.innerHTML.includes("story-seg")) {
+            throw new Error("Story viewer did not render progress, quick reactions and a reply composer.");
+          }
+          storyReactionButtons[0].onclick();
+          if (vm.runInContext('S.storyReactions["1:0"].mine', context) !== "أعجبني") {
+            throw new Error("A story reaction did not persist in local state.");
+          }
+          storyInput.value = "رد اختباري على القصة";
+          storyForm.onsubmit({ preventDefault() {} });
+          if (!vm.runInContext('S.chats[1].some(message=>message.t.includes("رد على القصة:")&&message.t.includes("رد اختباري"))', context)) {
+            throw new Error("A story reply was not saved into the story owner's local conversation.");
+          }
+          storyNode.listeners.click({target:{closest(){return null}},clientX:180});
+          if (!storyClasses.has("is-paused")) {
+            throw new Error("Tapping the middle of a story must pause its progress.");
+          }
+          storyNode.listeners.click({target:{closest(){return null}},clientX:180});
+          if (storyClasses.has("is-paused")) {
+            throw new Error("Tapping a paused story again must resume it.");
+          }
+          storyNodes[".story-close"].onclick();
+          if (!storyNode.wasRemoved) {
+            throw new Error("The story close control did not dismiss the viewer.");
+          }
+          document.createElement = originalCreateElement;
           vm.runInContext('S.myStories=[{id:"video-thumb-probe",video:"data:video/mp4;base64,AA==",type:"video",createdAt:Date.now()}];go("home",{root:true})', context);
           const storyMarkup = elements.get("#v").innerHTML;
           if (!storyMarkup.includes('class="story-video-thumb"') || storyMarkup.includes('src="data:video/mp4;base64,AA=="')) {
