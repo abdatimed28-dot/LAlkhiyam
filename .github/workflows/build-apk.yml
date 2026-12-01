@@ -395,7 +395,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",friends:[1],blockedUsers:[1],posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{}}); }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",demoSeeded:true,friends:[1],blockedUsers:[1],posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
