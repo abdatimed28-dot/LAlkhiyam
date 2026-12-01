@@ -1032,6 +1032,7 @@ S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
 S.myStories.forEach(item=>{if(item&&typeof item==='object'&&!Number.isFinite(Number(item.createdAt)))item.createdAt=Date.now()});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+function persistOrRollback(rollback,message='تعذر الحفظ؛ مساحة التخزين قد تكون غير كافية. لم يُعتمد التغيير.'){if(save())return true;try{rollback()}catch(error){console.error('Alkhiyam rollback failed:',error)}toast(message);return false}
 function exportLocalBackup(){
  try{const payload={schema:'alkhiyam-local-backup',version:1,exportedAt:new Date().toISOString(),state:S};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='alkhiyam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تنزيل النسخة الاحتياطية على هاتفك')}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
 function importLocalBackup(file){
@@ -1656,7 +1657,10 @@ function openStory(s){
    const data=S.storyReactions[key]||{counts:{},mine:null};data.counts=data.counts||{};
    if(data.mine){data.counts[data.mine]=(data.counts[data.mine]||0)-1;if(data.counts[data.mine]<=0)delete data.counts[data.mine]}
    if(data.mine===r)data.mine=null;else{data.mine=r;data.counts[r]=(data.counts[r]||0)+1}
-   S.storyReactions[key]=data;save();render();
+   const oldReaction=S.storyReactions[key]?JSON.parse(JSON.stringify(S.storyReactions[key])):null;
+   S.storyReactions[key]=data;
+   if(!save()){if(oldReaction)S.storyReactions[key]=oldReaction;else delete S.storyReactions[key];toast('تعذر حفظ تفاعل القصة؛ لم يُعتمد التغيير.');render();return}
+   render();
   });
   d.querySelector('.story-hit.prev').onclick=prev;
   d.querySelector('.story-hit.next').onclick=next;
@@ -1703,6 +1707,7 @@ function draw(){
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
 function react(p,r){
  if(window._closeReactionMenu)window._closeReactionMenu();
+ const before=JSON.stringify(p),wasPop=window._pop;
  p.rx=p.rx||{};p.reactionUsers=p.reactionUsers||{};
  if(p.my){
   const previous=p.my;
@@ -1722,7 +1727,10 @@ function react(p,r){
   if(mineIndex>=0)owners[mineIndex]=mine;else owners.push(mine);
   p.reactionUsers[r]=owners;window._pop=p.id;
  }
- save();draw();
+ if(!save()){
+  const restored=JSON.parse(before);Object.keys(p).forEach(key=>delete p[key]);Object.assign(p,restored);window._pop=wasPop;toast('تعذر حفظ التفاعل؛ لم يتغير المنشور.');draw();return;
+ }
+ draw();
 }
 function openReactionDetails(p){
  const total=tot(p);
@@ -1950,13 +1958,13 @@ function bind(){
   else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
   else if(a==='sh'){const oldShares=Math.max(0,Number(p.sh)||0),oldNid=S.nid,shared={id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience,location:p.location||'',taggedUsers:p.taggedUsers||[]};p.sh=oldShares+1;S.posts.unshift(shared);if(!save()){S.posts.shift();p.sh=oldShares;S.nid=oldNid;toast('تعذر حفظ المشاركة؛ مساحة التخزين قد تكون غير كافية');return}S.feedMode='latest';toast('تمت مشاركة نسخة على صفحتك في هذا الهاتف');draw()}
   else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
-  else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){p.c.push({id:String(Date.now()),u:0,t:i.value.trim(),likes:0,replies:[],createdAt:Date.now()});save();draw()}}
-  else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){comment.likedByMe=!comment.likedByMe;comment.likes=Math.max(0,(Number(comment.likes)||0)+(comment.likedByMe?1:-1));save();draw()}}
-  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const reply=prompt('اكتب ردك على التعليق:');if(reply&&reply.trim()){comment.replies=comment.replies||[];comment.replies.push({id:String(Date.now()),u:0,t:reply.trim().slice(0,500),likes:0,replies:[],createdAt:Date.now()});p.showAllComments=true;save();draw()}}}
-  else if(a==='comment-edit'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0){const next=prompt('تعديل تعليقك:',comment.t||'');if(next!==null&&next.trim()){comment.t=next.trim().slice(0,500);comment.editedAt=Date.now();save();draw()}}}
-  else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&confirm('حذف هذا التعليق؟')){const remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);save();draw()}}
-  else if(a==='comment-pin'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(p.u)===0){p.c.forEach(x=>x.pinned=false);comment.pinned=!comment.pinned;save();draw()}}
-  else if(a==='comment-report'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const reason=prompt('سبب الإبلاغ عن التعليق:','تعليق مسيء أو غير مناسب');if(reason){S.reportedComments=S.reportedComments||[];S.reportedComments.push({postId:p.id,commentId:comment.id,reason,createdAt:Date.now()});save();toast('تم تسجيل البلاغ محلياً')}}}
+  else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:i.value.trim().slice(0,2000),likes:0,replies:[],createdAt:Date.now()};p.c.push(item);if(!persistOrRollback(()=>{p.c=p.c.filter(x=>x!==item)},'تعذر حفظ التعليق؛ مساحة التخزين قد تكون ممتلئة.'))return;draw()}}
+  else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const oldLiked=!!comment.likedByMe,oldLikes=Number(comment.likes)||0;comment.likedByMe=!oldLiked;comment.likes=Math.max(0,oldLikes+(comment.likedByMe?1:-1));if(!persistOrRollback(()=>{comment.likedByMe=oldLiked;comment.likes=oldLikes},'تعذر حفظ التفاعل؛ لم يتغير التعليق.'))return;draw()}}
+  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const reply=prompt('اكتب ردك على التعليق:');if(reply&&reply.trim()){const oldReplies=Array.isArray(comment.replies)?comment.replies:null,oldExpanded=!!p.showAllComments;comment.replies=comment.replies||[];const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:reply.trim().slice(0,500),likes:0,replies:[],createdAt:Date.now()};comment.replies.push(item);p.showAllComments=true;if(!persistOrRollback(()=>{comment.replies=oldReplies||[];p.showAllComments=oldExpanded},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return;draw()}}}
+  else if(a==='comment-edit'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0){const next=prompt('تعديل تعليقك:',comment.t||'');if(next!==null&&next.trim()){const oldText=comment.t,oldEdited=comment.editedAt;comment.t=next.trim().slice(0,500);comment.editedAt=Date.now();if(!persistOrRollback(()=>{comment.t=oldText;comment.editedAt=oldEdited},'تعذر حفظ تعديل التعليق؛ أُعيد النص السابق.'))return;draw()}}}
+  else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&confirm('حذف هذا التعليق؟')){const oldComments=JSON.stringify(p.c),remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);if(!persistOrRollback(()=>{p.c=JSON.parse(oldComments)},'تعذر حفظ حذف التعليق؛ أُعيدت التعليقات.'))return;draw()}}
+  else if(a==='comment-pin'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(p.u)===0){const oldPins=p.c.map(x=>!!x.pinned);p.c.forEach(x=>x.pinned=false);comment.pinned=!oldPins[p.c.indexOf(comment)];if(!persistOrRollback(()=>p.c.forEach((x,index)=>{x.pinned=oldPins[index]}),'تعذر حفظ تثبيت التعليق.'))return;draw()}}
+  else if(a==='comment-report'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const reason=prompt('سبب الإبلاغ عن التعليق:','تعليق مسيء أو غير مناسب');if(reason){S.reportedComments=S.reportedComments||[];const item={postId:p.id,commentId:comment.id,reason:reason.trim().slice(0,300),createdAt:Date.now()};S.reportedComments.push(item);if(persistOrRollback(()=>{S.reportedComments=S.reportedComments.filter(x=>x!==item)},'تعذر حفظ البلاغ.'))toast('تم تسجيل البلاغ محلياً')}}}
   else if(a==='copy'){const text=p.t||'';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('تم نسخ نص المنشور')).catch(()=>prompt('انسخ نص المنشور:',text));else prompt('انسخ نص المنشور:',text)}
    else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}
  });
