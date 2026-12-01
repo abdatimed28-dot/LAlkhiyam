@@ -672,6 +672,7 @@ body.profile-focus #v .profile-tabs{top:0}
 </style>
 </head>
 <body>
+<div id="launch-splash" aria-label="الخيام قيد التشغيل"><div class="launch-mark"><img src="assets/brand-icon.png" alt="الخيام"><span class="launch-spinner" aria-hidden="true"></span></div></div>
 <div id="bg"></div>
 
 <header id="brandbar">
@@ -714,6 +715,7 @@ if(!S)S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home'
   {id:3,u:4,t:'وصفة اليوم: كبسة دجاج بالمنزل #مطبخ',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'أرسل لي الوصفة'}],sh:1,ts:'أمس'}],
  chats:{1:[{f:0,t:'أهلاً! كيف حالك؟'}],2:[{f:0,t:'مرحباً بك في الخيام'}]},nid:10};
 if(!S.me)S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
+if(!S.storyReactions||typeof S.storyReactions!=='object')S.storyReactions={};
 if(!S.chatTouched||typeof S.chatTouched!=='object')S.chatTouched={};
 if(typeof S.me.avatar!=='string')S.me.avatar='';
 if(typeof S.me.cover!=='string')S.me.cover='';
@@ -833,7 +835,7 @@ function postAge(item){
  try{return new Date(stamp).toLocaleDateString('ar-MR',{day:'numeric',month:'short'})}catch(e){return 'منذ مدة'}
 }
 function post(p){
- const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p);
+ const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),rxSummary=Object.entries(p.rx||{}).filter(([k,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>({ 'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'}[k]||'')).join(' ');
  const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
  const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
   const src=typeof item==='string'?item:item.src||'';
@@ -850,8 +852,8 @@ function post(p){
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
- '<div class="mu row post-stats" style="justify-content:space-between;padding-top:5px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?ic('heart',15,1)+' '+t:'')+'</span><span>'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
- '<div class="acts"><div class="rw"><button type="button" data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',18,!!p.my)+(p.my||'أعجبني')+'</button><div class="rx">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'">'+r+'</button>').join('')+'</div></div>'+
+ '<div class="mu row post-stats" style="justify-content:space-between;padding-top:5px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?(rxSummary||'👍')+' '+t:'')+'</span><span>'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
+ '<div class="acts"><div class="rw"><button type="button" data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',18,!!p.my)+(p.my||'أعجبني')+'</button><button type="button" class="reaction-picker-trigger" data-a="react-menu" aria-label="اختيار تفاعل">☺</button><div class="rx">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'"><span>'+({'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'}[r])+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button><button type="button" data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',18,sv)+'</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>').join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
@@ -1184,14 +1186,25 @@ function openStory(s){
   const isVideo=!!item.video||item.type==='video'||/\.(mp4|webm|ogg)(?:$|[?#])/i.test(src);
   const media=isVideo?'<video class="story-photo" src="'+esc(src)+'" autoplay muted playsinline></video>':'<img class="story-photo" src="'+esc(src)+'" alt="قصة '+esc(owner)+'">';
   const bars=list.map((x,i)=>'<span class="story-seg '+(i<index?'done':'')+'"><i style="'+(i===index?'animation:story-progress 5.8s linear forwards':'')+'"></i></span>').join('');
+  const reactionKey=String(currentId)+':'+String(index),reactionData=S.storyReactions[reactionKey]||{counts:{},mine:null};
+  const storyReactionIcons={'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
+  const storyReactionCount=Object.values(reactionData.counts||{}).reduce((a,b)=>a+(Number(b)||0),0);
   d.innerHTML=media+
    '<div class="story-shade"></div>'+
    '<div class="story-bars">'+bars+'</div>'+
    '<div class="story-head">'+av(currentId)+'<span><b>'+esc(owner)+'</b><small>'+esc(item.time||'منذ قليل')+'</small></span>'+(currentId===0?'<button class="story-add" aria-label="إضافة صورة أو فيديو للقصة">＋</button>':'')+'</div>'+
    '<button class="story-close" aria-label="إغلاق">×</button>'+
    '<button class="story-hit prev" aria-label="القصة السابقة"></button><button class="story-hit next" aria-label="القصة التالية"></button>'+
-   (caption?'<div class="story-caption">'+esc(caption)+'</div>':'');
+   (caption?'<div class="story-caption">'+esc(caption)+'</div>':'')+
+   '<div class="story-reaction-panel"><div class="story-reaction-count">'+(storyReactionCount?storyReactionCount+' تفاعل':'تفاعل مع القصة')+'</div><div class="story-reaction-buttons">'+REX.map(r=>'<button type="button" data-story-react="'+esc(r)+'" class="'+(reactionData.mine===r?'selected':'')+'" aria-label="'+esc(r)+'"><span>'+storyReactionIcons[r]+'</span></button>').join('')+'</div></div>';
   d.querySelector('.story-close').onclick=close;
+  d.querySelectorAll('[data-story-react]').forEach(button=>button.onclick=()=>{
+   const key=String(currentId)+':'+String(index),r=button.dataset.storyReact;
+   const data=S.storyReactions[key]||{counts:{},mine:null};data.counts=data.counts||{};
+   if(data.mine){data.counts[data.mine]=(data.counts[data.mine]||0)-1;if(data.counts[data.mine]<=0)delete data.counts[data.mine]}
+   if(data.mine===r)data.mine=null;else{data.mine=r;data.counts[r]=(data.counts[r]||0)+1}
+   S.storyReactions[key]=data;save();render();
+  });
   d.querySelector('.story-hit.prev').onclick=prev;
   d.querySelector('.story-hit.next').onclick=next;
   const add=d.querySelector('.story-add');
@@ -1218,7 +1231,7 @@ function openStory(s){
 }
 function draw(){if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
-function react(p,r){if(p.my){p.rx[p.my]--;if(!p.rx[p.my])delete p.rx[p.my]}
+function react(p,r){p.rx=p.rx||{};if(p.my){p.rx[p.my]=(p.rx[p.my]||0)-1;if(p.rx[p.my]<=0)delete p.rx[p.my]}
  if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
 function stopLivePreview(){
  if(window._liveStream){window._liveStream.getTracks().forEach(t=>t.stop());window._liveStream=null}
@@ -1252,10 +1265,15 @@ function closePostEditor(){
  if(window._activeOverlayClose===closePostEditor)window._activeOverlayClose=null;
 }
 function initLaunchSplash(){
- const splash=$('#launch-splash');if(!splash)return;
+ const splash=$('#launch-splash');
+ let nativeSplash=null;
+ try{if(window.Capacitor&&typeof window.Capacitor.registerPlugin==='function')nativeSplash=window.Capacitor.registerPlugin('SplashScreen')}catch(e){}
+ const hideNative=()=>{try{if(nativeSplash&&typeof nativeSplash.hide==='function')Promise.resolve(nativeSplash.hide()).catch(()=>{})}catch(e){}}
+ if(!splash){hideNative();return}
  let done=false;
- const dismiss=()=>{if(done)return;done=true;splash.classList.add('closing');splash.setAttribute('aria-hidden','true');setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},620)};
- setTimeout(dismiss,5000);
+ const dismiss=()=>{if(done)return;done=true;splash.classList.add('closing');splash.setAttribute('aria-hidden','true');setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},420)};
+ setTimeout(()=>{hideNative();setTimeout(dismiss,420)},180);
+ splash.addEventListener('click',()=>{hideNative();dismiss()},{once:true});
 }
 function setComposer(open){const layer=$('#compose-layer');if(!layer)return;layer.classList.toggle('open',!!open);layer.setAttribute('aria-hidden',open?'false':'true');if(open){window._activeOverlayClose=()=>setComposer(false);const field=$('#nt');if(field)field.focus()}else if(window._activeOverlayClose)window._activeOverlayClose=null}
 async function recordVoiceComment(button,p){
@@ -1464,3 +1482,23 @@ const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerActi
 </script>
 </body>
 </html>
+
+/* Facebook-style reactions: easy to reach on touch screens */
+#v .reaction-picker-trigger{flex:0 0 30px!important;max-width:30px;padding:4px!important;font-size:19px;color:var(--mu)}
+#v .rw{align-items:center}
+#v .rx.open{display:flex;flex-wrap:wrap;gap:3px;max-width:min(310px,88vw);bottom:calc(100% + 6px);inset-inline-start:0}
+#v .rx button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:38px;padding:5px 6px}
+#v .rx button span{font-size:23px;line-height:1.2}
+#v .rx button small{font-size:9px;color:var(--mu)}
+.story-reaction-panel{position:absolute;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:22px;background:#07120bc9;backdrop-filter:blur(12px)}
+.story-reaction-count{font-size:11px;color:#ffffffd9;white-space:nowrap}
+.story-reaction-buttons{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.story-reaction-buttons button{width:34px;height:34px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.story-reaction-buttons button.selected{background:#ffffff35;outline:2px solid #fff;transform:translateY(-3px)}
+#launch-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#0878f5;opacity:1;visibility:visible;transition:opacity .4s ease,visibility .4s ease}
+#launch-splash.closing{opacity:0;visibility:hidden;pointer-events:none}
+.launch-mark{position:relative;width:min(48vw,190px);aspect-ratio:1;display:grid;place-items:center}
+.launch-mark img{width:100%;height:100%;object-fit:contain;border-radius:24px;box-shadow:0 18px 48px #003b7855}
+.launch-spinner{position:absolute;bottom:-34px;width:24px;height:24px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:alkhiyam-spin .8s linear infinite}
+@keyframes alkhiyam-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.launch-spinner{animation:none}}
