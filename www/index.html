@@ -1196,16 +1196,23 @@ function marketplace(){
  return `<div class="feed-title"><b>السوق</b><span>اكتشف وبيع واشتَرِ بالقرب منك</span></div><div class="c"><input id="market-q" value="${esc(window._marketQ||'')}" placeholder="ابحث عن هاتف، أثاث، سيارة..."><div class="tabs market-categories" style="margin-top:10px">${categories.map(cat=>`<button type="button" data-market-cat="${esc(cat)}" class="${selected===cat?'on':''}">${esc(cat)}</button>`).join('')}</div><p class="mu">إعلانات وأمثلة تجريبية بالأوقية الجديدة. بيانات البائعين والتواصل في هذه النسخة محلية وليست معاملات حقيقية.</p><button class="btn" id="sell-item">إضافة إعلان</button></div><div class="market-list" id="market-results">${items.map(x=>{const id=Number(x.id)||0,seller=Number(x.seller),mine=seller===0,saved=S.savedMarket.includes(id);return `<div class="market-item" data-market-item="${id}" data-market-category="${esc(x.category||'أخرى')}"><img src="${esc(safeSrc(x.img))}" alt="${esc(x.n)}"><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small class="muted">${esc(x.where)}</small><small class="muted">${esc(x.category||'أخرى')}</small><div class="row" style="margin-top:8px">${mine?'<span class="mu">إعلانك</span>':`<button class="btn" data-seller="${Number.isFinite(seller)?seller:1}" ${S.privacy.allowMessages?'':'disabled'}>مراسلة البائع</button>`}<button class="btn g" data-msave="${id}">${saved?'محفوظ':'حفظ'}</button></div></div></div>`}).join('')||'<div class="c mu">لا توجد إعلانات في هذه الفئة حالياً.</div>'}</div>`;
 }
 function reels(){
- const items=[
-  {u:4,t:'جمال الصحراء الموريتانية',img:DEMO_PHOTOS.oasis},
-  {u:3,t:'لحظات وضحكات مع الأصدقاء',img:DEMO_PHOTOS.friends},
-  {u:2,t:'طبق موريتاني لا يقاوم',img:DEMO_PHOTOS.food},
-  {u:6,t:'أجواء الملاعب',img:DEMO_PHOTOS.stadium},
-  {u:5,t:'استراحة قهوة',img:DEMO_PHOTOS.cafe}
+ const demos=[
+  {id:'0',u:4,t:'جمال الصحراء الموريتانية',img:DEMO_PHOTOS.oasis},
+  {id:'1',u:3,t:'لحظات وضحكات مع الأصدقاء',img:DEMO_PHOTOS.friends},
+  {id:'2',u:2,t:'طبق موريتاني لا يقاوم',img:DEMO_PHOTOS.food},
+  {id:'3',u:6,t:'أجواء الملاعب',img:DEMO_PHOTOS.stadium},
+  {id:'4',u:5,t:'استراحة قهوة',img:DEMO_PHOTOS.cafe}
  ];
- return `<div class="feed-title"><b>مقاطع واكتشاف</b><span>شاهد واكتشف محتوى جديداً</span></div><div class="demo-note">مقطع فيديو نموذجي وصور قصيرة للتجربة. يمكنك اختيار فيديو من هاتفك لمعاينته محلياً.</div><div class="reel-upload"><button class="btn" id="pick-reel">${ic('video',18)}اختيار فيديو من الهاتف</button><input id="reel-file" type="file" accept="video/*" hidden></div><div class="reel-list">
- <article class="reel-card"><video controls autoplay muted playsinline loop poster="${DEMO_PHOTOS.oasis}"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video><span class="reel-video-label">فيديو تجريبي</span><div class="reel-copy"><b>الخيام</b><p>نموذج لاختبار مشغل الفيديو القصير</p><small>فيديو عام للتجربة</small></div></article>
- ${items.map((r,i)=>`<article class="reel-card" data-reel="${i}"><img src="${r.img}" alt=""><div class="reel-copy"><b>${esc(U(r.u).n)}</b><p>${r.t}</p><small>محتوى تجريبي · ${i+1} / ${items.length}</small></div><div class="reel-actions"><button data-reel-like="${i}">${ic('heart',26)}<span>${(i+1)*12}</span></button><button data-reel-comment="${i}">${ic('chat',25)}<span>تعليق ${(S.reelComments&&S.reelComments[String(i)]||[]).length||''}</span></button><button data-reel-share="${i}">${ic('share',25)}<span>مشاركة</span></button></div></article>`).join('')}</div>`;
+ const items=demos.concat((S.myReels||[]).map(item=>({id:String(item.id),u:0,t:item.t||'مقطعك',video:item.video,createdAt:item.createdAt,local:true})));
+ window._currentReelItems=items;
+ const cards=items.map((item,index)=>{
+  const id=String(item.id),liked=S.likedReels.includes(id),defaultLikes=item.local?0:(index+1)*12;
+  const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts,id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
+  const comments=(S.reelComments&&S.reelComments[id]||[]).length;
+  const media=item.video?'<video controls playsinline preload="metadata" src="'+esc(safeSrc(item.video))+'"></video>':'<img src="'+esc(safeSrc(item.img))+'" alt="">';
+  return '<article class="reel-card" data-reel="'+esc(id)+'">'+media+'<div class="reel-copy"><b>'+esc(item.local?S.me.n:U(item.u).n)+'</b><p>'+esc(item.t)+'</p><small>'+(item.local?'مقطع محفوظ على هذا الهاتف':'محتوى تجريبي')+'</small></div><div class="reel-actions"><button type="button" data-reel-like="'+esc(id)+'" class="'+(liked?'on':'')+'" aria-label="إعجاب"><span>♥ '+count+'</span></button><button type="button" data-reel-comment="'+esc(id)+'">تعليق '+comments+'</button><button type="button" data-reel-share="'+esc(id)+'">مشاركة</button></div></article>';
+ }).join('');
+ return '<div class="feed-title"><b>مقاطع واكتشاف</b><span>مقاطع نموذجية ومقاطعك المحفوظة على الهاتف</span></div><div class="demo-note">تستطيع إضافة فيديو قصير وحفظه محلياً على هذا الجهاز. لا يظهر للأعضاء الآخرين قبل وجود حسابات وخادم وسائط.</div><div class="reel-upload"><button class="btn" id="pick-reel">'+ic('video',18)+'إضافة مقطع من الهاتف</button><input id="reel-file" type="file" accept="video/*" hidden></div><div class="reel-list">'+cards+'</div>';
 }
 function preferences(){
  return `<div class="c"><h3>خوارزمية الخيام</h3><p class="mu">أخبر الخيام بما تريد رؤيته أكثر، وما تفضّل أن يقل ظهوره. هذه التفضيلات تحفظ على هذا الجهاز وتؤثر في ترتيب عينة الخلاصة.</p><div class="form-row"><input id="interest-input" placeholder="مثلاً: التقنية، الرياضة، أخبار موريتانيا"><button class="btn" id="add-interest">إضافة</button></div><h3>أهتم به</h3><div>${S.interests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-interest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تضف اهتمامات بعد.</p>'}</div><h3 style="margin-top:15px">لا أريد رؤية الكثير منه</h3><div>${S.notInterests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-notinterest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تحدد مواضيع مستبعدة.</p>'}</div><div class="form-row"><input id="notinterest-input" placeholder="موضوع تريد تقليل ظهوره"><button class="btn g" id="add-notinterest">تقليل</button></div></div><div class="c"><h3>طريقة ترتيب الخلاصة</h3><button class="btn g" data-feed="latest">الأحدث أولاً</button> <button class="btn g" data-feed="suggested">مقترح لك</button> <button class="btn g" data-feed="friends">الأصدقاء فقط</button></div>`;
