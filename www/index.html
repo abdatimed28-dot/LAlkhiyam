@@ -865,6 +865,86 @@ body.profile-focus #v .profile-tabs{top:0}
 .compose-tag-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px 0}
 .compose-tag-options label{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 8px;border-radius:10px;background:var(--hv)}
 .compose-tag-options input{accent-color:var(--bl)}
+
+/* Marketplace refresh: balanced cards, readable controls and Arabic RTL spacing */
+.market-shell{padding:4px 0 24px;min-width:0}
+.market-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 10px}
+.market-heading-copy{min-width:0}
+.market-heading h1{font-size:23px;line-height:1.35;font-weight:800;color:var(--tx)}
+.market-heading p{font-size:12px;line-height:1.7;color:var(--mu);margin-top:3px}
+.market-heading .btn{flex:none;min-height:42px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.market-search{position:relative;display:flex;align-items:center;gap:8px;margin:4px 14px 12px;padding:0 12px;border:1px solid var(--bd);border-radius:15px;background:var(--solid);color:var(--mu)}
+.market-search .ic{flex:none}
+.market-search input{flex:1;min-width:0;width:0;min-height:48px;padding:9px 2px;border:0!important;background:transparent!important;font-size:14px;box-shadow:none!important}
+.market-search button{flex:none;width:30px;height:30px;border-radius:50%;background:var(--hv);font-size:19px;color:var(--mu)}
+.market-categories{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 14px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.market-categories::-webkit-scrollbar{display:none}
+.market-categories button{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:7px 12px;border:1px solid var(--bd);border-radius:13px;background:var(--solid);color:var(--tx);font-size:12px;white-space:nowrap}
+.market-categories button .market-cat-icon{font-size:16px;line-height:1}
+.market-categories button small{font-size:10px;color:var(--mu);padding:1px 5px;border-radius:8px;background:var(--hv)}
+.market-categories button.on{border-color:var(--pr);background:var(--hv);color:var(--pr);font-weight:700}
+.market-categories button.on small{background:var(--pr);color:#fff}
+.market-safety-note{display:flex;align-items:flex-start;gap:9px;margin:0 14px 8px;padding:10px 12px;border:1px solid var(--bd);border-radius:13px;background:var(--hv);color:var(--mu);font-size:11px;line-height:1.65}
+.market-safety-note strong{color:var(--tx);font-weight:700}
+.market-results-heading{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;font-size:14px;font-weight:700;color:var(--tx)}
+.market-results-heading span{font-size:11px;font-weight:500;color:var(--mu)}
+.market-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 14px 18px}
+.market-item{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start;gap:12px;min-width:0;padding:11px;border:1px solid var(--bd);border-radius:17px;background:var(--solid);box-shadow:0 3px 12px #0a6b2a08}
+.market-item>img{display:block;width:112px!important;height:122px!important;min-height:122px;object-fit:cover;border-radius:12px;background:var(--hv)}
+.market-item-body{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.market-item-body h3{font-size:14px;font-weight:700;line-height:1.55;color:var(--tx);margin:0 0 4px}
+.market-item .price{font-size:14px;font-weight:800;color:var(--pr);line-height:1.55;margin:2px 0 5px;overflow-wrap:anywhere}
+.market-item .muted{display:block;color:var(--mu);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.market-item .market-description{margin-top:5px;font-size:11px;color:var(--tx);opacity:.85;line-height:1.6}
+.market-seller-line{display:flex;align-items:center;gap:5px;margin-top:5px;color:var(--mu);font-size:10px}
+.market-item-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.market-item-actions .btn{flex:1 1 auto;min-height:37px;padding:7px 9px;font-size:11px;white-space:nowrap}
+.market-item-actions .btn:disabled{opacity:.5}
+.market-item-actions .market-delete{flex:0 0 auto;border:1px solid var(--bd);border-radius:11px;padding:7px 10px;color:var(--pr2);font-size:11px}
+.market-empty{margin:2px 14px 18px;padding:24px 16px;border:1px dashed var(--bd);border-radius:16px;text-align:center;color:var(--mu);font-size:13px;line-height:1.8;background:var(--solid)}
+.market-modal-backdrop{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 calc(10px + env(safe-area-inset-bottom,0px));background:#07130b99;overflow-y:auto}
+.market-modal{width:min(100%,560px);max-height:91dvh;overflow:auto;border-radius:22px 22px 0 0;padding:17px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--solid);color:var(--tx);box-shadow:0 -16px 55px #0003;animation:compose-rise .22s ease-out}
+.market-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.market-modal-head h2{font-size:18px;font-weight:800}
+.market-modal-head p{font-size:11px;color:var(--mu);margin-top:2px}
+.market-modal-close{flex:none;width:36px;height:36px;border-radius:50%;background:var(--hv);font-size:23px;color:var(--mu)}
+.market-form{display:grid;gap:12px;padding-top:14px}
+.market-form-field{display:grid;gap:6px;min-width:0}
+.market-form-field label{font-size:12px;font-weight:700;color:var(--tx)}
+.market-form-field input,.market-form-field select,.market-form-field textarea{width:100%;min-width:0;min-height:45px;border:1px solid var(--bd);border-radius:12px;background:var(--hv);padding:10px 12px;font-size:13px;color:var(--tx)}
+.market-form-field textarea{min-height:84px;resize:vertical;line-height:1.7}
+.market-form-field input:focus,.market-form-field select:focus,.market-form-field textarea:focus{border-color:var(--pr);outline:2px solid color-mix(in srgb,var(--pr) 18%,transparent)}
+.market-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.market-photo-row{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px dashed var(--bd);border-radius:13px;background:var(--hv)}
+.market-photo-preview{flex:none;width:66px;height:66px;display:none;object-fit:cover;border-radius:10px;background:var(--solid)}
+.market-photo-pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 11px;border-radius:10px;background:var(--solid);border:1px solid var(--bd);color:var(--pr);font-size:12px;font-weight:700}
+.market-photo-help{display:block;font-size:10px;color:var(--mu);line-height:1.6;margin-top:3px}
+.market-form-error{display:none;color:var(--pr2);font-size:11px;line-height:1.6}
+.market-form-actions{position:sticky;bottom:-1px;display:flex;gap:9px;padding-top:10px;background:var(--solid)}
+.market-form-actions button{flex:1;min-height:44px;justify-content:center}
+.market-form-actions .btn:disabled{opacity:.55}
+@media(min-width:620px){
+ .market-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-item{grid-template-columns:104px minmax(0,1fr);gap:10px}
+ .market-item>img{width:104px!important;height:116px!important;min-height:116px}
+ .market-modal-backdrop{align-items:center;padding:18px}
+ .market-modal{border-radius:22px;max-height:88dvh}
+}
+@media(max-width:380px){
+ .market-heading{padding-inline:11px;gap:8px}
+ .market-heading h1{font-size:21px}
+ .market-heading p{font-size:11px}
+ .market-heading .btn{padding-inline:9px;font-size:11px}
+ .market-list{padding-inline:10px}
+ .market-item{grid-template-columns:88px minmax(0,1fr);gap:9px;padding:9px}
+ .market-item>img{width:88px!important;height:112px!important;min-height:112px}
+ .market-item-body h3{font-size:13px}
+ .market-item .price{font-size:13px}
+ .market-item-actions{gap:5px}
+ .market-item-actions .btn{padding-inline:7px;font-size:10px}
+ .market-form-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -1334,11 +1414,172 @@ function events(){
  const items=EVENTS.concat(S.myEvents||[]);
  return `<div class="feed-title"><b>الفعاليات</b><span>اكتشف ما يحدث حولك</span></div><div class="demo-note">الفعاليات الأولية أمثلة للعرض وليست دعوات أو مواعيد مؤكدة. فعالياتك التي تنشئها تُحفظ محلياً على هذا الهاتف.</div><div class="event-list">${items.map(e=>{const id=Number(e.id)||0,on=S.rsvps.includes(id);return `<div class="event-item" style="align-items:flex-start"><img src="${esc(safeSrc(e.img))}" alt="" style="width:104px;height:112px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>${esc(e.n)}</b><small>${esc(e.when)}</small><small>${esc(e.where)}</small><button class="btn ${on?'g':''}" style="margin-top:8px" data-rsvp="${id}">${on?'إلغاء الاهتمام':'سأهتم'}</button></div></div>`}).join('')}</div><div class="c"><p class="mu">أنشئ فعالية مع تحديد مكانها وموعدها على هذا الجهاز.</p><button class="btn" id="create-event">إنشاء فعالية</button></div>`;
 }
-function marketplace(){
- const categories=['الكل','إلكترونيات','منزل','مركبات','أخرى'],selected=categories.includes(S.marketCategory)?S.marketCategory:'الكل';
- const items=MARKET_ITEMS.concat(S.myListings||[]).filter(x=>selected==='الكل'||(x.category||'أخرى')===selected);
- return `<div class="feed-title"><b>السوق</b><span>اكتشف وبيع واشتَرِ بالقرب منك</span></div><div class="c"><input id="market-q" value="${esc(window._marketQ||'')}" placeholder="ابحث عن هاتف، أثاث، سيارة..."><div class="tabs market-categories" style="margin-top:10px">${categories.map(cat=>`<button type="button" data-market-cat="${esc(cat)}" class="${selected===cat?'on':''}">${esc(cat)}</button>`).join('')}</div><p class="mu">إعلانات وأمثلة تجريبية بالأوقية الجديدة. بيانات البائعين والتواصل في هذه النسخة محلية وليست معاملات حقيقية.</p><button class="btn" id="sell-item">إضافة إعلان</button></div><div class="market-list" id="market-results">${items.map(x=>{const id=Number(x.id)||0,seller=Number(x.seller),mine=seller===0,saved=S.savedMarket.includes(id);return `<div class="market-item" data-market-item="${id}" data-market-category="${esc(x.category||'أخرى')}"><img src="${esc(safeSrc(x.img))}" alt="${esc(x.n)}"><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small class="muted">${esc(x.where)}</small><small class="muted">${esc(x.category||'أخرى')}</small><div class="row" style="margin-top:8px">${mine?'<span class="mu">إعلانك</span>':`<button class="btn" data-seller="${Number.isFinite(seller)?seller:1}" ${S.privacy.allowMessages?'':'disabled'}>مراسلة البائع</button>`}<button class="btn g" data-msave="${id}">${saved?'محفوظ':'حفظ'}</button></div></div></div>`}).join('')||'<div class="c mu">لا توجد إعلانات في هذه الفئة حالياً.</div>'}</div>`;
+
+function marketCategoryKey(value){
+ const raw=String(value||'الكل').trim();
+ const aliases={'إلكترونيات':'هواتف وإلكترونيات','مركبات':'سيارات ومركبات','منزل':'منزل وأثاث'};
+ const key=aliases[raw]||raw;
+ return ['الكل','هواتف وإلكترونيات','سيارات ومركبات','عقارات','منزل وأثاث','ملابس وإكسسوارات','خدمات','أخرى'].includes(key)?key:'أخرى';
 }
+function marketplace(){
+ const categories=[
+  {key:'الكل',label:'كل الإعلانات',icon:'▦'},
+  {key:'هواتف وإلكترونيات',label:'هواتف وإلكترونيات',icon:'▣'},
+  {key:'سيارات ومركبات',label:'سيارات ومركبات',icon:'🚗'},
+  {key:'عقارات',label:'عقارات',icon:'⌂'},
+  {key:'منزل وأثاث',label:'منزل وأثاث',icon:'▤'},
+  {key:'ملابس وإكسسوارات',label:'ملابس وإكسسوارات',icon:'◇'},
+  {key:'خدمات',label:'خدمات',icon:'✦'},
+  {key:'أخرى',label:'أخرى',icon:'⋯'}
+ ];
+ const allItems=MARKET_ITEMS.concat(Array.isArray(S.myListings)?S.myListings:[]);
+ const selected=marketCategoryKey(S.marketCategory);
+ const items=allItems.filter(x=>selected==='الكل'||marketCategoryKey(x.category)===selected);
+ const categoryMarkup=categories.map(cat=>{
+  const count=cat.key==='الكل'?allItems.length:allItems.filter(x=>marketCategoryKey(x.category)===cat.key).length;
+  return '<button type="button" data-market-cat="'+esc(cat.key)+'" class="'+(selected===cat.key?'on':'')+'" aria-pressed="'+(selected===cat.key?'true':'false')+'"><span class="market-cat-icon">'+cat.icon+'</span><span>'+esc(cat.label)+'</span><small>'+count+'</small></button>';
+ }).join('');
+ const cards=items.map(x=>{
+  const id=String(x.id),seller=Number(x.seller),mine=Number.isFinite(seller)&&seller===0;
+  const sellerId=Number.isFinite(seller)&&seller>0?seller:1;
+  const sellerName=mine?S.me.n:U(sellerId).n;
+  const category=marketCategoryKey(x.category);
+  const saved=(S.savedMarket||[]).some(value=>String(value)===id);
+  const photoSrc=safeSrc(x.img)||safeSrc(DEMO_PHOTOS.market);
+  const location=String(x.where||'الموقع غير محدد');
+  const description=String(x.description||'');
+  return '<article class="market-item" data-market-item="'+esc(id)+'" data-market-category="'+esc(category)+'">'+
+   '<img src="'+esc(photoSrc)+'" alt="'+esc(x.n||'صورة المنتج')+'" loading="lazy">'+
+   '<div class="market-item-body">'+
+    '<h3>'+esc(x.n||'إعلان دون عنوان')+'</h3>'+
+    '<div class="price">'+esc(x.price||'السعر عند التواصل')+'</div>'+
+    '<small class="muted">'+esc(location)+'</small>'+
+    '<small class="muted">'+esc(category)+'</small>'+
+    (description?'<p class="market-description">'+esc(description)+'</p>':'')+
+    '<div class="market-seller-line"><span>●</span><span>'+(mine?'إعلانك':'البائع: '+esc(sellerName))+'</span></div>'+
+    '<div class="market-item-actions">'+
+     (mine?'<button type="button" class="market-delete" data-market-delete="'+esc(id)+'">حذف الإعلان</button>':'<button type="button" class="btn" data-seller="'+sellerId+'" '+(S.privacy&&S.privacy.allowMessages?'':'disabled')+'>مراسلة البائع</button>')+
+     '<button type="button" class="btn g" data-msave="'+esc(id)+'" aria-pressed="'+(saved?'true':'false')+'">'+(saved?'✓ محفوظ':'حفظ الإعلان')+'</button>'+
+    '</div>'+
+   '</div>'+
+  '</article>';
+ }).join('');
+ return '<section class="market-shell" aria-label="السوق">'+
+  '<div class="market-heading"><div class="market-heading-copy"><h1>السوق</h1><p>اعثر على ما تحتاجه أو اعرض ما تريد بيعه في موريتانيا</p></div><button type="button" class="btn" id="sell-item">＋ إضافة إعلان</button></div>'+
+  '<div class="market-search"><span aria-hidden="true">'+ic('search',19)+'</span><input id="market-q" type="search" value="'+esc(window._marketQ||'')+'" placeholder="ابحث عن هاتف، سيارة، عقار، أثاث..." aria-label="البحث في السوق"><button type="button" id="market-q-clear" aria-label="مسح البحث">×</button></div>'+
+  '<div class="market-categories" role="group" aria-label="تصنيفات السوق">'+categoryMarkup+'</div>'+
+  '<div class="market-safety-note"><span aria-hidden="true">ⓘ</span><div><strong>تسوّق بوعي وأمان.</strong> افحص السلعة وقابل البائع في مكان مناسب قبل الدفع. الإعلانات في هذه النسخة محفوظة محلياً على هذا الهاتف.</div></div>'+
+  '<div class="market-results-heading"><strong>الإعلانات</strong><span><b id="market-result-count">'+items.length+'</b> إعلان</span></div>'+
+  '<div class="market-list" id="market-results">'+(cards||'')+'</div>'+
+  '<div class="market-empty" id="market-no-results" '+(items.length?'hidden':'')+'>'+(items.length?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.')+'</div>'+
+ '</section>';
+}
+function openMarketListingForm(){
+ if($('#market-listing-modal'))return;
+ const overlay=document.createElement('div');
+ overlay.id='market-listing-modal';
+ overlay.className='market-modal-backdrop';
+ overlay.innerHTML='<section class="market-modal" role="dialog" aria-modal="true" aria-labelledby="market-form-title">'+
+  '<div class="market-modal-head"><div><h2 id="market-form-title">إضافة إعلان جديد</h2><p>املأ البيانات ليظهر إعلانك في السوق على هذا الهاتف</p></div><button type="button" class="market-modal-close" data-market-close aria-label="إغلاق">×</button></div>'+
+  '<form class="market-form" id="market-listing-form">'+
+   '<div class="market-form-field"><label for="market-name">اسم السلعة أو الخدمة *</label><input id="market-name" name="name" type="text" maxlength="90" placeholder="مثلاً: هاتف سامسونغ بحالة ممتازة" required></div>'+
+   '<div class="market-form-grid">'+
+    '<div class="market-form-field"><label for="market-price">السعر بالأوقية الجديدة *</label><input id="market-price" name="price" type="text" inputmode="numeric" maxlength="14" placeholder="مثلاً: 18000" required></div>'+
+    '<div class="market-form-field"><label for="market-category">التصنيف *</label><select id="market-category" name="category" required><option value="هواتف وإلكترونيات">هواتف وإلكترونيات</option><option value="سيارات ومركبات">سيارات ومركبات</option><option value="عقارات">عقارات</option><option value="منزل وأثاث">منزل وأثاث</option><option value="ملابس وإكسسوارات">ملابس وإكسسوارات</option><option value="خدمات">خدمات</option><option value="أخرى">أخرى</option></select></div>'+
+   '</div>'+
+   '<div class="market-form-field"><label for="market-location">الحي أو المدينة *</label><input id="market-location" name="location" type="text" maxlength="80" placeholder="مثلاً: تفرغ زينة، نواكشوط" required></div>'+
+   '<div class="market-form-field"><label for="market-description">تفاصيل إضافية (اختياري)</label><textarea id="market-description" name="description" maxlength="420" placeholder="اذكر الحالة، المواصفات، المقاس أو أي تفاصيل تساعد المشتري..."></textarea></div>'+
+   '<div class="market-form-field"><label>صورة السلعة (اختياري)</label><div class="market-photo-row"><img class="market-photo-preview" id="market-photo-preview" alt="معاينة الصورة"><div><label class="market-photo-pick" for="market-photo">＋ اختيار صورة</label><input id="market-photo" type="file" accept="image/*" hidden><small class="market-photo-help">اختر صورة واضحة. سيُضغط حجمها تلقائياً لتناسب مساحة الهاتف.</small></div></div></div>'+
+   '<div class="market-form-error" id="market-form-error" role="alert"></div>'+
+   '<div class="market-form-actions"><button type="button" class="btn g" data-market-close>إلغاء</button><button type="submit" class="btn">نشر الإعلان</button></div>'+
+  '</form>'+
+ '</section>';
+ document.body.append(overlay);
+ let chosenFile=null,previewUrl='';
+ const form=overlay.querySelector('#market-listing-form');
+ const error=overlay.querySelector('#market-form-error');
+ const submit=form.querySelector('[type="submit"]');
+ const close=()=>{
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  overlay.remove();
+  document.removeEventListener('keydown',onKey);
+  if(window._activeOverlayClose===close)window._activeOverlayClose=null;
+ };
+ const onKey=event=>{if(event.key==='Escape')close()};
+ window._activeOverlayClose=close;
+ document.addEventListener('keydown',onKey);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
+ overlay.querySelectorAll('[data-market-close]').forEach(button=>button.addEventListener('click',close));
+ const photoInput=form.querySelector('#market-photo');
+ photoInput.addEventListener('change',()=>{
+  const file=photoInput.files&&photoInput.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){error.textContent='اختر ملف صورة صالحاً.';error.style.display='block';photoInput.value='';return}
+  if(file.size>8*1024*1024){error.textContent='حجم الصورة كبير. اختر صورة أقل من 8 ميغابايت.';error.style.display='block';photoInput.value='';return}
+  chosenFile=file;
+  error.style.display='none';
+  const preview=form.querySelector('#market-photo-preview');
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(file);
+  preview.src=previewUrl;preview.style.display='block';
+  form.querySelector('.market-photo-pick').textContent='تغيير الصورة';
+ });
+ const compressPhoto=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة.'));
+  reader.onload=()=>{
+   const image=new Image();
+   image.onerror=()=>reject(new Error('صيغة الصورة غير مدعومة.'));
+   image.onload=()=>{
+    const scale=Math.min(1,900/Math.max(image.width,image.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.width*scale));
+    canvas.height=Math.max(1,Math.round(image.height*scale));
+    const context=canvas.getContext('2d');
+    if(!context){reject(new Error('تعذر تجهيز الصورة.'));return}
+    context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    let data=canvas.toDataURL('image/jpeg',0.7);
+    if(data.length>380000)data=canvas.toDataURL('image/jpeg',0.56);
+    if(data.length>450000){reject(new Error('الصورة ما زالت كبيرة بعد الضغط. اختر صورة أصغر.'));return}
+    resolve(data);
+   };
+   image.src=String(reader.result||'');
+  };
+  reader.readAsDataURL(file);
+ });
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const name=form.querySelector('#market-name').value.trim();
+  const rawPrice=form.querySelector('#market-price').value.trim();
+  const digits=rawPrice.replace(/[٠-٩۰-۹]/g,char=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(char)%10)).replace(/[^\d]/g,'');
+  const priceNumber=Number(digits);
+  const category=form.querySelector('#market-category').value;
+  const location=form.querySelector('#market-location').value.trim();
+  const description=form.querySelector('#market-description').value.trim();
+  if(name.length<2||!Number.isSafeInteger(priceNumber)||priceNumber<=0||!location){error.textContent='أكمل اسم السلعة والسعر الصحيح والموقع أولاً.';error.style.display='block';return}
+  submit.disabled=true;submit.textContent='جارٍ تجهيز الإعلان...';error.style.display='none';
+  let imageData=DEMO_PHOTOS.market;
+  try{
+   if(chosenFile)imageData=await compressPhoto(chosenFile);
+  }catch(problem){
+   error.textContent=problem&&problem.message?problem.message:'تعذر تجهيز الصورة.';
+   error.style.display='block';submit.disabled=false;submit.textContent='نشر الإعلان';return;
+  }
+  const entry={id:Date.now(),seller:0,category,n:name.slice(0,90),price:priceNumber.toLocaleString('en-US')+' أوقية جديدة',where:location.slice(0,80),description:description.slice(0,420),img:imageData,createdAt:Date.now()};
+  S.myListings.push(entry);
+  if(save({rollback:false})){
+   S.marketCategory=category;window._marketQ='';close();toast('تم نشر إعلانك وحفظه على هذا الهاتف');draw();
+  }else{
+   S.myListings=S.myListings.filter(item=>String(item.id)!==String(entry.id));
+   submit.disabled=false;submit.textContent='نشر الإعلان';
+   error.textContent='لم يُنشر الإعلان لأن مساحة التخزين غير كافية. جرّب صورة أصغر أو احذف بعض الملفات.';
+   error.style.display='block';
+  }
+ });
+ setTimeout(()=>form.querySelector('#market-name').focus(),40);
+}
+
 function reels(){
  const demos=[
   {id:'0',u:4,t:'جمال الصحراء الموريتانية',img:DEMO_PHOTOS.oasis},
@@ -2264,7 +2505,7 @@ function bind(){
  const toggle=$('#toggle-messages');if(toggle)toggle.onchange=()=>{S.privacy.allowMessages=toggle.checked;save()};
  const tagReview=$('#tag-review');if(tagReview)tagReview.onchange=()=>{S.privacy.tagReview=tagReview.checked;save();draw()};
  const timelineReview=$('#timeline-review');if(timelineReview)timelineReview.onchange=()=>{S.privacy.timelineReview=timelineReview.checked;save();draw()};
- const marketQ=$('#market-q');if(marketQ)marketQ.oninput=()=>{window._marketQ=marketQ.value;const q=marketQ.value.trim().toLocaleLowerCase();v.querySelectorAll('[data-market-item]').forEach(el=>{const categoryMatch=S.marketCategory==='الكل'||el.dataset.marketCategory===S.marketCategory;el.style.display=categoryMatch&&el.textContent.toLocaleLowerCase().includes(q)?'flex':'none'})};
+ const marketQ=$('#market-q');const refreshMarketResults=()=>{if(!marketQ)return;const q=marketQ.value.trim().toLocaleLowerCase();let visible=0;v.querySelectorAll('[data-market-item]').forEach(el=>{const categoryMatch=marketCategoryKey(S.marketCategory)==='الكل'||el.dataset.marketCategory===marketCategoryKey(S.marketCategory);const textMatch=!q||el.textContent.toLocaleLowerCase().includes(q);const show=categoryMatch&&textMatch;el.style.display=show?'grid':'none';if(show)visible++});const count=$('#market-result-count'),empty=$('#market-no-results');if(count)count.textContent=String(visible);if(empty){empty.hidden=visible>0;if(visible===0)empty.textContent=q?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.'}};if(marketQ){marketQ.oninput=()=>{window._marketQ=marketQ.value;refreshMarketResults()};refreshMarketResults()}const clearMarketSearch=$('#market-q-clear');if(clearMarketSearch)clearMarketSearch.onclick=()=>{if(marketQ){marketQ.value='';window._marketQ='';refreshMarketResults();marketQ.focus()}};
  const addInterest=$('#add-interest');if(addInterest)addInterest.onclick=()=>{const input=$('#interest-input'),val=input.value.trim();if(val&&!S.interests.includes(val)){S.interests.push(val);save();draw()}};
  const addNot=$('#add-notinterest');if(addNot)addNot.onclick=()=>{const input=$('#notinterest-input'),val=input.value.trim();if(val&&!S.notInterests.includes(val)){S.notInterests.push(val);save();draw()}};
  v.querySelectorAll('[data-interest-del]').forEach(b=>b.onclick=()=>{S.interests.splice(+b.dataset.interestDel,1);save();draw()});
@@ -2272,7 +2513,7 @@ function bind(){
  const groupBtn=$('#create-group');if(groupBtn)groupBtn.onclick=()=>{const n=prompt('اسم المجموعة الجديدة:');if(n&&n.trim()){const id=Date.now();S.myGroups.push({id,n:n.trim().slice(0,70),desc:'مجموعة أنشأتها',members:'1',img:DEMO_PHOTOS.friends});if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);if(save()){toast('تم إنشاء المجموعة والانضمام إليها');draw()}else{S.myGroups.pop();S.joinedGroups=S.joinedGroups.filter(x=>x!==id);toast('تعذر حفظ المجموعة')}}};
  const pageBtn=$('#create-page');if(pageBtn)pageBtn.onclick=()=>{const n=prompt('اسم الصفحة:');if(n&&n.trim()){const id=Date.now(),cat=(prompt('تصنيف الصفحة:','خدمات محلية')||'صفحة عامة').trim().slice(0,50);S.myPages.push({id,n:n.trim().slice(0,70),cat,followers:'1',img:photo(0)});if(!S.followedPages.includes(id))S.followedPages.push(id);if(save()){toast('تم إنشاء الصفحة ومتابعتها');draw()}else{S.myPages.pop();S.followedPages=S.followedPages.filter(x=>x!==id);toast('تعذر حفظ الصفحة')}}};
  const eventBtn=$('#create-event');if(eventBtn)eventBtn.onclick=()=>{const n=prompt('اسم الفعالية:');if(n&&n.trim()){const where=(prompt('مكان الفعالية:','نواكشوط')||'نواكشوط').trim().slice(0,80),when=(prompt('موعد الفعالية:','يحدد لاحقاً')||'يحدد لاحقاً').trim().slice(0,80);S.myEvents.push({id:Date.now(),n:n.trim().slice(0,80),where,when,img:DEMO_PHOTOS.friends});if(save()){toast('تم حفظ الفعالية على هذا الجهاز');draw()}else{S.myEvents.pop();toast('تعذر حفظ الفعالية')}}};
- const sell=$('#sell-item');if(sell)sell.onclick=()=>{const n=prompt('اسم المنتج أو السلعة:');if(n&&n.trim()){const price=(prompt('السعر بالأوقية الجديدة:','5000')||'السعر غير محدد').trim().slice(0,40),categoryInput=(prompt('الفئة: إلكترونيات أو منزل أو مركبات أو أخرى','أخرى')||'أخرى').trim(),category=['إلكترونيات','منزل','مركبات','أخرى'].includes(categoryInput)?categoryInput:'أخرى',where=(prompt('الحي أو المدينة:','نواكشوط')||'نواكشوط').trim().slice(0,80),entry={id:Date.now(),seller:0,category,n:n.trim().slice(0,90),price:price+' أوقية جديدة',where,img:DEMO_PHOTOS.market,createdAt:Date.now()};S.myListings.push(entry);if(save()){toast('تم حفظ إعلانك محلياً');draw()}else{S.myListings.pop();toast('تعذر حفظ الإعلان؛ مساحة التخزين غير كافية')}}};
+ const sell=$('#sell-item');if(sell)sell.onclick=openMarketListingForm;const removeMarketListing=button=>{const id=String(button.dataset.marketDelete),previous=S.myListings.slice();if(!previous.some(item=>String(item.id)===id))return;if(!confirm('هل تريد حذف هذا الإعلان من هاتفك؟'))return;S.myListings=S.myListings.filter(item=>String(item.id)!==id);if(save({rollback:false})){toast('تم حذف الإعلان');draw()}else{S.myListings=previous;toast('تعذر حذف الإعلان؛ لم يتغير شيء')}};v.querySelectorAll('[data-market-delete]').forEach(button=>button.onclick=()=>removeMarketListing(button));
  const liveStart=$('#live-start'),liveStop=$('#live-stop'),livePreview=$('#live-preview');
  if(liveStart&&livePreview){liveStart.onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة في هذا الإصدار');return}try{window._liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});livePreview.srcObject=window._liveStream;livePreview.hidden=false;liveStart.disabled=true;liveStop.disabled=false;toast('هذه معاينة محلية فقط وليست بثاً عاماً')}catch(e){toast('اسمح للخيام باستخدام الكاميرا والميكروفون')}}}
  if(liveStop)liveStop.onclick=stopLivePreview;
