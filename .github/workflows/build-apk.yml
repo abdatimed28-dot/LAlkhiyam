@@ -486,6 +486,8 @@ jobs:
             throw new Error("Profile completion percentage and missing-field counts are inconsistent.");
           }
           vm.runInContext('go("home",{root:true})', context);
+          const storyReactionSnapshot = vm.runInContext('JSON.stringify(S.storyReactions["1:0"]===undefined?null:S.storyReactions["1:0"])', context);
+          const storyChatSnapshot = vm.runInContext('JSON.stringify(S.chats[1]||[])', context);
           const originalCreateElement = document.createElement.bind(document);
           const storyNode = new Element();
           const storyClasses = new Set();
@@ -555,6 +557,8 @@ jobs:
             throw new Error("The story close control did not dismiss the viewer.");
           }
           document.createElement = originalCreateElement;
+          const storyRestore = '(()=>{const previous=JSON.parse('+JSON.stringify(storyReactionSnapshot)+');if(previous===null)delete S.storyReactions["1:0"];else S.storyReactions["1:0"]=previous;S.chats[1]=JSON.parse('+JSON.stringify(storyChatSnapshot)+');save({rollback:false})})()';
+          vm.runInContext(storyRestore, context);
           vm.runInContext('S.myStories=[{id:"video-thumb-probe",video:"data:video/mp4;base64,AA==",type:"video",createdAt:Date.now()}];go("home",{root:true})', context);
           const storyMarkup = elements.get("#v").innerHTML;
           if (!storyMarkup.includes('class="story-video-thumb"') || storyMarkup.includes('src="data:video/mp4;base64,AA=="')) {
