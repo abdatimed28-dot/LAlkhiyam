@@ -1171,7 +1171,8 @@ function post(p){
  const audience=p.audience||'عام';
  const audienceIcon=audience==='أنا فقط'?'lock':audience==='الأصدقاء'?'users':'globe';
  const comments=Array.isArray(p.c)?p.c:[];
- comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index));
+ const commentBudget={left:1000};
+ comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
  const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
  const shownComments=p.showAllComments?orderedComments:orderedComments.filter(comment=>comment.pinned).concat(orderedComments.filter(comment=>!comment.pinned).slice(-1));
  const commentsToggle=comments.length>1?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء التعليقات السابقة':'عرض التعليقات السابقة ('+(comments.length-1)+')')+'</button>':'';
