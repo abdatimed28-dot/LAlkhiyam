@@ -395,7 +395,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار",storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad"],reqs:[null,2],sentReqs:[null,3],following:[null,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار",storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad"],reqs:[null,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -467,6 +467,8 @@ jobs:
             throw new Error("Blocked profiles must be removed from people search.");
           }
           if (vm.runInContext("S.notifs.length", context) !== 1 ||
+              vm.runInContext("S.sentReqs.length", context) !== 0 ||
+              vm.runInContext("S.following.length", context) !== 0 ||
               vm.runInContext("S.myGroups.length", context) !== 0 ||
               vm.runInContext("S.myPages.length", context) !== 0 ||
               vm.runInContext("S.myEvents.length", context) !== 0 ||
