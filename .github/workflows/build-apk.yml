@@ -351,8 +351,8 @@ jobs:
               "URL.revokeObjectURL(url)" not in html):
               raise SystemExit("ERROR: Photo uploads must enforce source-size/dimension limits, compress safely, and always release temporary object URLs.")
           if ("function appDialog(options={})" not in html or
-              "function appPrompt(message,initial='',options={})" not in html or
-              "function appConfirm(message,acceptText='تأكيد',danger=false)" not in html or
+              "const appPrompt=(message,initial='',options={})=>" not in html or
+              "const appConfirm=(message,acceptText='تأكيد',danger=false)=>" not in html or
               "app-dialog-card" not in html or
               any(token in html for token in ("prompt(", "prompt (", "confirm(", "confirm (", "window.prompt", "window.confirm"))):
               raise SystemExit("ERROR: All user prompts and confirmations must use the accessible in-app Arabic dialog system.")
