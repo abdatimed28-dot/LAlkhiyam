@@ -501,6 +501,9 @@ jobs:
               !elements.get("#v").innerHTML.includes("data-notif-delete")) {
             throw new Error("Notification read, delete, and clear controls were not rendered.");
           }
+          if (vm.runInContext("S.notifs[0].r", context) !== false) {
+            throw new Error("Opening the notification center must not silently mark notifications as read.");
+          }
           vm.runInContext("go('search', {root:true})", context);
           if (elements.get("#v").innerHTML.includes('data-profile-open="1"')) {
             throw new Error("Blocked profiles must be removed from people search.");
