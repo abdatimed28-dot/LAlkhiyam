@@ -1098,7 +1098,7 @@ function post(p){
  const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
  const shownComments=p.showAllComments?orderedComments:orderedComments.filter(comment=>comment.pinned).concat(orderedComments.filter(comment=>!comment.pinned).slice(-1));
  const commentsToggle=comments.length>1?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء التعليقات السابقة':'عرض التعليقات السابقة ('+(comments.length-1)+')')+'</button>':'';
- const taggedNames=(p.taggedUsers||[]).map(id=>U(id).n).filter(Boolean);
+ const taggedNames=(p.taggedUsers||[]).filter(id=>!(Number(id)===0&&S.privacy.tagReview&&!p.tagApproved)).map(id=>U(id).n).filter(Boolean);
  const meta=postAge(p)+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>'+(p.location?' · '+ic('map-pin',13)+' <span class="post-meta-demo">'+esc(p.location)+'</span>':'')+(taggedNames.length?' · مع '+taggedNames.map(esc).join('، '):'');
  const ownerActions=mine?'<button type="button" data-a="edit">تعديل المنشور</button><button type="button" data-a="del">حذف المنشور</button>':'<button type="button" data-a="hide">إخفاء المنشور</button><button type="button" data-a="notinterested">لست مهتماً</button><button type="button" data-a="report">إبلاغ عن المنشور</button>';
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
@@ -1111,6 +1111,7 @@ function post(p){
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 function home(){const q=(window._q||'').trim();
+ const ownActiveStories=S.myStories.filter(storyIsActive);
  let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(!q||String(p.t||'').toLocaleLowerCase().includes(q.toLocaleLowerCase())||U(p.u).n.includes(q))&&(p.u===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
  if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
  if(S.feedMode==='suggested')ps=ps.filter(p=>(S.interests||[]).some(x=>String(p.t||'').toLocaleLowerCase().includes(String(x).toLocaleLowerCase()))||p.demo);
@@ -1123,7 +1124,7 @@ function home(){const q=(window._q||'').trim();
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
  const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
  return `<div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
- <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ic('plus',22)}</b>أضف قصة</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
+ <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img||ownActiveStories[ownActiveStories.length-1].video||''))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
  ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
@@ -1493,8 +1494,8 @@ function profile(){
  const profileData=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{});
  if(profileId!==0&&S.blockedUsers.includes(profileId))return '<div class="c profile-blocked"><h3>هذا الملف غير متاح</h3><p class="mu">لقد حظرت هذا الحساب على هذا الجهاز.</p><button class="btn g" data-unblock-profile="'+profileId+'">إلغاء الحظر</button></div>';
  const profileCover=profileData.cover||'';
- const allMemberPosts=S.posts.filter(p=>Number(p.u)===profileId&&!S.hiddenPosts.includes(p.id));
- const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(profileId,p.audience||'عام',isMine));
+ const allMemberPosts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&((Number(p.u)===profileId)||(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)))&&!S.blockedUsers.includes(Number(p.u)));
+ const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(Number(p.u),p.audience||'عام',Number(p.u)===0&&isMine)&&!(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)&&((S.privacy.timelineReview&&!p.timelineApproved)||p.timelineHidden)));
  const saved=isMine?S.posts.filter(p=>S.saved.includes(p.id)):[];
  const photos=profilePhotoSources(profileId);
  const featured=(profileData.featuredPhotos||[]).filter(src=>photos.includes(src)).slice(0,5);
@@ -1575,19 +1576,21 @@ function openStory(s){
   };
   picker.click();
  }
- if(currentId===0&&!S.myStories.length){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:S.me.n}}));return}
- const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?S.myStories.length>0:(STORY_MEDIA[id]||[]).length>0);
+ if(currentId===0&&!S.myStories.some(storyIsActive)&&s.dataset.archive!=='true'){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:S.me.n}}));return}
+ const archiveMode=s.dataset.archive==='true';
+ const ownStoryList=()=>archiveMode?S.myStories:S.myStories.filter(storyIsActive);
+ const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?S.myStories.some(storyIsActive):(STORY_MEDIA[id]||[]).length>0);
  let sequence=storyIds(),sequenceIndex=sequence.indexOf(currentId);
  if(sequenceIndex<0){sequenceIndex=0;currentId=sequence[0]??0}
  let owner=currentId===0?S.me.n:U(currentId).n;
- let list=currentId===0?S.myStories:(STORY_MEDIA[currentId]||[]);
+ let list=currentId===0?ownStoryList():(STORY_MEDIA[currentId]||[]);
  if(!list.length)return;
  const d=document.createElement('div');d.className='story-screen';
  let index=Math.max(0,window._storyStartId?list.findIndex(item=>String(item.id)===String(window._storyStartId)):0),timer=null,closed=false,startX=0,startY=0,ignoreClickUntil=0;window._storyStartId=null;if(index<0)index=0;
  function close(){if(closed)return;closed=true;clearTimeout(timer);document.removeEventListener('keydown',keys);if(window._activeOverlayClose===close)window._activeOverlayClose=null;d.remove()}
  function setPerson(id,pos,last){
   currentId=id;sequenceIndex=pos;owner=id===0?S.me.n:U(id).n;
-  list=id===0?S.myStories:(STORY_MEDIA[id]||[]);
+  list=id===0?ownStoryList():(STORY_MEDIA[id]||[]);
   if(!list.length){close();return}
   index=last?list.length-1:0;render();
  }
@@ -1602,11 +1605,11 @@ function openStory(s){
  function keys(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key==='Escape')close()}
  function render(){
   clearTimeout(timer);
-  const item=list[index],src=item.img||item.video||item.src||photo(currentId),caption=item.text||'';
+  const item=list[index],src=safeSrc(item.img||item.video||item.src||photo(currentId))||photo(currentId),caption=item.text||'';
   const isVideo=!!item.video||item.type==='video'||/\.(mp4|webm|ogg)(?:$|[?#])/i.test(src);
   const media=isVideo?'<video class="story-photo" src="'+esc(src)+'" autoplay muted playsinline></video>':'<img class="story-photo" src="'+esc(src)+'" alt="قصة '+esc(owner)+'">';
   const bars=list.map((x,i)=>'<span class="story-seg '+(i<index?'done':'')+'"><i style="'+(i===index?'animation:story-progress 5.8s linear forwards':'')+'"></i></span>').join('');
-  const reactionKey=String(currentId)+':'+String(index),reactionData=S.storyReactions[reactionKey]||{counts:{},mine:null};
+  const reactionKey=String(currentId)+':'+String(item.id||index),reactionData=S.storyReactions[reactionKey]||{counts:{},mine:null};
   const storyReactionIcons={'أعجبني':reactionIcon('أعجبني',22),'أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
   const storyReactionCount=Object.values(reactionData.counts||{}).reduce((a,b)=>a+(Number(b)||0),0);
   d.innerHTML=media+
@@ -1620,7 +1623,7 @@ function openStory(s){
    '<div class="story-reaction-panel"><div class="story-reaction-count">'+(storyReactionCount?storyReactionCount+' تفاعل':'تفاعل مع القصة')+'</div><div class="story-reaction-buttons">'+REX.map(r=>'<button type="button" data-story-react="'+esc(r)+'" class="'+(reactionData.mine===r?'selected':'')+'" aria-label="'+esc(r)+'"><span>'+storyReactionIcons[r]+'</span></button>').join('')+'</div></div>';
   d.querySelector('.story-close').onclick=close;
   d.querySelectorAll('[data-story-react]').forEach(button=>button.onclick=()=>{
-   const key=String(currentId)+':'+String(index),r=button.dataset.storyReact;
+   const key=String(currentId)+':'+String(item.id||index),r=button.dataset.storyReact;
    const data=S.storyReactions[key]||{counts:{},mine:null};data.counts=data.counts||{};
    if(data.mine){data.counts[data.mine]=(data.counts[data.mine]||0)-1;if(data.counts[data.mine]<=0)delete data.counts[data.mine]}
    if(data.mine===r)data.mine=null;else{data.mine=r;data.counts[r]=(data.counts[r]||0)+1}
@@ -1980,12 +1983,12 @@ function bind(){
  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
  v.querySelectorAll('[data-story-archive-index]').forEach(button=>button.onclick=()=>{
   const item=(S.storyArchive||[]).slice().reverse().map(id=>(S.myStories||[]).find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.storyArchiveIndex)];
-  if(item){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+  if(item){window._storyStartId=item.id;openStory({dataset:{id:'0',archive:'true'}})}
  });
  v.querySelectorAll('[data-profile-story-highlight]').forEach(button=>button.onclick=()=>{
   const profileId=Number(S.profileViewId)||0,owner=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{}),pool=profileId===0?S.myStories:(owner.stories||[]);
   const item=(owner.storyHighlights||[]).map(id=>pool.find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.profileStoryHighlight)];
-  if(item&&profileId===0){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+  if(item&&profileId===0){window._storyStartId=item.id;openStory({dataset:{id:'0',archive:'true'}})}
   else if(item&&item.img)openPhotoViewer(item.img);
  });
  v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);S.notifs.unshift({t:'أصبحت صديقاً مع '+U(i).n,r:0});save();draw();toast('تمت إضافة الصديق')});
