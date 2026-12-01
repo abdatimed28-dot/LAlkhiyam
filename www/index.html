@@ -1683,7 +1683,7 @@ function menu(){
 }
 function saved(){
  const posts=S.posts.filter(p=>S.saved.includes(p.id));
- const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.includes(x.id));
+ const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.some(id=>String(id)===String(x.id)));
  return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
 }
 function groups(){
