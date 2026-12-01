@@ -312,6 +312,13 @@ jobs:
               'class="comment-audio"' not in html or
               "image|video|audio" not in html):
               raise SystemExit("ERROR: Voice comments must have a wired recording control and a playable audio element.")
+          if ("function photos()" not in html or
+              "data-gallery-photo-index" not in html or
+              "safeImageSrc" not in html or
+              "file.size)>20*1024*1024" not in html or
+              "function persistOrRollback(" not in html or
+              "تعذر حفظ التفاعل؛ لم يتغير المنشور." not in html):
+              raise SystemExit("ERROR: Safe photo gallery, backup import limits, and storage rollback are required.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
           if "rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html:
@@ -388,7 +395,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",posts:[],chats:{}}); }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",friends:[1],blockedUsers:[1],posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","\\" onerror=\\"alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -437,6 +444,32 @@ jobs:
           vm.runInContext("handleAppBack()", context);
           if (vm.runInContext("S.tab", context) !== "home") {
             throw new Error("Back navigation did not return from menu to Home.");
+          }
+          vm.runInContext("go('photos', {root:true})", context);
+          const gallery = elements.get("#v").innerHTML;
+          if (!gallery.includes('data-gallery-photo-index="0"') || !gallery.includes("data:image/jpeg;base64,AA==")) {
+            throw new Error("Photo gallery must show the current user's private image and expose an open-image control.");
+          }
+          if (gallery.includes('onerror="alert(1)')) {
+            throw new Error("Untrusted backup media was not escaped or rejected in the gallery.");
+          }
+          if (context.window._galleryPhotos.length !== 1) {
+            throw new Error("Photo gallery should include only the valid image, not the hostile imported source.");
+          }
+          vm.runInContext("go('search', {root:true})", context);
+          if (elements.get("#v").innerHTML.includes('data-profile-open="1"')) {
+            throw new Error("Blocked profiles must be removed from people search.");
+          }
+          const reactionBefore = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
+          context.localStorage.setItem = () => { throw new Error("simulated quota exceeded"); };
+          vm.runInContext("react(S.posts.find(p => p.id === 10), 'أعجبني')", context);
+          const reactionAfter = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
+          if (reactionBefore !== reactionAfter) {
+            throw new Error("A reaction that cannot be saved must be rolled back in memory.");
+          }
+          const rollbackResult = vm.runInContext('(()=>{const p=S.posts.find(x=>x.id===10),n=p.c.length;p.c.push({id:"temp",u:0,t:"test"});const ok=persistOrRollback(()=>{p.c.pop()});return {ok,length:p.c.length,before:n}})()', context);
+          if (rollbackResult.ok || rollbackResult.length !== rollbackResult.before) {
+            throw new Error("Failed comment persistence must restore the previous comment list.");
           }
           vm.runInContext("handleAppBack()", context);
           vm.runInContext("handleAppBack()", context);
