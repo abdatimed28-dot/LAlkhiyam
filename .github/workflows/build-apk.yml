@@ -265,6 +265,8 @@ jobs:
               raise SystemExit("ERROR: The brand header must fade out without a hard bottom edge.")
           if 'id="launch-splash"' in html or "function initLaunchSplash()" in html or "initLaunchSplash();" in html:
               raise SystemExit("ERROR: A custom JavaScript launch overlay must not cover the app after startup.")
+          if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
+              raise SystemExit("ERROR: Native splash must be hidden immediately after the first app render.")
           config = __import__("json").loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           splash_config = config.get("plugins", {}).get("SplashScreen", {})
           if splash_config.get("launchAutoHide") is not True:
@@ -309,6 +311,9 @@ jobs:
             addEventListener() {},
             Capacitor: {
               registerPlugin(name) {
+                if (name === "SplashScreen") {
+                  return { hide() { context.__nativeSplashHidden = true; return Promise.resolve(); } };
+                }
                 if (name !== "App") throw new Error("Unexpected native plugin: " + name);
                 return {
                   addListener(event, callback) {
@@ -346,6 +351,9 @@ jobs:
           }
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
+          }
+          if (!context.__nativeSplashHidden) {
+            throw new Error("Native splash screen was not hidden immediately after the first render.");
           }
           if (!context.__backHandler) {
             throw new Error("Capacitor App backButton listener was not registered.");
