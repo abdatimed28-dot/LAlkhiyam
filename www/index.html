@@ -1083,7 +1083,24 @@ if(!S.marketCategory)S.marketCategory='الكل';
 S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
 S.myStories.forEach(item=>{if(item&&typeof item==='object'&&!Number.isFinite(Number(item.createdAt)))item.createdAt=Date.now()});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{
+ try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+ catch(e){
+  try{
+   const raw=localStorage.getItem(KEY);
+   if(raw){
+    const previous=JSON.parse(raw);
+    if(previous&&typeof previous==='object'&&!Array.isArray(previous)){
+     Object.keys(S).forEach(key=>delete S[key]);
+     Object.assign(S,previous);
+    }
+   }
+  }catch(restoreError){console.error('Alkhiyam storage rollback failed:',restoreError)}
+  try{theme()}catch(themeError){}
+  toast('تعذر حفظ التغييرات؛ لم يتم اعتمادها. تحقق من مساحة التخزين في هاتفك.');
+  return false
+ }
+};
 function persistOrRollback(rollback,message='تعذر الحفظ؛ مساحة التخزين قد تكون غير كافية. لم يُعتمد التغيير.'){if(save())return true;try{rollback()}catch(error){console.error('Alkhiyam rollback failed:',error)}toast(message);return false}
 function exportLocalBackup(){
  try{const payload={schema:'alkhiyam-local-backup',version:1,exportedAt:new Date().toISOString(),state:S};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='alkhiyam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تنزيل النسخة الاحتياطية على هاتفك')}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
@@ -1214,7 +1231,7 @@ function home(){const q=(window._q||'').trim();
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
  const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
  return `<div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
- <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img||ownActiveStories[ownActiveStories.length-1].video||''))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
+ <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<span class="story-video-thumb" aria-label="قصة فيديو" style="display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:21px">▶</span>'):ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
  ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
@@ -1677,7 +1694,7 @@ function compressPhoto(file,maxWidth=900,quality=.72){
 function storyArchive(){
  const ids=(S.storyArchive||[]).slice().reverse(),items=ids.map(id=>(S.myStories||[]).find(item=>String(item.id)===String(id))).filter(Boolean);
  return '<div class="feed-title"><b>أرشيف القصص</b><span>قصصك المحفوظة على هذا الجهاز</span></div><div class="c"><p class="mu">يمكنك إعادة فتح قصصك أو إبرازها في ملفك الشخصي.</p><button class="btn" data-id="0" data-story="قصتك">إضافة قصة جديدة</button></div>'+
- (items.length?'<div class="story-archive-grid">'+items.map((item,index)=>'<button type="button" data-story-archive-index="'+index+'"><span class="story-archive-thumb">'+((item.video||item.type==='video')?'<span class="story-video-mark">▶</span><span class="story-archive-video-placeholder">'+ic('video',28)+'</span>':'<img src="'+esc(item.img||'')+'" alt="">')+'</span><b>'+esc(item.text||'قصة من أرشيفك')+'</b><small>'+esc(item.time||'')+'</small></button>').join('')+'</div>':'<div class="c mu">أرشيف القصص فارغ حالياً.</div>');
+ (items.length?'<div class="story-archive-grid">'+items.map((item,index)=>'<button type="button" data-story-archive-index="'+index+'"><span class="story-archive-thumb">'+((item.video||item.type==='video')?'<span class="story-video-mark">▶</span><span class="story-archive-video-placeholder">'+ic('video',28)+'</span>':'<img src="'+esc(safeSrc(item.img||''))+'" alt="">')+'</span><b>'+esc(item.text||'قصة من أرشيفك')+'</b><small>'+esc(item.time||'')+'</small></button>').join('')+'</div>':'<div class="c mu">أرشيف القصص فارغ حالياً.</div>');
 }
 function openStory(s){
  let currentId=Number(s.dataset.id)||0;
@@ -2051,7 +2068,7 @@ function bind(){
   if(a==='edit'){openPostEditor(p);return}
   if(a==='reaction-details'){window._requestedReactionKind=b.dataset.r||'all';openReactionDetails(p);return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
-  if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
+  if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);if(save())toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
   else if(a==='report'){const reason=prompt('ما سبب الإبلاغ عن هذا المنشور؟','محتوى غير مناسب أو مضلل');if(reason&&reason.trim()){S.reportedPosts.push({postId:p.id,reason:reason.trim().slice(0,300),createdAt:Date.now()});if(save())toast('تم تسجيل البلاغ على هذا الجهاز');else{S.reportedPosts.pop();toast('تعذر حفظ البلاغ')}draw()}}
   else if(a==='like')react(p,'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
@@ -2151,10 +2168,10 @@ function bind(){
   if(item&&profileId===0){window._storyStartId=item.id;openStory({dataset:{id:'0',archive:'true'}})}
   else if(item&&item.img)openPhotoViewer(item.img);
  });
- v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);S.notifs.unshift({t:'أصبحت صديقاً مع '+U(i).n,r:0});save();draw();toast('تمت إضافة الصديق')});
+ v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);S.notifs.unshift({t:'أصبحت صديقاً مع '+U(i).n,r:0});if(!save()){draw();return}draw();toast('تمت إضافة الصديق')});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
- v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});toast('تم إرسال طلب الصداقة')}save();draw()});
- v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);save();draw();toast('تم إلغاء طلب الصداقة')});
+ v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});if(!save()){draw();return}toast('تم إرسال طلب الصداقة')}draw()});
+ v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);if(!save()){draw();return}draw();toast('تم إلغاء طلب الصداقة')});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.friends=S.friends.filter(x=>x!=b.dataset.rm);save();draw()});
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatTouched[S.chat]=Date.now();save();go('chat')});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatTouched[S.chat]=Date.now();save();draw()});
@@ -2233,15 +2250,15 @@ function bind(){
   if(!persistOrRollback(()=>{S.blockedUsers=oldBlocked},'تعذر حفظ إلغاء الحظر.'))return;
   draw();toast('تم إلغاء الحظر');
  });
- const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;save();toast('تم حفظ الجمهور الافتراضي')};
- const storyAudience=$('#story-audience');if(storyAudience)storyAudience.onchange=()=>{S.privacy.storyAudience=storyAudience.value;save();toast('تم حفظ خصوصية القصص')};
+ const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;if(save())toast('تم حفظ الجمهور الافتراضي');else draw()};
+ const storyAudience=$('#story-audience');if(storyAudience)storyAudience.onchange=()=>{S.privacy.storyAudience=storyAudience.value;if(save())toast('تم حفظ خصوصية القصص');else draw()};
  const profileAudience=$('#profile-audience');if(profileAudience)profileAudience.onchange=()=>{
   S.privacy.profileAudience=profileAudience.value;
   S.me.profileVisibility=S.me.profileVisibility||{};
   PROFILE_FIELDS.forEach(field=>{S.me.profileVisibility[field.key]=profileAudience.value});
-  save();toast('تم تحديث جمهور معلومات الملف؛ يمكنك تخصيص كل معلومة من شاشة التعديل');
+  if(save())toast('تم تحديث جمهور معلومات الملف؛ يمكنك تخصيص كل معلومة من شاشة التعديل');else draw();
  };
- const friendsAudience=$('#friends-audience');if(friendsAudience)friendsAudience.onchange=()=>{S.privacy.friendsAudience=friendsAudience.value;save();toast('تم حفظ خصوصية قائمة الأصدقاء')};
+ const friendsAudience=$('#friends-audience');if(friendsAudience)friendsAudience.onchange=()=>{S.privacy.friendsAudience=friendsAudience.value;if(save())toast('تم حفظ خصوصية قائمة الأصدقاء');else draw()};
  const toggle=$('#toggle-messages');if(toggle)toggle.onchange=()=>{S.privacy.allowMessages=toggle.checked;save()};
  const tagReview=$('#tag-review');if(tagReview)tagReview.onchange=()=>{S.privacy.tagReview=tagReview.checked;save();draw()};
  const timelineReview=$('#timeline-review');if(timelineReview)timelineReview.onchange=()=>{S.privacy.timelineReview=timelineReview.checked;save();draw()};

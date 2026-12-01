@@ -438,7 +438,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:123,storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad",1],reqs:[null,2,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],my:null,c:[],sh:0},{id:12,u:0,t:"منشور ببيانات مشوهة",audience:"عام",imgs:"نص غير صالح",media:"نص غير صالح",taggedUsers:"نص غير صالح",rx:{},c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
+            localStorage: { _data: JSON.stringify({me:{n:123,storyHighlights:"قديم",profileVisibility:[]},tab:"home",demoSeeded:true,friends:[1,"bad",1],reqs:[null,2,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],my:null,c:[],sh:0},{id:12,u:0,t:"منشور ببيانات مشوهة",audience:"عام",imgs:"نص غير صالح",media:"نص غير صالح",taggedUsers:"نص غير صالح",rx:{},c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}), getItem() { return this._data; }, setItem(_key,value) { this._data=value; } },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -455,6 +455,12 @@ jobs:
           if (!feed.includes("composer-launch") || feed.includes("function home()")) {
             throw new Error("Startup did not render the compact home feed and composer entry.");
           }
+          vm.runInContext('S.myStories=[{id:"video-thumb-probe",video:"data:video/mp4;base64,AA==",type:"video",createdAt:Date.now()}];go("home",{root:true})', context);
+          const storyMarkup = elements.get("#v").innerHTML;
+          if (!storyMarkup.includes('class="story-video-thumb"') || storyMarkup.includes('src="data:video/mp4;base64,AA=="')) {
+            throw new Error("A video story must render a video thumbnail marker, not an image element.");
+          }
+          vm.runInContext('S.myStories=[];save();go("home",{root:true})', context);
           if (vm.runInContext("S.me.n", context) !== "أنا") {
             throw new Error("A non-text legacy profile name must be repaired before the first render.");
           }
@@ -576,6 +582,10 @@ jobs:
           vm.runInContext('S.notifs.push({t:"إشعار اختبار",r:false})', context);
           const reactionBefore = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
           context.localStorage.setItem = () => { throw new Error("simulated quota exceeded"); };
+          const quotaSaveResult = vm.runInContext('(()=>{S.saved.push("quota-rollback-probe");return save()})()', context);
+          if (quotaSaveResult !== false || vm.runInContext('S.saved.includes("quota-rollback-probe")', context)) {
+            throw new Error("A direct local-state mutation must roll back when browser storage is full.");
+          }
           vm.runInContext("markNotificationRead(0)", context);
           if (vm.runInContext("S.notifs[0].r", context) !== false) {
             throw new Error("A notification read-state change must roll back when storage is full.");
