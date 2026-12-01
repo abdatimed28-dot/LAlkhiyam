@@ -263,8 +263,12 @@ jobs:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
           if "rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html:
               raise SystemExit("ERROR: The brand header must fade out without a hard bottom edge.")
-          if 'id="launch-splash"' not in html or "function initLaunchSplash()" not in html or "registerPlugin('SplashScreen')" not in html:
-              raise SystemExit("ERROR: Branded launch overlay and native splash handoff are required.")
+          if 'id="launch-splash"' in html or "function initLaunchSplash()" in html or "initLaunchSplash();" in html:
+              raise SystemExit("ERROR: A custom JavaScript launch overlay must not cover the app after startup.")
+          config = __import__("json").loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
+          splash_config = config.get("plugins", {}).get("SplashScreen", {})
+          if splash_config.get("launchAutoHide") is not True:
+              raise SystemExit("ERROR: Android native splash screen must auto-hide when the web app is ready.")
           if "data-story-react" not in html or 'data-a="react-menu"' not in html or "function react(p,r)" not in html:
               raise SystemExit("ERROR: Post and story reaction controls are missing.")
           if "function handleAppBack()" not in html or "registerPlugin('App')" not in html:
