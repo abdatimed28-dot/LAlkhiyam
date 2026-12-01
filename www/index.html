@@ -1458,7 +1458,7 @@ function appDialog(options={}){
   const previousClose=window._activeOverlayClose;
   const mode=options.mode||'text',isConfirm=mode==='confirm',readOnly=mode==='readonly';
   const overlay=document.createElement('div');overlay.className='app-dialog-overlay';
-  const field=readOnly?'':'<textarea class="app-dialog-field" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+'>'+esc(options.value||'')+'</textarea>';
+  const field=isConfirm?'':'<textarea class="app-dialog-field" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+' '+(readOnly?'readonly':'')+'>'+esc(options.value||'')+'</textarea>';
   const copyValue=String(options.value||'');
   overlay.innerHTML='<section class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title"><div class="app-dialog-mark" aria-hidden="true">'+(isConfirm?'؟':readOnly?'▤':'✎')+'</div><h3 id="app-dialog-title">'+esc(options.title||'الخيام')+'</h3><p>'+esc(options.message||'')+'</p>'+field+'<div class="app-dialog-actions"><button type="button" class="btn g" data-dialog-cancel>'+esc(options.cancelText||'إلغاء')+'</button><button type="'+(isConfirm?'button':'submit')+'" class="btn app-dialog-primary '+(options.danger?'app-dialog-danger':'')+'" data-dialog-accept>'+esc(options.acceptText||(isConfirm?'تأكيد':readOnly?'نسخ النص':'حفظ'))+'</button></div></section>';
   const form=overlay.querySelector('.app-dialog-card');
@@ -1467,7 +1467,7 @@ function appDialog(options={}){
    if(settled)return;settled=true;
    document.removeEventListener('keydown',onKey);
    overlay.remove();
-   if(window._activeOverlayClose===close)window._activeOverlayClose=previousClose||null;
+   if(window._activeOverlayClose===close||window._activeOverlayClose===null)window._activeOverlayClose=previousClose||null;
    resolve(value);
   };
   const close=()=>finish(isConfirm?false:null);
@@ -2828,7 +2828,7 @@ function bind(){
   else if(a==='report'){const reason=await appPrompt('ما سبب الإبلاغ عن هذا المنشور؟','محتوى غير مناسب أو مضلل',{multiline:true,maxLength:300,title:'الإبلاغ عن منشور'});if(reason&&reason.trim()){S.reportedPosts.push({postId:p.id,reason:reason.trim().slice(0,300),createdAt:Date.now()});if(save())toast('تم تسجيل البلاغ على هذا الجهاز');else{S.reportedPosts.pop();toast('تعذر حفظ البلاغ')}draw()}}
   else if(a==='like')react(p,'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
-  else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
+  else if(a==='sv'){const wasSaved=S.saved.some(id=>String(id)===String(p.id)),previous=S.saved.slice();S.saved=wasSaved?S.saved.filter(id=>String(id)!==String(p.id)):S.saved.concat([p.id]);if(!persistOrRollback(()=>{S.saved=previous},'تعذر تحديث المحفوظات.'))return;draw();toast(wasSaved?'أُزيل المنشور من المحفوظات':'حُفظ المنشور')}
   else if(a==='sh'){const oldShares=Math.max(0,Number(p.sh)||0),oldNid=S.nid,shared={id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience,location:p.location||'',taggedUsers:p.taggedUsers||[]};p.sh=oldShares+1;S.posts.unshift(shared);if(!save()){S.posts.shift();p.sh=oldShares;S.nid=oldNid;toast('تعذر حفظ المشاركة؛ مساحة التخزين قد تكون غير كافية');return}S.feedMode='latest';toast('تمت مشاركة نسخة على صفحتك في هذا الهاتف');draw()}
   else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:i.value.trim().slice(0,2000),likes:0,replies:[],createdAt:Date.now()};p.c.push(item);if(!persistOrRollback(()=>{p.c=p.c.filter(x=>x!==item)},'تعذر حفظ التعليق؛ مساحة التخزين قد تكون ممتلئة.'))return;draw()}}
@@ -2943,7 +2943,7 @@ function bind(){
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});if(!save()){draw();return}toast('تم إرسال طلب الصداقة')}draw()});
  v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);if(!save()){draw();return}draw();toast('تم إلغاء طلب الصداقة')});
- v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.friends=S.friends.filter(x=>x!=b.dataset.rm);save();draw()});
+ v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.rm);if(!await appConfirm('هل تريد إزالة '+U(id).n+' من قائمة أصدقائك؟','إزالة',true))return;const previous=S.friends.slice();S.friends=S.friends.filter(x=>x!==id);if(!persistOrRollback(()=>{S.friends=previous},'تعذر حفظ إزالة الصديق.'))return;draw();toast('تمت إزالة الصديق')});
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatTouched[S.chat]=Date.now();save({rollback:false});go('chat')});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatTouched[S.chat]=Date.now();save({rollback:false});draw()});
  v.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.join);S.joinedGroups.includes(id)?S.joinedGroups=S.joinedGroups.filter(x=>x!==id):S.joinedGroups.push(id);save();draw()});
@@ -2953,7 +2953,7 @@ function bind(){
  v.querySelectorAll('[data-ignore-tag]').forEach(b=>b.onclick=()=>{const p=S.posts.find(x=>String(x.id)===String(b.dataset.ignoreTag));if(!p)return;p.taggedUsers=(p.taggedUsers||[]).filter(id=>Number(id)!==0);p.tagApproved=false;if(save()){toast('تم رفض الإشارة');draw()}else toast('تعذر حفظ قرار المراجعة')});
  v.querySelectorAll('[data-review-timeline]').forEach(b=>b.onclick=()=>{const p=S.posts.find(x=>String(x.id)===String(b.dataset.reviewTimeline));if(!p)return;p.timelineApproved=true;p.timelineHidden=false;p.tagApproved=true;if(save()){toast('سيظهر المنشور في ملفك');draw()}else toast('تعذر حفظ قرار المراجعة')});
  v.querySelectorAll('[data-hide-timeline]').forEach(b=>b.onclick=()=>{const p=S.posts.find(x=>String(x.id)===String(b.dataset.hideTimeline));if(!p)return;p.timelineHidden=true;if(save()){toast('تم إخفاء المنشور من ملفك');draw()}else toast('تعذر حفظ قرار المراجعة')});
- v.querySelectorAll('[data-msave]').forEach(b=>b.onclick=()=>{const id=+b.dataset.msave;S.savedMarket.includes(id)?S.savedMarket=S.savedMarket.filter(x=>x!==id):S.savedMarket.push(id);save();draw()});
+ v.querySelectorAll('[data-msave]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.msave),wasSaved=S.savedMarket.some(value=>String(value)===id),previous=S.savedMarket.slice();S.savedMarket=wasSaved?S.savedMarket.filter(value=>String(value)!==id):S.savedMarket.concat([id]);if(!persistOrRollback(()=>{S.savedMarket=previous},'تعذر حفظ حالة الإعلان.'))return;draw();toast(wasSaved?'أُزيل الإعلان من المحفوظات':'حُفظ الإعلان على هذا الجهاز')});
  v.querySelectorAll('[data-seller]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=Number(b.dataset.seller)||1;go('chat')});
  v.querySelectorAll('[data-reel-like]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.reelLike),items=window._currentReelItems||[],index=items.findIndex(item=>String(item.id)===id),item=items[index];toggleReelLike(id,item,index,b)});
  v.querySelectorAll('[data-reel-comment]').forEach(b=>b.onclick=async()=>{
