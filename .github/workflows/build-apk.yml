@@ -354,7 +354,7 @@ jobs:
               "function appPrompt(message,initial='',options={})" not in html or
               "function appConfirm(message,acceptText='تأكيد',danger=false)" not in html or
               "app-dialog-card" not in html or
-              re.search(r"(?<![A-Za-z0-9_$])(?:prompt|confirm)\\s*\\(", html)):
+              re.search(r'(?<![A-Za-z0-9_$])(?:prompt|confirm)\s*\(', html)):
               raise SystemExit("ERROR: All user prompts and confirmations must use the accessible in-app Arabic dialog system.")
           if ("const MAX_LOCAL_STATE_CHARS=2200000" not in html or
               "serialized.length>MAX_LOCAL_STATE_CHARS" not in html or
