@@ -1432,18 +1432,18 @@ function marketplace(){
   {key:'خدمات',label:'خدمات',icon:'✦'},
   {key:'أخرى',label:'أخرى',icon:'⋯'}
  ];
- const allItems=MARKET_ITEMS.concat(Array.isArray(S.myListings)?S.myListings:[]);
+ const allItems=MARKET_ITEMS.concat(Array.isArray(S.myListings)?S.myListings:[]).slice().sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
  const selected=marketCategoryKey(S.marketCategory);
- const items=allItems.filter(x=>selected==='الكل'||marketCategoryKey(x.category)===selected);
+ const items=allItems.filter(x=>selected==='الكل'||marketCategoryKey(x.category||'أخرى')===selected);
  const categoryMarkup=categories.map(cat=>{
-  const count=cat.key==='الكل'?allItems.length:allItems.filter(x=>marketCategoryKey(x.category)===cat.key).length;
+  const count=cat.key==='الكل'?allItems.length:allItems.filter(x=>marketCategoryKey(x.category||'أخرى')===cat.key).length;
   return '<button type="button" data-market-cat="'+esc(cat.key)+'" class="'+(selected===cat.key?'on':'')+'" aria-pressed="'+(selected===cat.key?'true':'false')+'"><span class="market-cat-icon">'+cat.icon+'</span><span>'+esc(cat.label)+'</span><small>'+count+'</small></button>';
  }).join('');
  const cards=items.map(x=>{
   const id=String(x.id),seller=Number(x.seller),mine=Number.isFinite(seller)&&seller===0;
   const sellerId=Number.isFinite(seller)&&seller>0?seller:1;
   const sellerName=mine?S.me.n:U(sellerId).n;
-  const category=marketCategoryKey(x.category);
+  const category=marketCategoryKey(x.category||'أخرى');
   const saved=(S.savedMarket||[]).some(value=>String(value)===id);
   const photoSrc=safeSrc(x.img)||safeSrc(DEMO_PHOTOS.market);
   const location=String(x.where||'الموقع غير محدد');
@@ -1468,7 +1468,7 @@ function marketplace(){
   '<div class="market-heading"><div class="market-heading-copy"><h1>السوق</h1><p>اعثر على ما تحتاجه أو اعرض ما تريد بيعه في موريتانيا</p></div><button type="button" class="btn" id="sell-item">＋ إضافة إعلان</button></div>'+
   '<div class="market-search"><span aria-hidden="true">'+ic('search',19)+'</span><input id="market-q" type="search" value="'+esc(window._marketQ||'')+'" placeholder="ابحث عن هاتف، سيارة، عقار، أثاث..." aria-label="البحث في السوق"><button type="button" id="market-q-clear" aria-label="مسح البحث">×</button></div>'+
   '<div class="market-categories" role="group" aria-label="تصنيفات السوق">'+categoryMarkup+'</div>'+
-  '<div class="market-safety-note"><span aria-hidden="true">ⓘ</span><div><strong>تسوّق بوعي وأمان.</strong> افحص السلعة وقابل البائع في مكان مناسب قبل الدفع. الإعلانات في هذه النسخة محفوظة محلياً على هذا الهاتف.</div></div>'+
+  '<div class="market-safety-note"><span aria-hidden="true">ⓘ</span><div><strong>تسوّق بوعي وأمان.</strong> افحص السلعة وقابل البائع في مكان مناسب قبل الدفع. بعض الإعلانات أمثلة توضيحية، وإعلاناتك ورسائلك في هذه النسخة محلية ولا تصل بعد إلى أجهزة مستخدمين آخرين.</div></div>'+
   '<div class="market-results-heading"><strong>الإعلانات</strong><span><b id="market-result-count">'+items.length+'</b> إعلان</span></div>'+
   '<div class="market-list" id="market-results">'+(cards||'')+'</div>'+
   '<div class="market-empty" id="market-no-results" '+(items.length?'hidden':'')+'>'+(items.length?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.')+'</div>'+
@@ -2505,7 +2505,7 @@ function bind(){
  const toggle=$('#toggle-messages');if(toggle)toggle.onchange=()=>{S.privacy.allowMessages=toggle.checked;save()};
  const tagReview=$('#tag-review');if(tagReview)tagReview.onchange=()=>{S.privacy.tagReview=tagReview.checked;save();draw()};
  const timelineReview=$('#timeline-review');if(timelineReview)timelineReview.onchange=()=>{S.privacy.timelineReview=timelineReview.checked;save();draw()};
- const marketQ=$('#market-q');const refreshMarketResults=()=>{if(!marketQ)return;const q=marketQ.value.trim().toLocaleLowerCase();let visible=0;v.querySelectorAll('[data-market-item]').forEach(el=>{const categoryMatch=marketCategoryKey(S.marketCategory)==='الكل'||el.dataset.marketCategory===marketCategoryKey(S.marketCategory);const textMatch=!q||el.textContent.toLocaleLowerCase().includes(q);const show=categoryMatch&&textMatch;el.style.display=show?'grid':'none';if(show)visible++});const count=$('#market-result-count'),empty=$('#market-no-results');if(count)count.textContent=String(visible);if(empty){empty.hidden=visible>0;if(visible===0)empty.textContent=q?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.'}};if(marketQ){marketQ.oninput=()=>{window._marketQ=marketQ.value;refreshMarketResults()};refreshMarketResults()}const clearMarketSearch=$('#market-q-clear');if(clearMarketSearch)clearMarketSearch.onclick=()=>{if(marketQ){marketQ.value='';window._marketQ='';refreshMarketResults();marketQ.focus()}};
+ const marketQ=$('#market-q');const refreshMarketResults=()=>{if(!marketQ)return;const q=marketQ.value.trim().toLocaleLowerCase();let visible=0;v.querySelectorAll('[data-market-item]').forEach(el=>{const selectedMarketCategory=marketCategoryKey(S.marketCategory||'الكل');const categoryMatch=selectedMarketCategory==='الكل'||el.dataset.marketCategory===selectedMarketCategory;const textMatch=!q||el.textContent.toLocaleLowerCase().includes(q);const show=categoryMatch&&textMatch;el.style.display=show?'grid':'none';if(show)visible++});const count=$('#market-result-count'),empty=$('#market-no-results');if(count)count.textContent=String(visible);if(empty){empty.hidden=visible>0;if(visible===0)empty.textContent=q?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.'}};if(marketQ){marketQ.oninput=()=>{window._marketQ=marketQ.value;refreshMarketResults()};refreshMarketResults()}const clearMarketSearch=$('#market-q-clear');if(clearMarketSearch)clearMarketSearch.onclick=()=>{if(marketQ){marketQ.value='';window._marketQ='';refreshMarketResults();marketQ.focus()}};
  const addInterest=$('#add-interest');if(addInterest)addInterest.onclick=()=>{const input=$('#interest-input'),val=input.value.trim();if(val&&!S.interests.includes(val)){S.interests.push(val);save();draw()}};
  const addNot=$('#add-notinterest');if(addNot)addNot.onclick=()=>{const input=$('#notinterest-input'),val=input.value.trim();if(val&&!S.notInterests.includes(val)){S.notInterests.push(val);save();draw()}};
  v.querySelectorAll('[data-interest-del]').forEach(b=>b.onclick=()=>{S.interests.splice(+b.dataset.interestDel,1);save();draw()});
