@@ -1330,6 +1330,15 @@ function handleAppBack(){
   toast('اضغط مرة أخرى للخروج، أو اختر قسماً للمتابعة')
  }
 }
+function hideNativeSplashNow(){
+ try{
+  const cap=window.Capacitor;
+  if(cap&&typeof cap.registerPlugin==='function'){
+   const splash=cap.registerPlugin('SplashScreen');
+   if(splash&&typeof splash.hide==='function')Promise.resolve(splash.hide()).catch(()=>{});
+  }
+ }catch(e){}
+}
 function installAppBackHandler(){
  if(window._backHandlerInstalled)return;
  window._backHandlerInstalled=true;
@@ -1466,6 +1475,7 @@ function bind(){
  const logout=$('#logout');if(logout)logout.onclick=()=>{if(confirm('الخروج من العرض التجريبي؟')){S.tab='home';toast('تم الخروج التجريبي');draw()}};
 }
 theme();draw();
+hideNativeSplashNow();
 installAppBackHandler();
 const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerAction.style.display='none';legacyComposerAction.onclick=()=>setComposer(true)}
 
