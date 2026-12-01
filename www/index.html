@@ -346,6 +346,9 @@ main,#v{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
 #v .profile-tabs button.on{color:var(--pr);font-weight:700;border-color:var(--pr)}
 #v .profile-content{min-width:0}
 #v .profile-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#v .photo-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}
+#v .photo-gallery-item{display:block;min-width:0;aspect-ratio:1;padding:0;overflow:hidden;background:var(--hv);border-radius:8px}
+#v .photo-gallery-item img{display:block;width:100%;height:100%;object-fit:cover}
 #v .profile-photo{display:block;padding:0;min-width:0;aspect-ratio:1;background:var(--hv);overflow:hidden}
 #v .profile-photo img{display:block;width:100%;height:100%;object-fit:cover}
 #v .live-status{display:flex;align-items:center;gap:9px;padding:8px 0 14px}
@@ -893,6 +896,8 @@ body.profile-focus #v .profile-tabs{top:0}
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:(?:image|video|audio)\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
+const safeImageSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:image\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
+const safeVideoSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:video\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
 const storyIsActive=item=>!item||!Number(item.createdAt)||Date.now()-Number(item.createdAt)<86400000;
 const postMatchesPreferences=post=>{const body=String(post&&post.t||'').toLocaleLowerCase();return !(S.notInterests||[]).some(term=>String(term||'').trim()&&body.includes(String(term).toLocaleLowerCase()))};
 const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
@@ -1030,10 +1035,20 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catc
 function exportLocalBackup(){
  try{const payload={schema:'alkhiyam-local-backup',version:1,exportedAt:new Date().toISOString(),state:S};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='alkhiyam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تنزيل النسخة الاحتياطية على هاتفك')}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
 function importLocalBackup(file){
- if(!file)return;const reader=new FileReader();reader.onerror=()=>toast('تعذر قراءة ملف النسخة الاحتياطية');reader.onload=()=>{let payload,state;try{payload=JSON.parse(String(reader.result||''));state=payload&&payload.state?payload.state:payload}catch(error){toast('ملف النسخة الاحتياطية غير صالح');return}
-  if(!state||typeof state!=='object'||Array.isArray(state)||!state.me||typeof state.me!=='object'||!Array.isArray(state.posts)){toast('الملف لا يحتوي على بيانات خيام صالحة');return}
+ if(!file)return;
+ if(Number(file.size)>20*1024*1024){toast('ملف النسخة الاحتياطية أكبر من الحد المسموح (20 ميغابايت)');return}
+ const reader=new FileReader();reader.onerror=()=>toast('تعذر قراءة ملف النسخة الاحتياطية');reader.onload=()=>{
+  let payload,state,serialized;
+  try{payload=JSON.parse(String(reader.result||''));state=payload&&payload.state?payload.state:payload;serialized=JSON.stringify(state)}catch(error){toast('ملف النسخة الاحتياطية غير صالح أو تالف');return}
+  if(payload&&payload.schema&&payload.schema!=='alkhiyam-local-backup'){toast('نوع ملف النسخة الاحتياطية لا يخص تطبيق الخيام');return}
+  if(payload&&payload.version&&Number(payload.version)>1){toast('هذه النسخة أحدث من إصدار التطبيق الحالي؛ حدّث الخيام أولاً');return}
+  if(!state||typeof state!=='object'||Array.isArray(state)||!state.me||typeof state.me!=='object'||Array.isArray(state.me)||!Array.isArray(state.posts)||state.posts.length>5000||state.posts.some(post=>!post||typeof post!=='object'||Array.isArray(post))){toast('الملف لا يحتوي على بيانات خيام صالحة');return}
+  if(state.chats!==undefined&&(!state.chats||typeof state.chats!=='object'||Array.isArray(state.chats))){toast('بيانات المحادثات في النسخة الاحتياطية غير سليمة');return}
+  if(!serialized||serialized.length>20*1024*1024){toast('حجم البيانات بعد فك النسخة يتجاوز الحد الآمن للاستعادة');return}
   if(!confirm('سيتم استبدال بيانات الخيام الموجودة على هذا الهاتف بالنسخة المختارة. هل تريد المتابعة؟'))return;
-  try{localStorage.setItem(KEY,JSON.stringify(state));toast('تمت استعادة النسخة الاحتياطية');location.reload()}catch(error){toast('تعذرت الاستعادة؛ قد لا توجد مساحة كافية في الهاتف')}};reader.readAsText(file);
+  try{localStorage.setItem(KEY,serialized);toast('تمت استعادة النسخة الاحتياطية');location.reload()}catch(error){toast('تعذرت الاستعادة؛ قد لا توجد مساحة كافية في الهاتف')}
+ };
+ try{reader.readAsText(file)}catch(error){toast('تعذر فتح ملف النسخة الاحتياطية')}
 }
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
@@ -1092,8 +1107,9 @@ function post(p){
  const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),entries=reactionEntries(p);
  const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
  const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
-  const src=typeof item==='string'?item:item.src||'';
-  const type=typeof item==='string'?'image':item.type||'image';
+  const type=typeof item==='string'?'image':(item&&item.type)||'image';
+  const raw=typeof item==='string'?item:(item&&item.src)||'';
+  const src=type==='video'?safeVideoSrc(raw):safeImageSrc(raw);
   return type==='video'?'<video src="'+esc(src)+'" controls playsinline preload="metadata" aria-label="فيديو المنشور"></video>':'<img src="'+esc(src)+'" loading="lazy" alt="صورة منشور">';
  }).join('')+'</div>':'';
  const audience=p.audience||'عام';
@@ -1166,11 +1182,11 @@ function chat(){
  return `<div class="tabs chat-friends-strip" aria-label="الأصدقاء وآخر المحادثات">${chatFriends.map(f=>`<button type="button" data-ch="${f.id}" class="${f.id===id?'on':''}"><span class="chat-friend-avatar">${av(f.id)}</span><span class="chat-friend-name">${esc(f.n.split(' ')[0])}</span></button>`).join('')||'<span class="mu">أضف أصدقاء لبدء المحادثة</span>'}</div>
  <div class="c"><div class="chat-local-note">محادثة تجريبية: الرسائل تُحفظ على هذا الجهاز فقط ولا تصل إلى الطرف الآخر قبل ربط الحسابات والخادم.</div><div class="row">${av(id)}<b style="font-weight:600">${esc(U(id).n)}</b></div><div class="chat" id="cb">${msgs.map(m=>`<div class="m ${m.f?'':'me'}">${esc(m.t)}</div>`).join('')||'<p class="mu">ابدأ المحادثة بتحية.</p>'}${window._typ===id?'<div class="m typ"><i></i><i></i><i></i></div>':''}</div>${composer}</div>`;
 }
-function notifs(){return `<div class="c"><h3>الإشعارات</h3>${S.notifs.map(n=>`<div class="fr"><span class="dot"></span><span>${esc(n.t)}</span></div>`).join('')||'<p class="mu">لا توجد إشعارات.</p>'}</div>`}
+function notifs(){return `<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>${S.notifs.map(n=>`<div class="fr"><span class="dot"></span><span>${esc(n.t)}</span></div>`).join('')||'<p class="mu">لا توجد إشعارات.</p>'}</div>`}
 function search(){
  const q=String(window._q||'').trim().toLocaleLowerCase(),match=value=>!q||String(value||'').toLocaleLowerCase().includes(q);
  const posts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))&&match(p.t));
- const people=FR.filter(f=>match(f.n));
+ const people=FR.filter(f=>!S.blockedUsers.includes(Number(f.id))&&match(f.n));
  const groupsFound=GROUPS.concat(S.myGroups||[]).filter(g=>match(g.n)||match(g.desc));
  const pagesFound=PAGES.concat(S.myPages||[]).filter(p=>match(p.n)||match(p.cat));
  const eventsFound=EVENTS.concat(S.myEvents||[]).filter(e=>match(e.n)||match(e.where));
@@ -1192,15 +1208,15 @@ function saved(){
 }
 function groups(){
  const items=GROUPS.concat(S.myGroups||[]);
- return `<div class="feed-title"><b>المجموعات</b><span>مجتمعات تجمع المهتمين</span></div><div class="c"><p class="mu">انضم إلى مجموعة، وشارك المنشورات المخصصة لها. يمكنك الآن فتح موجز كل مجموعة ونشر محتوى فيها.</p><button class="btn" id="create-group">إنشاء مجموعة</button></div><div class="group-list">${items.map(g=>{const id=Number(g.id)||0,joined=S.joinedGroups.includes(id);return `<div class="group-item"><img src="${esc(safeSrc(g.img))}" alt="" style="width:78px;height:78px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>${esc(g.n)}</b><small>${esc(g.desc)}</small><small>${esc(g.members)} عضو</small><button type="button" class="btn g" data-group-open="${id}">عرض منشورات المجموعة</button></div><button class="btn ${joined?'g':''}" data-join="${id}">${joined?'انضممت':'انضمام'}</button></div>`}).join('')}</div>`;
+ return `<div class="feed-title"><b>المجموعات</b><span>مجتمعات تجمع المهتمين</span></div><div class="demo-note">الأسماء والأعداد الأولية في هذه القائمة أمثلة توضيحية، وليست مجتمعات ذات أعضاء حقيقيين متصلين.</div><div class="c"><p class="mu">انضم إلى مجموعة، وشارك المنشورات المخصصة لها. يمكنك الآن فتح موجز كل مجموعة ونشر محتوى فيها.</p><button class="btn" id="create-group">إنشاء مجموعة</button></div><div class="group-list">${items.map(g=>{const id=Number(g.id)||0,joined=S.joinedGroups.includes(id);return `<div class="group-item"><img src="${esc(safeSrc(g.img))}" alt="" style="width:78px;height:78px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>${esc(g.n)}</b><small>${esc(g.desc)}</small><small>${esc(g.members)} عضو</small><button type="button" class="btn g" data-group-open="${id}">عرض منشورات المجموعة</button></div><button class="btn ${joined?'g':''}" data-join="${id}">${joined?'انضممت':'انضمام'}</button></div>`}).join('')}</div>`;
 }
 function pages(){
  const items=PAGES.concat(S.myPages||[]);
- return `<div class="feed-title"><b>الصفحات</b><span>جهات ومشروعات ومبدعون</span></div><div class="c"><p class="mu">تابع الصفحات لعرض منشوراتها في موجز الصفحات.</p><button class="btn g" id="create-page">إنشاء صفحة</button></div><div class="page-list">${items.map(p=>{const id=Number(p.id)||0,on=S.followedPages.includes(id);return `<div class="page-item"><img src="${esc(safeSrc(p.img))}" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:50%"><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><small>${esc(p.cat)} · ${esc(p.followers)} متابع</small><button type="button" class="btn g" data-page-open="${id}">عرض منشورات الصفحة</button></div><button class="btn ${on?'g':''}" data-follow="${id}">${on?'تتابع':'متابعة'}</button></div>`}).join('')}</div>`;
+ return `<div class="feed-title"><b>الصفحات</b><span>جهات ومشروعات ومبدعون</span></div><div class="demo-note">الصفحات المعروضة أمثلة محلية للتجربة؛ لم تُنشأ أو تُوثّق كصفحات عامة حقيقية.</div><div class="c"><p class="mu">تابع الصفحات لعرض منشوراتها في موجز الصفحات.</p><button class="btn g" id="create-page">إنشاء صفحة</button></div><div class="page-list">${items.map(p=>{const id=Number(p.id)||0,on=S.followedPages.includes(id);return `<div class="page-item"><img src="${esc(safeSrc(p.img))}" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:50%"><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><small>${esc(p.cat)} · ${esc(p.followers)} متابع</small><button type="button" class="btn g" data-page-open="${id}">عرض منشورات الصفحة</button></div><button class="btn ${on?'g':''}" data-follow="${id}">${on?'تتابع':'متابعة'}</button></div>`}).join('')}</div>`;
 }
 function events(){
  const items=EVENTS.concat(S.myEvents||[]);
- return `<div class="feed-title"><b>الفعاليات</b><span>اكتشف ما يحدث حولك</span></div><div class="event-list">${items.map(e=>{const id=Number(e.id)||0,on=S.rsvps.includes(id);return `<div class="event-item" style="align-items:flex-start"><img src="${esc(safeSrc(e.img))}" alt="" style="width:104px;height:112px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>${esc(e.n)}</b><small>${esc(e.when)}</small><small>${esc(e.where)}</small><button class="btn ${on?'g':''}" style="margin-top:8px" data-rsvp="${id}">${on?'إلغاء الاهتمام':'سأهتم'}</button></div></div>`}).join('')}</div><div class="c"><p class="mu">أنشئ فعالية مع تحديد مكانها وموعدها على هذا الجهاز.</p><button class="btn" id="create-event">إنشاء فعالية</button></div>`;
+ return `<div class="feed-title"><b>الفعاليات</b><span>اكتشف ما يحدث حولك</span></div><div class="demo-note">الفعاليات الأولية أمثلة للعرض وليست دعوات أو مواعيد مؤكدة. فعالياتك التي تنشئها تُحفظ محلياً على هذا الهاتف.</div><div class="event-list">${items.map(e=>{const id=Number(e.id)||0,on=S.rsvps.includes(id);return `<div class="event-item" style="align-items:flex-start"><img src="${esc(safeSrc(e.img))}" alt="" style="width:104px;height:112px;object-fit:cover;border-radius:13px"><div style="flex:1;min-width:0"><b>${esc(e.n)}</b><small>${esc(e.when)}</small><small>${esc(e.where)}</small><button class="btn ${on?'g':''}" style="margin-top:8px" data-rsvp="${id}">${on?'إلغاء الاهتمام':'سأهتم'}</button></div></div>`}).join('')}</div><div class="c"><p class="mu">أنشئ فعالية مع تحديد مكانها وموعدها على هذا الجهاز.</p><button class="btn" id="create-event">إنشاء فعالية</button></div>`;
 }
 function marketplace(){
  const categories=['الكل','إلكترونيات','منزل','مركبات','أخرى'],selected=categories.includes(S.marketCategory)?S.marketCategory:'الكل';
@@ -1252,7 +1268,16 @@ function settings(){
  '<div class="c"><h3>النسخ الاحتياطي المحلي</h3><p class="mu">نزّل نسخة JSON تتضمن منشوراتك ورسائلك وإعداداتك والوسائط المحفوظة داخل التخزين المحلي. احتفظ بها في مكان آمن؛ فهي قد تحتوي على معلومات خاصة. هذه النسخة لا تزامن البيانات مع جهاز آخر تلقائياً.</p><div class="row"><button type="button" class="btn" id="backup-export">تنزيل نسخة احتياطية</button><button type="button" class="btn g" id="backup-import-open">استعادة نسخة</button><input type="file" id="backup-import-file" accept="application/json,.json" hidden></div></div>'+
  '<div class="c"><h3>المظهر والمساعدة</h3><div class="privacy-setting-row"><span>الوضع الليلي</span><button class="btn g" id="th"></button></div><button class="btn g" id="report-problem">الإبلاغ عن مشكلة</button><h3>البلاغات المحفوظة</h3>'+reportMarkup+'<p class="mu">الخيام حالياً نموذج محلي؛ الحسابات والمحادثات والإشعارات والخصوصية لا تتزامن بين المستخدمين. لا توجد جلسة حساب حقيقية لتسجيل الخروج منها.</p></div>';
 }
-function photos(){const items=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))).flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
+function photos(){
+ const items=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))).flatMap(p=>{
+  const mediaImages=Array.isArray(p.media)?p.media.filter(item=>item&&item.type==='image').map(item=>item.src):[];
+  const legacyImages=Array.isArray(p.imgs)&&p.imgs.length?p.imgs:(p.img?[p.img]:[]);
+  const sources=mediaImages.length?mediaImages:legacyImages;
+  return sources.map(src=>({src:safeImageSrc(src),owner:U(p.u).n,txt:p.t})).filter(item=>item.src);
+ });
+ window._galleryPhotos=items;
+ return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="photo-gallery-grid">${items.map((item,index)=>`<button type="button" class="photo-gallery-item" data-gallery-photo-index="${index}" aria-label="عرض صورة من منشورات ${esc(item.owner)}"><img src="${esc(item.src)}" alt="${esc(item.txt)}" loading="lazy"></button>`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`;
+}
 function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
 function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
 function live(){
@@ -1751,13 +1776,14 @@ function stopLivePreview(){
  const start=$('#live-start'),stop=$('#live-stop');if(start)start.disabled=false;if(stop)stop.disabled=true;
 }
 function openPhotoViewer(src){
- if(!src)return;
+ src=safeImageSrc(src);if(!src)return;
  const d=document.createElement('div');d.className='photo-viewer';
  d.innerHTML='<button class="photo-viewer-close" aria-label="إغلاق">×</button><img alt="عرض الصورة" src="'+esc(src)+'">';
- const close=()=>{if(window._activeOverlayClose===close)window._activeOverlayClose=null;d.remove()};
+ const onKey=event=>{if(event.key==='Escape')close()};
+ const close=()=>{if(window._activeOverlayClose===close)window._activeOverlayClose=null;document.removeEventListener('keydown',onKey);d.remove()};
  d.querySelector('.photo-viewer-close').onclick=close;
  d.onclick=e=>{if(e.target===d)close()};
- window._activeOverlayClose=close;document.body.append(d);
+ window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);
 }
 function openPostEditor(p){
  if(!p||p.u!==0)return;
@@ -1905,6 +1931,7 @@ function bind(){
  v.querySelectorAll('[data-market-cat]').forEach(b=>b.onclick=()=>{S.marketCategory=b.dataset.marketCat;save();draw()});
  v.querySelectorAll('[data-profile-section]').forEach(b=>b.onclick=()=>{S.profileSection=b.dataset.profileSection;save();draw()});
  v.querySelectorAll('[data-photo-view]').forEach(b=>b.onclick=()=>openPhotoViewer(b.dataset.photoView));
+ v.querySelectorAll('[data-gallery-photo-index]').forEach(button=>button.onclick=()=>{const item=(window._galleryPhotos||[])[Number(button.dataset.galleryPhotoIndex)];if(item)openPhotoViewer(item.src)});
  v.querySelectorAll('[data-profile-open]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openUserProfile(b.dataset.profileOpen)});
  v.querySelectorAll('[data-profile-message]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=Number(b.dataset.profileMessage)||1;go('chat')});
  v.querySelectorAll('[data-profile-add]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.profileAdd);if(!S.friends.includes(id))S.friends.push(id);save();toast('تمت إضافة الصديق');draw()});
@@ -1987,7 +2014,7 @@ function bind(){
    return null;
   }));
   window._postMedia=converted.filter(Boolean);
-  $('#pv').innerHTML=window._postMedia.map(item=>item.type==='video'?'<video class="thumb" controls muted playsinline src="'+item.src+'"></video>':'<img class="thumb" alt="معاينة" src="'+item.src+'">').join('');
+  $('#pv').innerHTML=window._postMedia.map(item=>item.type==='video'?'<video class="thumb" controls muted playsinline src="'+esc(safeVideoSrc(item.src))+'"></video>':'<img class="thumb" alt="معاينة" src="'+esc(safeImageSrc(item.src))+'">').join('');
  };
  const pub=$('#pub');if(pub)pub.onclick=()=>{
   const field=$('#nt'),t=field.value.trim(),feeling=$('#nf').value,media=window._postMedia||[];
