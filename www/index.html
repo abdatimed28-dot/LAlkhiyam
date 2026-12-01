@@ -945,6 +945,23 @@ body.profile-focus #v .profile-tabs{top:0}
  .market-form-grid{grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* Explicitly override the older phone hardening rules for the new marketplace cards */
+#v .market-list{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+#v .market-item{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start;flex-wrap:initial}
+#v .market-item>div{flex:initial;min-width:0;width:auto;max-width:100%}
+#v .market-item>img{display:block;width:112px!important;height:122px!important;min-height:122px;max-width:100%;object-fit:cover}
+@media(min-width:620px){
+ #v .market-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v .market-item{grid-template-columns:104px minmax(0,1fr)}
+ #v .market-item>img{width:104px!important;height:116px!important;min-height:116px}
+}
+@media(max-width:380px){
+ #v .market-list{padding-inline:10px}
+ #v .market-item{grid-template-columns:88px minmax(0,1fr);gap:9px;padding:9px}
+ #v .market-item>img{width:88px!important;height:112px!important;min-height:112px}
+}
+
 </style>
 </head>
 <body>
