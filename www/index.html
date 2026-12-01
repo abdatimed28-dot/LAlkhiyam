@@ -2193,9 +2193,36 @@ function profile(){
 
 function compressPhoto(file,maxWidth=900,quality=.72){
  return new Promise(resolve=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{const k=Math.min(1,maxWidth/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',quality))};
-  img.onerror=()=>{URL.revokeObjectURL(url);resolve('')};img.src=url;
+  if(!file||!String(file.type||'').startsWith('image/')||!Number.isFinite(Number(file.size))||Number(file.size)<=0||Number(file.size)>15*1024*1024){resolve('');return}
+  let url='';
+  const finish=value=>{if(url){try{URL.revokeObjectURL(url)}catch(error){}url=''}resolve(value)};
+  try{
+   const img=new Image();url=URL.createObjectURL(file);
+   img.onload=()=>{
+    try{
+     if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>16000||img.naturalHeight>16000){finish('');return}
+     let scale=Math.min(1,Math.max(240,Number(maxWidth)||900)/Math.max(img.naturalWidth,img.naturalHeight));
+     const render=(factor,q)=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale*factor));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale*factor));
+      const context=canvas.getContext('2d');
+      if(!context)return '';
+      context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(img,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL('image/jpeg',q);
+     };
+     let data=render(1,Math.min(.88,Math.max(.45,Number(quality)||.72)));
+     if(!data){finish('');return}
+     if(data.length>950000)data=render(1,.58);
+     if(data.length>950000)data=render(.78,.54);
+     if(data.length>1250000)data=render(.62,.48);
+     finish(data&&data.length<=1500000?data:'');
+    }catch(error){console.warn('Alkhiyam image compression failed:',error);finish('')}
+   };
+   img.onerror=()=>finish('');
+   img.src=url;
+  }catch(error){finish('')}
  });
 }
 function storyArchive(){
@@ -2217,8 +2244,9 @@ function openStory(s){
     if(onSaved)onSaved(entry);
    };
    if(file.type.startsWith('image/')){
+    if(file.size>15*1024*1024){toast('الصورة كبيرة جداً؛ اختر صورة أقل من 15 ميغابايت');return}
     const img=await compressPhoto(file,1080,.76);
-    if(!img){toast('تعذر قراءة الصورة');return}
+    if(!img){toast('تعذر قراءة الصورة أو ضغطها؛ اختر صورة أصغر أو بصيغة مدعومة');return}
     commit({img,text:'',time:'الآن'});return;
    }
    if(file.type.startsWith('video/')){
