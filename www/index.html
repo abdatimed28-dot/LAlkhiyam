@@ -2030,7 +2030,6 @@ function bind(){
  v.querySelectorAll('[data-gallery-photo-index]').forEach(button=>button.onclick=()=>{const item=(window._galleryPhotos||[])[Number(button.dataset.galleryPhotoIndex)];if(item)openPhotoViewer(item.src)});
  v.querySelectorAll('[data-profile-open]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openUserProfile(b.dataset.profileOpen)});
  v.querySelectorAll('[data-profile-message]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=Number(b.dataset.profileMessage)||1;go('chat')});
- v.querySelectorAll('[data-profile-add]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.profileAdd);if(!S.friends.includes(id))S.friends.push(id);save();toast('تمت إضافة الصديق');draw()});
  v.querySelectorAll('.post-grid img').forEach(img=>{img.style.cursor='zoom-in';let lastTap=0,pendingTap=null;img.onclick=()=>{const now=Date.now();if(lastTap&&now-lastTap<310){if(pendingTap)clearTimeout(pendingTap);pendingTap=null;lastTap=0;const article=img.closest('article[data-p]'),p=article?find(article):null;if(p){react(p,'أعجبني');toast('أعجبك هذا المنشور')}return}lastTap=now;pendingTap=setTimeout(()=>{openPhotoViewer(img.src);pendingTap=null;lastTap=0},310)}});
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const p=find(b),a=b.dataset.a;
