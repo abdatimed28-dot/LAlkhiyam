@@ -567,11 +567,6 @@ body,#v,#v input,#v textarea,#v select,#v button{font-family:"Noto Sans Arabic",
 }
 
 
-/* Alkhiyam launch screen + artwork header: soft fade, never a hard divider */
-#launch-splash{position:fixed;inset:0;z-index:9999;display:block;overflow:hidden;background:#087bea;cursor:pointer;touch-action:manipulation;opacity:1;visibility:visible;transition:opacity .58s ease,visibility .58s ease}
-#launch-splash img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;user-select:none;-webkit-user-drag:none}
-#launch-splash.closing{opacity:0;visibility:hidden;pointer-events:none}
-#launch-splash:focus-visible{outline:3px solid #fff;outline-offset:-7px}
 #brandbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;isolation:isolate;display:flex;align-items:flex-start;gap:10px;width:100%;max-width:100%;min-width:0;min-height:180px;padding:42px 13px 72px;overflow:hidden;color:#fff;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #brandbar::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(3,97,210,.10) 0%,rgba(14,142,220,.04) 54%,rgba(33,189,233,0) 100%),url("assets/alkhiyam-header.svg") center center/cover no-repeat;opacity:1;pointer-events:none;mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.76) 72%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.76) 72%,transparent 100%)}
 #brandbar::after{display:none!important;content:none!important}
@@ -672,7 +667,6 @@ body.profile-focus #v .profile-tabs{top:0}
 </style>
 </head>
 <body>
-<div id="launch-splash" aria-label="الخيام قيد التشغيل"><div class="launch-mark"><img src="assets/brand-icon.png" alt="الخيام"><span class="launch-spinner" aria-hidden="true"></span></div></div>
 <div id="bg"></div>
 
 <header id="brandbar">
@@ -1264,17 +1258,6 @@ function closePostEditor(){
  window._editingPostId=null;
  if(window._activeOverlayClose===closePostEditor)window._activeOverlayClose=null;
 }
-function initLaunchSplash(){
- const splash=$('#launch-splash');
- let nativeSplash=null;
- try{if(window.Capacitor&&typeof window.Capacitor.registerPlugin==='function')nativeSplash=window.Capacitor.registerPlugin('SplashScreen')}catch(e){}
- const hideNative=()=>{try{if(nativeSplash&&typeof nativeSplash.hide==='function')Promise.resolve(nativeSplash.hide()).catch(()=>{})}catch(e){}}
- if(!splash){hideNative();return}
- let done=false;
- const dismiss=()=>{if(done)return;done=true;splash.classList.add('closing');splash.setAttribute('aria-hidden','true');setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},420)};
- setTimeout(()=>{hideNative();setTimeout(dismiss,420)},180);
- splash.addEventListener('click',()=>{hideNative();dismiss()},{once:true});
-}
 function setComposer(open){const layer=$('#compose-layer');if(!layer)return;layer.classList.toggle('open',!!open);layer.setAttribute('aria-hidden',open?'false':'true');if(open){window._activeOverlayClose=()=>setComposer(false);const field=$('#nt');if(field)field.focus()}else if(window._activeOverlayClose)window._activeOverlayClose=null}
 async function recordVoiceComment(button,p){
  if(window._voiceSession&&window._voiceSession.postId===p.id){try{window._voiceSession.recorder.stop()}catch(e){}return}
@@ -1477,7 +1460,6 @@ function bind(){
 }
 theme();draw();
 installAppBackHandler();
-initLaunchSplash();
 const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerAction.style.display='none';legacyComposerAction.onclick=()=>setComposer(true)}
 
 </script>
