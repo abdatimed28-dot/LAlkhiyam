@@ -371,7 +371,7 @@ jobs:
           profile_add_bindings = html.count("v.querySelectorAll('[data-profile-add]')")
           if profile_add_bindings != 1 or "S.sentReqs.push(id)" not in html:
               raise SystemExit("ERROR: Adding a friend from a profile must send one request, not directly create a friendship.")
-          if ("const oldHighlights=S.me.storyHighlights.slice();" not in html or
+          if ("const oldHighlights=(S.me.storyHighlights||[]).slice();" not in html or
               "S.me.storyHighlights=oldHighlights" not in html or
               "oldFollowing=S.following.slice()" not in html or
               "oldRequests=S.sentReqs.slice()" not in html or
