@@ -123,7 +123,7 @@ jobs:
                   icon_bytes = base64.b64decode(encoded_icon, validate=True)
               except Exception as exc:
                   raise SystemExit(f"ERROR: Official app icon source could not be decoded: {exc}")
-              if icon_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              if icon_bytes[:8] != b"\x89PNG\r\n\x1a\n":
                   raise SystemExit("ERROR: Official app icon source is not a PNG.")
               icon_width, icon_height = struct.unpack(">II", icon_bytes[16:24])
               if (icon_width, icon_height) != (1024, 1024):
