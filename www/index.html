@@ -1137,7 +1137,7 @@ function chat(){
 function notifs(){return `<div class="c"><h3>الإشعارات</h3>${S.notifs.map(n=>`<div class="fr"><span class="dot"></span><span>${esc(n.t)}</span></div>`).join('')||'<p class="mu">لا توجد إشعارات.</p>'}</div>`}
 function search(){
  const q=window._q||'';
- const ps=S.posts.filter(p=>!q||p.t.toLowerCase().includes(q.toLowerCase())||U(p.u).n.includes(q));
+ const ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))&&(!q||p.t.toLowerCase().includes(q.toLowerCase())||U(p.u).n.includes(q)));
  const people=FR.filter(f=>!q||f.n.includes(q));
  return `<div class="c search-page"><h3>البحث في الخيام</h3><input id="q" type="search" value="${esc(q)}" placeholder="ابحث عن الأشخاص والمنشورات..."><h3 style="margin-top:18px">الأشخاص</h3>${people.map(f=>`<div class="fr">${av(f.id)}<b style="flex:1;font-weight:500">${esc(f.n)}</b><button class="btn g" data-msg="${f.id}">رسالة</button></div>`).join('')||'<p class="mu">لا توجد أسماء مطابقة.</p>'}<h3 style="margin-top:18px">المنشورات</h3>${ps.map(post).join('')||'<p class="mu">لا توجد منشورات مطابقة.</p>'}</div>`;
 }
@@ -1173,7 +1173,7 @@ function reels(){
  ];
  return `<div class="feed-title"><b>مقاطع واكتشاف</b><span>شاهد واكتشف محتوى جديداً</span></div><div class="demo-note">مقطع فيديو نموذجي وصور قصيرة للتجربة. يمكنك اختيار فيديو من هاتفك لمعاينته محلياً.</div><div class="reel-upload"><button class="btn" id="pick-reel">${ic('video',18)}اختيار فيديو من الهاتف</button><input id="reel-file" type="file" accept="video/*" hidden></div><div class="reel-list">
  <article class="reel-card"><video controls autoplay muted playsinline loop poster="${DEMO_PHOTOS.oasis}"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video><span class="reel-video-label">فيديو تجريبي</span><div class="reel-copy"><b>الخيام</b><p>نموذج لاختبار مشغل الفيديو القصير</p><small>فيديو عام للتجربة</small></div></article>
- ${items.map((r,i)=>`<article class="reel-card" data-reel="${i}"><img src="${r.img}" alt=""><div class="reel-copy"><b>${esc(U(r.u).n)}</b><p>${r.t}</p><small>محتوى تجريبي · ${i+1} / ${items.length}</small></div><div class="reel-actions"><button data-reel-like="${i}">${ic('heart',26)}<span>${(i+1)*12}</span></button><button data-reel-comment="${i}">${ic('chat',25)}<span>تعليق</span></button><button data-reel-share="${i}">${ic('share',25)}<span>مشاركة</span></button></div></article>`).join('')}</div>`;
+ ${items.map((r,i)=>`<article class="reel-card" data-reel="${i}"><img src="${r.img}" alt=""><div class="reel-copy"><b>${esc(U(r.u).n)}</b><p>${r.t}</p><small>محتوى تجريبي · ${i+1} / ${items.length}</small></div><div class="reel-actions"><button data-reel-like="${i}">${ic('heart',26)}<span>${(i+1)*12}</span></button><button data-reel-comment="${i}">${ic('chat',25)}<span>تعليق ${(S.reelComments&&S.reelComments[String(i)]||[]).length||''}</span></button><button data-reel-share="${i}">${ic('share',25)}<span>مشاركة</span></button></div></article>`).join('')}</div>`;
 }
 function preferences(){
  return `<div class="c"><h3>خوارزمية الخيام</h3><p class="mu">أخبر الخيام بما تريد رؤيته أكثر، وما تفضّل أن يقل ظهوره. هذه التفضيلات تحفظ على هذا الجهاز وتؤثر في ترتيب عينة الخلاصة.</p><div class="form-row"><input id="interest-input" placeholder="مثلاً: التقنية، الرياضة، أخبار موريتانيا"><button class="btn" id="add-interest">إضافة</button></div><h3>أهتم به</h3><div>${S.interests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-interest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تضف اهتمامات بعد.</p>'}</div><h3 style="margin-top:15px">لا أريد رؤية الكثير منه</h3><div>${S.notInterests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-notinterest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تحدد مواضيع مستبعدة.</p>'}</div><div class="form-row"><input id="notinterest-input" placeholder="موضوع تريد تقليل ظهوره"><button class="btn g" id="add-notinterest">تقليل</button></div></div><div class="c"><h3>طريقة ترتيب الخلاصة</h3><button class="btn g" data-feed="latest">الأحدث أولاً</button> <button class="btn g" data-feed="suggested">مقترح لك</button> <button class="btn g" data-feed="friends">الأصدقاء فقط</button></div>`;
@@ -1193,7 +1193,7 @@ function settings(){
  '<div class="c"><h3>الحسابات المحظورة ('+blocked.length+')</h3>'+(blocked.length?blocked.map(id=>'<div class="privacy-block-row"><span>'+esc(U(id).n)+'</span><button class="btn g" data-unblock-profile="'+id+'">إلغاء الحظر</button></div>').join(''):'<p class="mu">لا توجد حسابات محظورة.</p>')+'</div>'+
  '<div class="c"><h3>المظهر والمساعدة</h3><div class="privacy-setting-row"><span>الوضع الليلي</span><button class="btn g" id="th"></button></div><button class="btn g" id="report-problem">الإبلاغ عن مشكلة</button><p class="mu">ملاحظة: الخيام حالياً نموذج محلي؛ المحادثات والإشعارات والخصوصية لا تتزامن بين المستخدمين حتى ربط الخادم.</p></div>';
 }
-function photos(){const items=S.posts.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
+function photos(){const items=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))).flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
 function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
 function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
 function live(){
@@ -1202,7 +1202,7 @@ function live(){
 function feeds(){
  const options=[['latest','الأحدث','كل المنشورات الجديدة'],['friends','الأصدقاء','منشورات أصدقائك'],['suggested','مقترح لك','محتوى بحسب اهتماماتك'],['pages','الصفحات','من الصفحات التي تتابعها'],['groups','المجموعات','من مجتمعاتك']];
  const filter=S.feedMode||'latest';
- let list=S.posts.filter(p=>!S.hiddenPosts.includes(p.id));
+ let list=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
  if(filter==='friends')list=list.filter(p=>S.friends.includes(p.u)||p.u===0);
  if(filter==='suggested')list=list.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
  if(filter==='pages')list=list.filter(p=>S.followedPages.includes(p.pageId)||p.u===0);
@@ -1349,7 +1349,7 @@ d.querySelector('#crop-save').onclick=()=>{
 
 function profilePhotoSources(ownerId=0){
  const sources=[];
- S.posts.filter(p=>Number(p.u)===Number(ownerId)).forEach(p=>{
+ S.posts.filter(p=>Number(p.u)===Number(ownerId)&&!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&canSeeProfileAudience(Number(ownerId),p.audience||'عام',Number(ownerId)===0&&!S.previewProfile)).forEach(p=>{
   const media=Array.isArray(p.media)?p.media.filter(x=>x&&x.type==='image').map(x=>x.src):[];
   const images=p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[]);
   sources.push(...images,...media);
@@ -1463,7 +1463,10 @@ function profile(){
  const hasSent=profileId!==0&&S.sentReqs.includes(profileId);
  const profileActions=isMine?'<button type="button" class="btn profile-edit-main" id="profile-edit-open">'+ic('edit',16)+' تعديل الملف الشخصي</button><div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" id="view-profile-public">'+ic('eye',16)+' عرض الملف كما يراه الآخرون</button><button type="button" id="avatar-photo-edit-menu">'+ic('user',16)+' تغيير الصورة الشخصية</button><button type="button" data-t="settings">'+ic('settings',16)+' الخصوصية والإعدادات</button></div></div>'
  :'<div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" data-profile-report="'+profileId+'">'+ic('flag',16)+' الإبلاغ عن الملف</button><button type="button" data-profile-block="'+profileId+'">'+ic('slash',16)+' حظر الحساب</button>'+(isFriend?'<button type="button" data-profile-unfriend="'+profileId+'">'+ic('user-minus',16)+' إزالة من الأصدقاء</button>':'')+'</div></div><button class="btn" type="button" data-profile-follow="'+profileId+'">'+ic('user-plus',16)+(isFollowing?' تتابع':' متابعة')+'</button>'+(isFriend?'<span class="profile-friend-badge">صديق</span>':hasSent?'<span class="profile-friend-badge">تم إرسال طلب الصداقة</span>':'<button class="btn g" type="button" data-profile-add="'+profileId+'">'+ic('users',16)+' إضافة صديق</button>')+'<button class="btn g" type="button" data-profile-message="'+profileId+'">'+ic('chat',16)+' مراسلة</button>';
- const storyHighlights=(S.me.storyHighlights||[]).map(id=>(S.myStories||[]).find(item=>String(item.id)===String(id))).filter(Boolean);
+ const storyOwner=profileId===0?S.me:profileData;
+ const storyPool=profileId===0?S.myStories:(Array.isArray(profileData.stories)?profileData.stories:[]);
+ const canShowHighlights=profileId===0?canSeeProfileAudience(0,S.privacy.storyAudience||'الأصدقاء',isMine):canSeeProfileAudience(profileId,profileData.storyAudience||'عام',false);
+ const storyHighlights=canShowHighlights?(storyOwner.storyHighlights||[]).map(id=>storyPool.find(item=>String(item.id)===String(id))).filter(Boolean):[];
  const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'"><img src="'+esc(item.img||item.video||'')+'" alt="قصة مميزة"><span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
  const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(src)+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
  const intro=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
@@ -1972,8 +1975,10 @@ function bind(){
   if(item){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
  });
  v.querySelectorAll('[data-profile-story-highlight]').forEach(button=>button.onclick=()=>{
-  const item=(S.me.storyHighlights||[]).map(id=>(S.myStories||[]).find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.profileStoryHighlight)];
-  if(item){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+  const profileId=Number(S.profileViewId)||0,owner=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{}),pool=profileId===0?S.myStories:(owner.stories||[]);
+  const item=(owner.storyHighlights||[]).map(id=>pool.find(story=>String(story.id)===String(id))).filter(Boolean)[Number(button.dataset.profileStoryHighlight)];
+  if(item&&profileId===0){window._storyStartId=item.id;openStory({dataset:{id:'0'}})}
+  else if(item&&item.img)openPhotoViewer(item.img);
  });
  v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);S.notifs.unshift({t:'أصبحت صديقاً مع '+U(i).n,r:0});save();draw();toast('تمت إضافة الصديق')});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
@@ -1989,7 +1994,7 @@ function bind(){
  v.querySelectorAll('[data-seller]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.seller;go('chat')});
  v.querySelectorAll('[data-reel-like]').forEach(b=>b.onclick=()=>{const id=+b.dataset.reelLike;S.likedReels.includes(id)?S.likedReels=S.likedReels.filter(x=>x!==id):S.likedReels.push(id);b.classList.toggle('on',S.likedReels.includes(id));save()});
  v.querySelectorAll('[data-reel-comment]').forEach(b=>b.onclick=()=>{
-  const id=String(Number(b.dataset.reelComment)),t=prompt('اكتب تعليقك على المقطع:');
+  const id=String(Number(b.dataset.reelComment)),previous=(S.reelComments[id]||[]).map(comment=>U(comment.u).n+': '+comment.t).join('\n'),t=prompt('تعليقات هذا المقطع:\n'+(previous||'لا توجد تعليقات بعد.')+'\n\nاكتب تعليقاً جديداً:', '');
   if(t&&t.trim()){S.reelComments[id]=S.reelComments[id]||[];S.reelComments[id].push({id:String(Date.now()),u:0,t:t.trim().slice(0,500),createdAt:Date.now()});save();toast('حُفظ تعليقك على هذا الجهاز');}
  });
  v.querySelectorAll('[data-reel-share]').forEach(b=>b.onclick=()=>{toast('يمكن إضافة مشاركة المقاطع عند ربط الحسابات والخادم')});
