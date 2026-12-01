@@ -889,6 +889,9 @@ body.profile-focus #v .profile-tabs{top:0}
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:(?:image|video)\/[a-z0-9.+-]+;base64,)/i.test(src)?src:''};
+const storyIsActive=item=>!item||!Number(item.createdAt)||Date.now()-Number(item.createdAt)<86400000;
+const postMatchesPreferences=post=>{const body=String(post&&post.t||'').toLocaleLowerCase();return !(S.notInterests||[]).some(term=>String(term||'').trim()&&body.includes(String(term).toLocaleLowerCase()))};
 const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
 const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
@@ -973,10 +976,10 @@ const EVENTS=[
  {id:3,n:'جولة تصوير في الصحراء',where:'آدرار',when:'22 ديسمبر · 08:00',img:DEMO_PHOTOS.oasis}
 ];
 const MARKET_ITEMS=[
- {id:1,n:'هاتف ذكي بحالة ممتازة',price:'18,000 أوقية جديدة',where:'تفرغ زينة · نواكشوط',img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=720&q=80'},
- {id:2,n:'طقم قهوة عربي',price:'2,500 أوقية جديدة',where:'عرفات · نواكشوط',img:DEMO_PHOTOS.cafe},
- {id:3,n:'دراجة هوائية',price:'7,000 أوقية جديدة',where:'لكصر · نواكشوط',img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=720&q=80'},
- {id:4,n:'أريكة منزلية',price:'25,000 أوقية جديدة',where:'دار النعيم · نواكشوط',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=720&q=80'}
+ {id:1,n:'هاتف ذكي بحالة ممتازة',price:'18,000 أوقية جديدة',where:'تفرغ زينة · نواكشوط',img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=720&q=80',category:'إلكترونيات',seller:2},
+ {id:2,n:'طقم قهوة عربي',price:'2,500 أوقية جديدة',where:'عرفات · نواكشوط',img:DEMO_PHOTOS.cafe,category:'منزل',seller:3},
+ {id:3,n:'دراجة هوائية',price:'7,000 أوقية جديدة',where:'لكصر · نواكشوط',img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=720&q=80',category:'مركبات',seller:4},
+ {id:4,n:'أريكة منزلية',price:'25,000 أوقية جديدة',where:'دار النعيم · نواكشوط',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=720&q=80',category:'منزل',seller:5}
 ];
 if(!Array.isArray(S.hiddenPosts))S.hiddenPosts=[];
 if(!Array.isArray(S.reportedPosts))S.reportedPosts=[];
@@ -1012,7 +1015,22 @@ if(!Array.isArray(S.myEvents))S.myEvents=[];
 if(!Array.isArray(S.likedReels))S.likedReels=[];
 if(!S.reelComments||typeof S.reelComments!=='object'||Array.isArray(S.reelComments))S.reelComments={};
 if(!Array.isArray(S.myStories))S.myStories=[];
+if(!Array.isArray(S.supportReports))S.supportReports=[];
+if(!Array.isArray(S.myReels))S.myReels=[];
+if(!S.reelLikeCounts||typeof S.reelLikeCounts!=='object'||Array.isArray(S.reelLikeCounts))S.reelLikeCounts={};
+if(!S.marketCategory)S.marketCategory='الكل';
+S.likedReels=S.likedReels.map(String);
+S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
+S.myStories.forEach(item=>{if(item&&typeof item==='object'&&!Number.isFinite(Number(item.createdAt)))item.createdAt=Date.now()});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+function exportLocalBackup(){
+ try{const payload={schema:'alkhiyam-local-backup',version:1,exportedAt:new Date().toISOString(),state:S};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='alkhiyam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تنزيل النسخة الاحتياطية على هاتفك')}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
+function importLocalBackup(file){
+ if(!file)return;const reader=new FileReader();reader.onerror=()=>toast('تعذر قراءة ملف النسخة الاحتياطية');reader.onload=()=>{let payload,state;try{payload=JSON.parse(String(reader.result||''));state=payload&&payload.state?payload.state:payload}catch(error){toast('ملف النسخة الاحتياطية غير صالح');return}
+  if(!state||typeof state!=='object'||Array.isArray(state)||!state.me||typeof state.me!=='object'||!Array.isArray(state.posts)){toast('الملف لا يحتوي على بيانات خيام صالحة');return}
+  if(!confirm('سيتم استبدال بيانات الخيام الموجودة على هذا الهاتف بالنسخة المختارة. هل تريد المتابعة؟'))return;
+  try{localStorage.setItem(KEY,JSON.stringify(state));toast('تمت استعادة النسخة الاحتياطية');location.reload()}catch(error){toast('تعذرت الاستعادة؛ قد لا توجد مساحة كافية في الهاتف')}};reader.readAsText(file);
+}
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'https://randomuser.me/api/portraits/men/32.jpg',1:'https://randomuser.me/api/portraits/women/44.jpg',2:'https://randomuser.me/api/portraits/men/65.jpg',3:'https://randomuser.me/api/portraits/women/68.jpg',4:'https://randomuser.me/api/portraits/men/75.jpg',5:'https://randomuser.me/api/portraits/women/75.jpg',6:'https://randomuser.me/api/portraits/men/83.jpg'};
@@ -1093,9 +1111,17 @@ function post(p){
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 function home(){const q=(window._q||'').trim();
- let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(!q||p.t.includes(q)||U(p.u).n.includes(q))&&(p.u===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
+ let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(!q||String(p.t||'').toLocaleLowerCase().includes(q.toLocaleLowerCase())||U(p.u).n.includes(q))&&(p.u===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
  if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
- if(S.feedMode==='suggested')ps=ps.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
+ if(S.feedMode==='suggested')ps=ps.filter(p=>(S.interests||[]).some(x=>String(p.t||'').toLocaleLowerCase().includes(String(x).toLocaleLowerCase()))||p.demo);
+ if(S.feedMode==='pages')ps=ps.filter(p=>p.pageId&&S.followedPages.includes(Number(p.pageId)));
+ if(S.feedMode==='groups')ps=ps.filter(p=>p.groupId&&S.joinedGroups.includes(Number(p.groupId)));
+ if(S.activeGroup&&S.feedMode==='groups')ps=ps.filter(p=>Number(p.groupId)===Number(S.activeGroup));
+ if(S.activePage&&S.feedMode==='pages')ps=ps.filter(p=>Number(p.pageId)===Number(S.activePage));
+ const groupDestinations=GROUPS.concat(S.myGroups||[]).filter(g=>S.joinedGroups.includes(Number(g.id)));
+ const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
+ const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
+ const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
  return `<div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
  <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ic('plus',22)}</b>أضف قصة</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
@@ -1108,6 +1134,7 @@ function home(){const q=(window._q||'').trim();
    <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور وفيديو</span><input type="file" id="nfile" accept="image/*,video/*" multiple hidden></label>
    <label class="compose-select"><span>${ic('heart',18)} الشعور</span><select id="nf" aria-label="الشعور"><option value="">اختر شعورك</option><option value="سعيد">سعيد</option><option value="ممتن">ممتن</option><option value="متحمس">متحمس</option><option value="متعب">متعب</option><option value="يحتفل">يحتفل</option><option value="يستمع إلى الموسيقى">يستمع إلى الموسيقى</option></select></label>
    <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام" ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option value="الأصدقاء" ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option value="أنا فقط" ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></label>
+   <label class="compose-select"><span>نشر إلى</span><select id="post-destination" aria-label="مكان نشر المنشور">${destinationOptions}</select></label>
   </div>
   <div class="compose-location-row"><label for="post-location">⌖ الموقع</label><input id="post-location" type="text" maxlength="70" placeholder="مثلاً: نواكشوط، تفرغ زينة"></div>
   <div class="compose-tag-row"><details><summary>الإشارة إلى أصدقاء</summary><div class="compose-tag-options" id="post-tags">${S.friends.filter(id=>!S.blockedUsers.includes(id)).map(id=>'<label><input type="checkbox" value="'+id+'"><span>'+esc(U(id).n)+'</span></label>').join('')||'<small class="mu">أضف أصدقاء أولاً</small>'}</div></details></div>
@@ -1397,26 +1424,26 @@ function openProfileEditor(){
   const name=d.querySelector('[data-profile-name]').value.trim();
   if(!name){toast('اكتب اسمك أولاً');return}
   const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid;
-  const changed=name!==S.me.n;
+  const oldSignature=JSON.stringify({n:S.me.n,username:S.me.username,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
   S.me.n=name.slice(0,30);
   S.me.username=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
   PROFILE_FIELDS.forEach(field=>{
    const input=d.querySelector('[data-profile-field="'+field.key+'"]');
    const audience=d.querySelector('[data-profile-audience="'+field.key+'"]');
    const next=input?input.value.trim().slice(0,field.max):'';
-   if(String(S.me[field.key]||'')!==next)S.me._profileChanged=true;
    S.me[field.key]=next;
    S.me.profileVisibility[field.key]=audience?audience.value:'عام';
   });
   S.me.bio=S.me.bio||'';
   S.me.featuredPhotos=[...d.querySelectorAll('[data-featured-index]:checked')].map(input=>photos[Number(input.dataset.featuredIndex)]).filter(Boolean).slice(0,5);
+  const newSignature=JSON.stringify({n:S.me.n,username:S.me.username,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
+  const changed=oldSignature!==newSignature;
   const share=d.querySelector('#profile-edit-share').checked;
   let updatePost=null;
-  if(share&&(changed||S.me._profileChanged)){
+  if(share&&changed){
    updatePost={id:S.nid++,u:0,t:'حدّثت معلومات ملفي الشخصي في الخيام',i:0,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام',profileUpdate:true};
    S.posts.unshift(updatePost);
   }
-  delete S.me._profileChanged;
   if(!save()){
    S.me=oldMe;S.nid=oldNid;if(updatePost)S.posts=S.posts.filter(p=>p!==updatePost);
    toast('تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة');return;
@@ -1478,59 +1505,6 @@ function profile(){
   '<div class="row profile-buttons">'+profileActions+'</div></div></div>'+featuredMarkup+storyHighlightsMarkup+
   '<div class="profile-tabs"><button data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">المنشورات</button><button data-profile-section="about" class="'+(active==='about'?'on':'')+'">حول</button><button data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
   '<div class="profile-content">'+content+'</div>'+(isMine?'<div class="c"><h3>المحفوظات</h3>'+(saved.map(post).join('')||'<p class="mu">لا توجد منشورات محفوظة.</p>')+'</div>':'');
-}
-function openProfileEditor(){
- const d=document.createElement('div');d.className='profile-editor-overlay';
- const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
- const fieldMarkup=PROFILE_FIELDS.map(field=>{
-  const value=String(S.me[field.key]||''),audience=S.me.profileVisibility[field.key]||'عام';
-  let control='';
-  if(field.type==='textarea')control='<textarea data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3">'+esc(value)+'</textarea>';
-  else if(field.type==='relationship'){
-   const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
-   control='<select data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+esc(option||'اختر الحالة')+'</option>').join('')+'</select>';
-  }else control='<input data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'">';
-  return '<div class="profile-edit-field"><div class="profile-edit-label"><label>'+field.label+'</label><select data-profile-audience="'+field.key+'" aria-label="من يرى '+field.label+'"><option value="عام" '+(audience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(audience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(audience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+control+'</div>';
- }).join('');
- const photoMarkup=photos.length?'<div class="profile-feature-picker">'+photos.map((src,index)=>'<label class="profile-feature-choice"><input type="checkbox" data-featured-index="'+index+'" '+(featured.includes(src)?'checked':'')+'><img src="'+esc(src)+'" alt="صورة من منشوراتك"><span>اختيار</span></label>').join('')+'</div>':'<p class="mu">انشر صوراً أولاً لتختار منها صوراً مميزة.</p>';
- d.innerHTML='<button class="profile-editor-backdrop" type="button" aria-label="إغلاق"></button><section class="profile-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل الملف الشخصي">'+
-  '<header class="profile-editor-head"><div><b>تعديل الملف الشخصي</b><small>حدّث معلوماتك واختر من يستطيع رؤيتها</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
-  '<div class="profile-editor-body"><div class="profile-edit-field"><label>الاسم الظاهر</label><input data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اسمك على الخيام"></div>'+
-  '<div class="profile-edit-field"><label>اسم المستخدم</label><input data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="مثال: abdatimed"></div>'+
-  fieldMarkup+
-  '<div class="profile-edit-featured"><div><b>صور مميزة</b><small>اختر حتى خمس صور لتظهر أعلى ملفك الشخصي</small></div>'+photoMarkup+'</div>'+
-  '<label class="profile-edit-share"><input type="checkbox" id="profile-edit-share"><span>انشر إشعاراً في آخر الأخبار بأنني حدّثت ملفي الشخصي</span></label>'+
-  '</div><footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer></section>';
- const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
- const onKey=e=>{if(e.key==='Escape')close()};
- d.querySelector('.profile-editor-backdrop').onclick=close;
- d.querySelectorAll('[data-profile-editor-close]').forEach(button=>button.onclick=close);
- d.querySelectorAll('[data-featured-index]').forEach(input=>input.onchange=()=>{
-  if(d.querySelectorAll('[data-featured-index]:checked').length>5){input.checked=false;toast('يمكنك اختيار خمس صور مميزة فقط')}
- });
- d.querySelector('#profile-editor-save').onclick=()=>{
-  const name=d.querySelector('[data-profile-name]').value.trim();
-  if(!name){toast('اكتب اسمك أولاً');return}
-  const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid,oldPosts=S.posts.slice();
-  S.me.n=name.slice(0,30);
-  S.me.username=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
-  PROFILE_FIELDS.forEach(field=>{
-   const input=d.querySelector('[data-profile-field="'+field.key+'"]'),audience=d.querySelector('[data-profile-audience="'+field.key+'"]');
-   S.me[field.key]=input?input.value.trim().slice(0,field.max):'';
-   S.me.profileVisibility[field.key]=audience?audience.value:'عام';
-  });
-  S.me.featuredPhotos=[...d.querySelectorAll('[data-featured-index]:checked')].map(input=>photos[Number(input.dataset.featuredIndex)]).filter(Boolean).slice(0,5);
-  const share=d.querySelector('#profile-edit-share').checked;
-  let updatePost=null;
-  if(share){updatePost={id:S.nid++,u:0,t:'حدّثت معلومات ملفي الشخصي في الخيام',i:0,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام',profileUpdate:true};S.posts.unshift(updatePost)}
-  if(!save()){
-   S.me=oldMe;S.nid=oldNid;S.posts=oldPosts;
-   toast('تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة');return;
-  }
-  S.previewProfile=false;close();draw();toast('تم تحديث ملفك الشخصي بنجاح');
- };
- window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);
- setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
 }
 function compressPhoto(file,maxWidth=900,quality=.72){
  return new Promise(resolve=>{
