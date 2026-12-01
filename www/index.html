@@ -760,6 +760,77 @@ body.profile-focus #v .profile-tabs{top:0}
 #launch-splash img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center}
 #launch-splash.is-hiding{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#launch-splash{transition:none}}
+
+/* Facebook-inspired profile, details editor and privacy controls */
+#v .profile-cover{position:relative;margin:0 0 10px;background:var(--solid);border:1px solid var(--bd);border-radius:0 0 18px 18px;overflow:hidden}
+#v .profile-cover-art{height:174px;border:0;border-radius:0;background:linear-gradient(180deg,#0878f5 0%,#1bb4e7 60%,#70d5ce 100%);overflow:hidden}
+#v .profile-cover-art:before,#v .profile-cover-art:after{bottom:-38px;height:90px;background:linear-gradient(120deg,#a0e526,#35c528 60%,#087b30)}
+#v .profile-cover-photo{width:100%;height:100%;object-fit:cover;display:block}
+#v .profile-avatar-wrap{position:relative;width:112px;height:112px;margin:-58px 17px 0;border:5px solid var(--solid);border-radius:50%;z-index:2;background:var(--solid)}
+#v .profile-avatar-wrap .av,#v .profile-avatar-wrap .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#v .profile-avatar-edit{position:absolute;inset-inline-end:0;bottom:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--hv);border:2px solid var(--solid);box-shadow:0 2px 8px #0002}
+#v .profile-cover-edit{position:absolute;inset-inline-end:12px;bottom:12px;z-index:3;padding:8px 12px;border-radius:20px;background:#07130bc9;color:#fff;font-size:12px;display:flex;align-items:center;gap:6px}
+#v .profile-about{padding:4px 16px 15px;text-align:start}
+#v .profile-about h2{font-size:23px;line-height:1.4;margin:0 0 2px}
+#v .profile-about>p{margin:2px 0}
+#v .profile-intro-list{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+#v .profile-intro-item{display:inline-flex;align-items:center;gap:4px;color:var(--mu);font-size:11px;background:var(--hv);border-radius:14px;padding:4px 8px}
+#v .profile-count-line{font-size:12px;color:var(--mu);font-weight:600;margin:7px 0!important}
+#v .profile-buttons{justify-content:flex-start;gap:7px;flex-wrap:wrap;margin-top:9px}
+#v .profile-buttons .btn{min-height:39px;padding:7px 12px}
+#v .profile-edit-main{background:var(--bl);color:#fff}
+#v .profile-friend-badge{align-self:center;padding:6px 12px;border-radius:18px;background:var(--hv);color:var(--pr);font-size:12px;font-weight:700}
+#v .profile-more{position:relative}
+#v .profile-more>button{width:40px;height:38px;border-radius:11px;background:var(--hv);font-size:20px}
+#v .profile-menu{top:calc(100% + 6px);inset-inline-end:0;inset-inline-start:auto;z-index:15;min-width:205px;max-width:calc(100vw - 34px);box-shadow:0 12px 32px #001c1830}
+#v .profile-menu button{width:100%;display:flex;align-items:center;gap:9px;text-align:start;padding:10px 12px;font-size:13px}
+#v .profile-tabs{top:calc(82px + env(safe-area-inset-top,0px));border-radius:12px 12px 0 0;margin-top:8px;box-shadow:0 3px 10px #00331a0a}
+#v .profile-tabs button{font-weight:600}
+#v .profile-featured-strip{padding:12px 14px;background:var(--solid);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+#v .profile-featured-title{font-weight:700;font-size:13px;margin-bottom:8px}
+#v .profile-featured-list{display:flex;gap:10px;overflow-x:auto;padding-bottom:3px}
+#v .profile-featured-list button{flex:0 0 76px;display:grid;gap:4px;justify-items:center;font-size:10px;color:var(--mu)}
+#v .profile-featured-list img{width:68px;height:68px;object-fit:cover;border-radius:14px;border:2px solid var(--bl)}
+#v .profile-info-card{padding:14px}
+#v .profile-info-row{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;border-bottom:1px solid var(--bd);padding:10px 0;font-size:13px}
+#v .profile-info-row span{flex:0 0 37%;color:var(--mu)}
+#v .profile-info-row b{flex:1;text-align:start;font-weight:600}
+#v .profile-friend-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+#v .profile-friend-row>button{flex:1;text-align:start;font-weight:600}
+.profile-preview-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#e4f1ff;color:#135f9b;font-size:12px}
+.profile-preview-banner button{background:#fff;color:#135f9b;border-radius:15px;padding:5px 10px}
+.profile-editor-overlay{position:fixed;inset:0;z-index:120;background:#06120dbb;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.profile-editor-backdrop{position:absolute;inset:0;background:transparent}
+.profile-editor-sheet{position:relative;z-index:1;display:flex;flex-direction:column;width:min(100%,620px);max-height:92dvh;background:var(--solid);border-radius:22px 22px 0 0;box-shadow:0 -15px 50px #0004;overflow:hidden}
+.profile-editor-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--bd)}
+.profile-editor-head b{display:block;font-size:17px}
+.profile-editor-head small{display:block;color:var(--mu);font-size:11px}
+.profile-editor-head button{width:34px;height:34px;border-radius:50%;background:var(--hv);font-size:23px}
+.profile-editor-body{overflow-y:auto;overscroll-behavior:contain;padding:12px 15px 18px}
+.profile-edit-field{display:grid;gap:6px;margin:0 0 13px}
+.profile-edit-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-edit-label label,.profile-edit-field>label{font-size:13px;font-weight:700}
+.profile-edit-label select{max-width:125px;padding:5px 7px;font-size:10px;background:var(--hv)}
+.profile-edit-field input,.profile-edit-field textarea,.profile-edit-field select{width:100%;background:var(--hv);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.profile-edit-field textarea{resize:vertical;min-height:76px}
+.profile-edit-featured{border-top:1px solid var(--bd);padding-top:13px;margin-top:5px}
+.profile-edit-featured>b,.profile-edit-featured small{display:block}
+.profile-edit-featured>div:first-child>b{display:block;font-size:14px}
+.profile-edit-featured>div:first-child>small{display:block;color:var(--mu);font-size:11px;margin-bottom:9px}
+.profile-feature-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.profile-feature-choice{position:relative;display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--hv);border:1px solid var(--bd)}
+.profile-feature-choice input{position:absolute;top:7px;inset-inline-start:7px;z-index:2;width:20px;height:20px;accent-color:var(--bl)}
+.profile-feature-choice img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-feature-choice span{position:absolute;bottom:0;inset-inline:0;text-align:center;padding:4px;color:#fff;background:#0008;font-size:10px}
+.profile-edit-share,.privacy-toggle{display:flex;align-items:center;gap:9px;padding:12px 0;font-size:12px;border-bottom:1px solid var(--bd)}
+.profile-edit-share input,.privacy-toggle input{width:18px;height:18px;accent-color:var(--bl);flex:none}
+.profile-editor-footer{display:flex;justify-content:flex-end;gap:8px;padding:11px 15px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--solid)}
+.profile-editor-footer .btn{min-width:110px;justify-content:center}
+.privacy-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.privacy-setting-row label{flex:1}
+.privacy-setting-row select{max-width:47%;font-size:12px}
+.privacy-block-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd)}
+@media(max-width:380px){#v .profile-avatar-wrap{width:100px;height:100px;margin-top:-52px}.profile-feature-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-editor-footer .btn{min-width:95px}}
 </style>
 </head>
 <body>
@@ -798,6 +869,7 @@ const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{i
 const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
 const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
+const PROFILE_FIELDS=[{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
 const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 function reactionIcon(kind,size=18){
  if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.48.14-.73v-2z"/></svg>`;
@@ -825,6 +897,17 @@ if(typeof S.me.cover!=='string')S.me.cover='';
 if(typeof S.me.avatarFrame!=='string')S.me.avatarFrame='none';
 if(!S.friendProfiles||typeof S.friendProfiles!=='object')S.friendProfiles={};
 if(typeof S.profileViewId!=='number')S.profileViewId=0;
+if(!Array.isArray(S.following))S.following=[];
+if(!Array.isArray(S.sentReqs))S.sentReqs=[];
+if(!Array.isArray(S.blockedUsers))S.blockedUsers=[];
+if(!Array.isArray(S.reportedProfiles))S.reportedProfiles=[];
+if(!Array.isArray(S.reportedComments))S.reportedComments=[];
+if(!Array.isArray(S.storyArchive))S.storyArchive=[];
+if(!Array.isArray(S.me.featuredPhotos))S.me.featuredPhotos=[];
+if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object')S.me.profileVisibility={};
+PROFILE_FIELDS.forEach(field=>{if(!S.me.profileVisibility[field.key])S.me.profileVisibility[field.key]='عام';if(typeof S.me[field.key]!=='string')S.me[field.key]=field.key==='bio'?(S.me.bio||''):''});
+S.privacy=Object.assign({defaultAudience:'عام',storyAudience:'الأصدقاء',profileAudience:'عام',friendsAudience:'الأصدقاء',allowMessages:true,tagReview:true,timelineReview:true},S.privacy||{});
+if(typeof S.previewProfile!=='boolean')S.previewProfile=false;
 
 /* Realistic sample content and persistent local feature settings */
 const DEMO_PHOTOS={
@@ -963,7 +1046,7 @@ function post(p){
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 function home(){const q=(window._q||'').trim();
- let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&(!q||p.t.includes(q)||U(p.u).n.includes(q)));
+ let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(!q||p.t.includes(q)||U(p.u).n.includes(q))&&(p.u===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
  if(S.feedMode==='friends')ps=ps.filter(p=>S.friends.includes(p.u)||p.u===0);
  if(S.feedMode==='suggested')ps=ps.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
  return `<div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
@@ -1040,9 +1123,20 @@ function preferences(){
  return `<div class="c"><h3>خوارزمية الخيام</h3><p class="mu">أخبر الخيام بما تريد رؤيته أكثر، وما تفضّل أن يقل ظهوره. هذه التفضيلات تحفظ على هذا الجهاز وتؤثر في ترتيب عينة الخلاصة.</p><div class="form-row"><input id="interest-input" placeholder="مثلاً: التقنية، الرياضة، أخبار موريتانيا"><button class="btn" id="add-interest">إضافة</button></div><h3>أهتم به</h3><div>${S.interests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-interest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تضف اهتمامات بعد.</p>'}</div><h3 style="margin-top:15px">لا أريد رؤية الكثير منه</h3><div>${S.notInterests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-notinterest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تحدد مواضيع مستبعدة.</p>'}</div><div class="form-row"><input id="notinterest-input" placeholder="موضوع تريد تقليل ظهوره"><button class="btn g" id="add-notinterest">تقليل</button></div></div><div class="c"><h3>طريقة ترتيب الخلاصة</h3><button class="btn g" data-feed="latest">الأحدث أولاً</button> <button class="btn g" data-feed="suggested">مقترح لك</button> <button class="btn g" data-feed="friends">الأصدقاء فقط</button></div>`;
 }
 function settings(){
- return `<div class="c"><h3>الإعدادات والخصوصية</h3><div class="fr"><span style="flex:1">السماح برسائل الحسابات التجريبية</span><button class="btn g" id="toggle-messages">${S.privacy.allowMessages?'مفعّل':'متوقف'}</button></div><div class="fr"><span style="flex:1">الجمهور الافتراضي لمنشوراتي</span><select id="audience"><option ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></div><div class="fr"><span style="flex:1">الوضع الليلي</span><button class="btn g" id="th"></button></div><div class="fr"><span style="flex:1">تخصيص ما يظهر في الخلاصة</span><button class="btn g" data-t="preferences">فتح</button></div><p class="mu">إعدادات هذا الإصدار تحفظ محلياً فقط. لا تعني وجود مصادقة أو حماية حسابات على خادم بعد.</p></div><div class="c"><h3>الأمان والمساعدة</h3><button class="btn g" id="report-problem">الإبلاغ عن مشكلة</button> <button class="btn g" id="logout">تسجيل الخروج التجريبي</button></div>`;
+ const blocked=S.blockedUsers||[];
+ return '<div class="feed-title"><b>الإعدادات والخصوصية</b><span>تحكم في من يرى معلوماتك وكيف يتفاعل معك</span></div>'+
+ '<div class="c"><h3>الجمهور والخصوصية</h3><div class="privacy-setting-row"><label for="audience">الجمهور الافتراضي لمنشوراتي</label><select id="audience"><option value="عام" '+(S.privacy.defaultAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.defaultAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.defaultAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+ '<div class="privacy-setting-row"><label for="story-audience">من يستطيع مشاهدة قصصي</label><select id="story-audience"><option value="عام" '+(S.privacy.storyAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.storyAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.storyAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+ '<div class="privacy-setting-row"><label for="profile-audience">الرؤية الافتراضية لمعلومات ملفي</label><select id="profile-audience"><option value="عام" '+(S.privacy.profileAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.profileAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.profileAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+ '<div class="privacy-setting-row"><label for="friends-audience">من يستطيع رؤية قائمة أصدقائي</label><select id="friends-audience"><option value="عام" '+(S.privacy.friendsAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.friendsAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.friendsAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+ '<label class="privacy-toggle"><input type="checkbox" id="toggle-messages" '+(S.privacy.allowMessages?'checked':'')+'><span>السماح برسائل الحسابات الموجودة في الخيام</span></label>'+
+ '<label class="privacy-toggle"><input type="checkbox" id="tag-review" '+(S.privacy.tagReview?'checked':'')+'><span>مراجعة الإشارات إليّ قبل إظهارها على ملفي</span></label>'+
+ '<label class="privacy-toggle"><input type="checkbox" id="timeline-review" '+(S.privacy.timelineReview?'checked':'')+'><span>مراجعة المنشورات التي أُشار إليّ فيها قبل ظهورها على ملفي</span></label>'+
+ '<p class="mu">هذه الاختيارات تحفظ محلياً في هذا الإصدار؛ لا تطبق على خادم أو أجهزة أخرى قبل إضافة نظام حسابات ومزامنة.</p></div>'+
+ '<div class="c"><h3>تفضيلات الخلاصة</h3><button class="btn g" data-t="preferences">تخصيص ما يظهر في آخر الأخبار</button><button class="btn g" data-t="profile">فتح ملفي الشخصي</button></div>'+
+ '<div class="c"><h3>الحسابات المحظورة ('+blocked.length+')</h3>'+(blocked.length?blocked.map(id=>'<div class="privacy-block-row"><span>'+esc(U(id).n)+'</span><button class="btn g" data-unblock-profile="'+id+'">إلغاء الحظر</button></div>').join(''):'<p class="mu">لا توجد حسابات محظورة.</p>')+'</div>'+
+ '<div class="c"><h3>المظهر والمساعدة</h3><div class="privacy-setting-row"><span>الوضع الليلي</span><button class="btn g" id="th"></button></div><button class="btn g" id="report-problem">الإبلاغ عن مشكلة</button><p class="mu">ملاحظة: الخيام حالياً نموذج محلي؛ المحادثات والإشعارات والخصوصية لا تتزامن بين المستخدمين حتى ربط الخادم.</p></div>';
 }
-
 function photos(){const items=S.posts.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,owner:U(p.u).n,txt:p.t})));return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="post-grid four" style="margin:0;padding:4px">${items.map(x=>`<img src="${x.src}" alt="${esc(x.txt)}" loading="lazy" style="height:160px;border-radius:8px">`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`}
 function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
 function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
@@ -1197,40 +1291,183 @@ d.querySelector('#crop-save').onclick=()=>{
  img.src=source;
 }
 
+function profilePhotoSources(ownerId=0){
+ const sources=[];
+ S.posts.filter(p=>Number(p.u)===Number(ownerId)).forEach(p=>{
+  const media=Array.isArray(p.media)?p.media.filter(x=>x&&x.type==='image').map(x=>x.src):[];
+  const images=p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[]);
+  sources.push(...images,...media);
+ });
+ return [...new Set(sources.filter(src=>typeof src==='string'&&src.length>0))];
+}
+function canSeeProfileAudience(ownerId,audience,isMine){
+ if(isMine)return true;
+ if(audience==='أنا فقط')return false;
+ if(audience==='الأصدقاء')return ownerId!==0&&S.friends.includes(Number(ownerId));
+ return true;
+}
+function openProfileEditor(){
+ const d=document.createElement('div');d.className='profile-editor-overlay';
+ const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
+ const fieldMarkup=PROFILE_FIELDS.map(field=>{
+  const value=String(S.me[field.key]||'');
+  const audience=S.me.profileVisibility[field.key]||'عام';
+  let control='';
+  if(field.type==='textarea')control='<textarea data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3">'+esc(value)+'</textarea>';
+  else if(field.type==='relationship'){
+   const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
+   control='<select data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+esc(option||'اختر الحالة')+'</option>').join('')+'</select>';
+  }else control='<input data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'">';
+  return '<div class="profile-edit-field"><div class="profile-edit-label"><label>'+field.label+'</label><select data-profile-audience="'+field.key+'" aria-label="من يرى '+field.label+'"><option value="عام" '+(audience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(audience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(audience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+control+'</div>';
+ }).join('');
+ const photoMarkup=photos.length?'<div class="profile-feature-picker">'+photos.map((src,index)=>'<label class="profile-feature-choice"><input type="checkbox" data-featured-index="'+index+'" '+(featured.includes(src)?'checked':'')+'><img src="'+esc(src)+'" alt="صورة من منشوراتك"><span>اختيار</span></label>').join('')+'</div>':'<p class="mu">انشر صوراً أولاً لتختار منها صوراً مميزة.</p>';
+ d.innerHTML='<button class="profile-editor-backdrop" type="button" aria-label="إغلاق"></button><section class="profile-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل الملف الشخصي">'+
+  '<header class="profile-editor-head"><div><b>تعديل الملف الشخصي</b><small>حدّث معلوماتك واختر من يستطيع رؤيتها</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
+  '<div class="profile-editor-body"><div class="profile-edit-field"><label>الاسم الظاهر</label><input data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اسمك على الخيام"></div>'+
+  '<div class="profile-edit-field"><label>اسم المستخدم</label><input data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="مثال: abdatimed"></div>'+
+  fieldMarkup+
+  '<div class="profile-edit-featured"><div><b>صور مميزة</b><small>اختر حتى خمس صور لتظهر أعلى ملفك الشخصي</small></div>'+photoMarkup+'</div>'+
+  '<label class="profile-edit-share"><input type="checkbox" id="profile-edit-share"><span>انشر إشعاراً في آخر الأخبار بأنني حدّثت ملفي الشخصي</span></label>'+
+  '</div><footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer></section>';
+ const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ const onKey=e=>{if(e.key==='Escape')close()};
+ d.querySelector('.profile-editor-backdrop').onclick=close;
+ d.querySelectorAll('[data-profile-editor-close]').forEach(button=>button.onclick=close);
+ d.querySelectorAll('[data-featured-index]').forEach(input=>input.onchange=()=>{
+  const checked=d.querySelectorAll('[data-featured-index]:checked');
+  if(checked.length>5){input.checked=false;toast('يمكنك اختيار خمس صور مميزة فقط')}
+ });
+ d.querySelector('#profile-editor-save').onclick=()=>{
+  const name=d.querySelector('[data-profile-name]').value.trim();
+  if(!name){toast('اكتب اسمك أولاً');return}
+  const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid;
+  const changed=name!==S.me.n;
+  S.me.n=name.slice(0,30);
+  S.me.username=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
+  PROFILE_FIELDS.forEach(field=>{
+   const input=d.querySelector('[data-profile-field="'+field.key+'"]');
+   const audience=d.querySelector('[data-profile-audience="'+field.key+'"]');
+   const next=input?input.value.trim().slice(0,field.max):'';
+   if(String(S.me[field.key]||'')!==next)S.me._profileChanged=true;
+   S.me[field.key]=next;
+   S.me.profileVisibility[field.key]=audience?audience.value:'عام';
+  });
+  S.me.bio=S.me.bio||'';
+  S.me.featuredPhotos=[...d.querySelectorAll('[data-featured-index]:checked')].map(input=>photos[Number(input.dataset.featuredIndex)]).filter(Boolean).slice(0,5);
+  const share=d.querySelector('#profile-edit-share').checked;
+  let updatePost=null;
+  if(share&&(changed||S.me._profileChanged)){
+   updatePost={id:S.nid++,u:0,t:'حدّثت معلومات ملفي الشخصي في الخيام',i:0,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام',profileUpdate:true};
+   S.posts.unshift(updatePost);
+  }
+  delete S.me._profileChanged;
+  if(!save()){
+   S.me=oldMe;S.nid=oldNid;if(updatePost)S.posts=S.posts.filter(p=>p!==updatePost);
+   toast('تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة');return;
+  }
+  S.previewProfile=false;close();draw();toast('تم تحديث ملفك الشخصي بنجاح');
+ };
+ window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);
+ setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
+}
 function profile(){
- const profileId=Number(S.profileViewId)||0,isMine=profileId===0;
- const person=isMine?S.me:U(profileId);
- const profileData=isMine?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{});
+ const profileId=Number(S.profileViewId)||0,preview=profileId===0&&S.previewProfile,isMine=profileId===0&&!preview;
+ const person=profileId===0?S.me:U(profileId);
+ const profileData=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{});
+ if(profileId!==0&&S.blockedUsers.includes(profileId))return '<div class="c profile-blocked"><h3>هذا الملف غير متاح</h3><p class="mu">لقد حظرت هذا الحساب على هذا الجهاز.</p><button class="btn g" data-unblock-profile="'+profileId+'">إلغاء الحظر</button></div>';
  const profileCover=profileData.cover||'';
- const memberPosts=S.posts.filter(p=>Number(p.u)===profileId);
+ const allMemberPosts=S.posts.filter(p=>Number(p.u)===profileId&&!S.hiddenPosts.includes(p.id));
+ const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(profileId,p.audience||'عام',isMine));
  const saved=isMine?S.posts.filter(p=>S.saved.includes(p.id)):[];
- const photos=memberPosts.flatMap(p=>(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({src,post:p})));
+ const photos=profilePhotoSources(profileId);
+ const featured=(profileData.featuredPhotos||[]).filter(src=>photos.includes(src)).slice(0,5);
  const active=S.profileSection||'posts';let content='';
- if(active==='photos')content=photos.length?'<div class="profile-photo-grid">'+photos.map(x=>'<button class="profile-photo" data-photo-view="'+esc(x.src)+'"><img src="'+esc(x.src)+'" alt="صورة منشورة"></button>').join('')+'</div>':'<div class="c mu">لم تضف صوراً بعد.</div>';
- else if(active==='reels')content='<div class="c mu">ستظهر مقاطع الفيديو التي ينشرها '+esc(person.n)+' هنا.</div>';
+ if(active==='photos')content=photos.length?'<div class="profile-photo-grid">'+photos.map((src,index)=>'<button class="profile-photo" data-profile-photo-index="'+index+'"><img src="'+esc(src)+'" alt="صورة منشورة"></button>').join('')+'</div>':'<div class="c mu">لم تضف صوراً بعد.</div>';
+ else if(active==='about'){
+  const visible=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine));
+  content='<section class="c profile-info-card"><h3>معلومات عن '+esc(person.n)+'</h3>'+ (visible.length?visible.map(field=>'<div class="profile-info-row"><span>'+field.label+'</span><b>'+esc(profileData[field.key])+'</b></div>').join(''):'<p class="mu">لم يضف هذا العضو معلومات عامة إلى ملفه الشخصي.</p>')+
+   (isMine?'<button class="btn g" id="profile-edit-open-about">تعديل المعلومات</button>':'')+'</section>';
+ }
+ else if(active==='friends'){
+  const list=isMine?S.friends.filter(id=>!S.blockedUsers.includes(id)):S.friends.filter(id=>id===profileId);
+  content='<section class="c"><h3>'+(isMine?'أصدقاؤك':'الأصدقاء المشتركون')+' ('+list.length+')</h3>'+ (list.length?list.map(id=>'<div class="profile-friend-row">'+av(id)+'<button type="button" data-profile-open="'+id+'">'+esc(U(id).n)+'</button></div>').join(''):'<p class="mu">لا توجد أسماء للعرض في هذا القسم بعد.</p>')+'</section>';
+ }
+ else if(active==='reels'){
+  const videos=memberPosts.filter(p=>(p.media||[]).some(m=>m&&m.type==='video'));
+  content=videos.length?videos.map(post).join(''):'<div class="c mu">لا توجد مقاطع فيديو منشورة في هذا الملف بعد.</div>';
+ }
  else content=memberPosts.map(post).join('')||'<div class="c mu">لا توجد منشورات بعد.</div>';
- const coverMarkup=profileCover
-  ?'<img class="profile-cover-photo" src="'+esc(profileCover)+'" alt="صورة الغلاف">'
-  :'<span class="profile-hill"></span><span class="profile-tent"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>';
- const avatarControls=isMine
-  ?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('image',16)+'</button>'
-  :'';
- const coverEditControl=isMine
-  ?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?' تغيير الغلاف':' إضافة صورة الغلاف')+'</button>'
-  :'';
- const profileActions=isMine
-  ?'<div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي" aria-haspopup="true">•••</button><div class="profile-menu"><button type="button" id="ed">'+ic('edit',16)+' تعديل الملف الشخصي</button>'+(profileCover?'<button type="button" id="cover-photo-remove">'+ic('trash',16)+' إزالة صورة الغلاف</button>':'')+'<button type="button" id="avatar-photo-edit-menu">'+ic('user',16)+' تغيير الصورة الشخصية</button><button type="button" id="th">'+ic('settings',16)+' المظهر</button></div></div>'
-  :'<button class="btn" type="button" data-profile-message="'+profileId+'">'+ic('chat',16)+' مراسلة</button>'+(S.friends.includes(profileId)?'':'<button class="btn g" type="button" data-profile-add="'+profileId+'">إضافة صديق</button>');
- return '<div class="profile-cover">'+
-  '<div class="profile-cover-art">'+coverMarkup+coverEditControl+'</div>'+
+ const coverMarkup=profileCover?'<img class="profile-cover-photo" src="'+esc(profileCover)+'" alt="صورة الغلاف">':'<span class="profile-hill"></span><span class="profile-tent"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>';
+ const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('image',16)+'</button>':'';
+ const coverEditControl=isMine?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?' تغيير الغلاف':' إضافة صورة الغلاف')+'</button>':'';
+ const isFriend=profileId!==0&&S.friends.includes(profileId);
+ const isFollowing=profileId!==0&&S.following.includes(profileId);
+ const hasSent=profileId!==0&&S.sentReqs.includes(profileId);
+ const profileActions=isMine?'<button type="button" class="btn profile-edit-main" id="profile-edit-open">'+ic('edit',16)+' تعديل الملف الشخصي</button><div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" id="view-profile-public">'+ic('eye',16)+' عرض الملف كما يراه الآخرون</button><button type="button" id="avatar-photo-edit-menu">'+ic('user',16)+' تغيير الصورة الشخصية</button><button type="button" data-t="settings">'+ic('settings',16)+' الخصوصية والإعدادات</button></div></div>'
+ :'<div class="profile-more"><button type="button" id="profile-more" aria-label="خيارات الملف الشخصي">•••</button><div class="profile-menu"><button type="button" data-profile-report="'+profileId+'">'+ic('flag',16)+' الإبلاغ عن الملف</button><button type="button" data-profile-block="'+profileId+'">'+ic('slash',16)+' حظر الحساب</button>'+(isFriend?'<button type="button" data-profile-unfriend="'+profileId+'">'+ic('user-minus',16)+' إزالة من الأصدقاء</button>':'')+'</div></div><button class="btn" type="button" data-profile-follow="'+profileId+'">'+ic('user-plus',16)+(isFollowing?' تتابع':' متابعة')+'</button>'+(isFriend?'<span class="profile-friend-badge">صديق</span>':hasSent?'<span class="profile-friend-badge">تم إرسال طلب الصداقة</span>':'<button class="btn g" type="button" data-profile-add="'+profileId+'">'+ic('users',16)+' إضافة صديق</button>')+'<button class="btn g" type="button" data-profile-message="'+profileId+'">'+ic('chat',16)+' مراسلة</button>';
+ const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(src)+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
+ const intro=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
+ return (preview?'<div class="profile-preview-banner">معاينة الملف كما يراه الآخرون <button type="button" id="profile-preview-exit">إنهاء المعاينة</button></div>':'')+
+  '<div class="profile-cover"><div class="profile-cover-art">'+coverMarkup+coverEditControl+'</div>'+
   '<div class="profile-avatar-wrap" data-frame="'+esc(profileData.avatarFrame||'none')+'">'+av(profileId,'pavt')+avatarControls+'</div>'+
-  '<div class="profile-about"><h2>'+esc(person.n)+'</h2><p class="mu">'+esc(profileData.bio||(isMine?'أحب الطبيعة والتقنية':'عضو في الخيام'))+'</p><p class="mu">'+(isMine?S.friends.length+' صديق · '+memberPosts.length+' منشور':memberPosts.length+' منشور')+'</p>'+
-   '<div class="row profile-buttons">'+profileActions+'</div>'+
-  '</div>'+
- '</div>'+
- '<div class="profile-tabs"><button data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">المنشورات</button><button data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
- '<div class="profile-content">'+content+'</div>'+
- (isMine?'<div class="c"><h3>المحفوظات</h3>'+(saved.map(post).join('')||'<p class="mu">لا توجد منشورات محفوظة.</p>')+'</div>':'');
+  '<div class="profile-about"><h2>'+esc(person.n)+'</h2><p class="mu">'+esc(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام'))+'</p>'+
+  '<div class="profile-intro-list">'+intro+'</div><p class="profile-count-line">'+(isMine?S.friends.length+' صديق · '+S.following.length+' يتابعهم · '+memberPosts.length+' منشور':(isFriend?'صديق · ':'')+memberPosts.length+' منشور')+'</p>'+
+  '<div class="row profile-buttons">'+profileActions+'</div></div></div>'+featuredMarkup+
+  '<div class="profile-tabs"><button data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">المنشورات</button><button data-profile-section="about" class="'+(active==='about'?'on':'')+'">حول</button><button data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
+  '<div class="profile-content">'+content+'</div>'+(isMine?'<div class="c"><h3>المحفوظات</h3>'+(saved.map(post).join('')||'<p class="mu">لا توجد منشورات محفوظة.</p>')+'</div>':'');
+}
+function openProfileEditor(){
+ const d=document.createElement('div');d.className='profile-editor-overlay';
+ const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
+ const fieldMarkup=PROFILE_FIELDS.map(field=>{
+  const value=String(S.me[field.key]||''),audience=S.me.profileVisibility[field.key]||'عام';
+  let control='';
+  if(field.type==='textarea')control='<textarea data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3">'+esc(value)+'</textarea>';
+  else if(field.type==='relationship'){
+   const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
+   control='<select data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+esc(option||'اختر الحالة')+'</option>').join('')+'</select>';
+  }else control='<input data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'">';
+  return '<div class="profile-edit-field"><div class="profile-edit-label"><label>'+field.label+'</label><select data-profile-audience="'+field.key+'" aria-label="من يرى '+field.label+'"><option value="عام" '+(audience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(audience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(audience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+control+'</div>';
+ }).join('');
+ const photoMarkup=photos.length?'<div class="profile-feature-picker">'+photos.map((src,index)=>'<label class="profile-feature-choice"><input type="checkbox" data-featured-index="'+index+'" '+(featured.includes(src)?'checked':'')+'><img src="'+esc(src)+'" alt="صورة من منشوراتك"><span>اختيار</span></label>').join('')+'</div>':'<p class="mu">انشر صوراً أولاً لتختار منها صوراً مميزة.</p>';
+ d.innerHTML='<button class="profile-editor-backdrop" type="button" aria-label="إغلاق"></button><section class="profile-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل الملف الشخصي">'+
+  '<header class="profile-editor-head"><div><b>تعديل الملف الشخصي</b><small>حدّث معلوماتك واختر من يستطيع رؤيتها</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
+  '<div class="profile-editor-body"><div class="profile-edit-field"><label>الاسم الظاهر</label><input data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اسمك على الخيام"></div>'+
+  '<div class="profile-edit-field"><label>اسم المستخدم</label><input data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="مثال: abdatimed"></div>'+
+  fieldMarkup+
+  '<div class="profile-edit-featured"><div><b>صور مميزة</b><small>اختر حتى خمس صور لتظهر أعلى ملفك الشخصي</small></div>'+photoMarkup+'</div>'+
+  '<label class="profile-edit-share"><input type="checkbox" id="profile-edit-share"><span>انشر إشعاراً في آخر الأخبار بأنني حدّثت ملفي الشخصي</span></label>'+
+  '</div><footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer></section>';
+ const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ const onKey=e=>{if(e.key==='Escape')close()};
+ d.querySelector('.profile-editor-backdrop').onclick=close;
+ d.querySelectorAll('[data-profile-editor-close]').forEach(button=>button.onclick=close);
+ d.querySelectorAll('[data-featured-index]').forEach(input=>input.onchange=()=>{
+  if(d.querySelectorAll('[data-featured-index]:checked').length>5){input.checked=false;toast('يمكنك اختيار خمس صور مميزة فقط')}
+ });
+ d.querySelector('#profile-editor-save').onclick=()=>{
+  const name=d.querySelector('[data-profile-name]').value.trim();
+  if(!name){toast('اكتب اسمك أولاً');return}
+  const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid,oldPosts=S.posts.slice();
+  S.me.n=name.slice(0,30);
+  S.me.username=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
+  PROFILE_FIELDS.forEach(field=>{
+   const input=d.querySelector('[data-profile-field="'+field.key+'"]'),audience=d.querySelector('[data-profile-audience="'+field.key+'"]');
+   S.me[field.key]=input?input.value.trim().slice(0,field.max):'';
+   S.me.profileVisibility[field.key]=audience?audience.value:'عام';
+  });
+  S.me.featuredPhotos=[...d.querySelectorAll('[data-featured-index]:checked')].map(input=>photos[Number(input.dataset.featuredIndex)]).filter(Boolean).slice(0,5);
+  const share=d.querySelector('#profile-edit-share').checked;
+  let updatePost=null;
+  if(share){updatePost={id:S.nid++,u:0,t:'حدّثت معلومات ملفي الشخصي في الخيام',i:0,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام',profileUpdate:true};S.posts.unshift(updatePost)}
+  if(!save()){
+   S.me=oldMe;S.nid=oldNid;S.posts=oldPosts;
+   toast('تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة');return;
+  }
+  S.previewProfile=false;close();draw();toast('تم تحديث ملفك الشخصي بنجاح');
+ };
+ window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);
+ setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
 }
 function compressPhoto(file,maxWidth=900,quality=.72){
  return new Promise(resolve=>{
@@ -1649,9 +1886,9 @@ function bind(){
   setComposer(false);toast('تم نشر المنشور في آخر الأخبار وعلى ملفك الشخصي');draw();window.scrollTo({top:0,behavior:'smooth'});
  };
  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
- v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
+ v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;S.reqs=S.reqs.filter(x=>x!==i);S.sentReqs=S.sentReqs.filter(x=>x!==i);if(!S.friends.includes(i))S.friends.push(i);save();draw()});
  v.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{S.reqs=S.reqs.filter(x=>x!=b.dataset.no);save();draw()});
- v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i))S.friends.push(i);toast('تمت الإضافة');save();draw()});
+ v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i))S.sentReqs.push(i);toast('تم إرسال طلب الصداقة');save();draw()});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.friends=S.friends.filter(x=>x!=b.dataset.rm);save();draw()});
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.msg;S.chatTouched[S.chat]=Date.now();save();go('chat')});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatTouched[S.chat]=Date.now();save();draw()});
@@ -1669,9 +1906,50 @@ function bind(){
   const coverEdit=$('#cover-photo-edit');if(coverEdit)coverEdit.onclick=()=>{const box=coverEdit.closest('.profile-more');if(box)box.classList.remove('open');openPhotoOptions('cover')};
   const avatarMenuEdit=$('#avatar-photo-edit-menu');if(avatarMenuEdit)avatarMenuEdit.onclick=()=>{const box=avatarMenuEdit.closest('.profile-more');if(box)box.classList.remove('open');openPhotoOptions('avatar')};
   const coverRemove=$('#cover-photo-remove');if(coverRemove)coverRemove.onclick=()=>{const box=coverRemove.closest('.profile-more');if(box)box.classList.remove('open');if(!S.me.cover){toast('لا توجد صورة غلاف لإزالتها');return}if(confirm('إزالة صورة الغلاف؟')){const old=S.me.cover;S.me.cover='';if(save()){draw();toast('تمت إزالة صورة الغلاف')}else{S.me.cover=old;toast('تعذر حفظ التغيير')}}};
- const ed=$('#ed');if(ed)ed.onclick=()=>{const n=prompt('اسمك:',S.me.n);if(n===null)return;const bio=prompt('نبذة عنك:',S.me.bio);if(n.trim())S.me.n=n.trim().slice(0,30);if(bio!==null)S.me.bio=bio.slice(0,80);save();draw()};
- const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;save();toast('تم حفظ خصوصية المنشورات')};
- const toggle=$('#toggle-messages');if(toggle)toggle.onclick=()=>{S.privacy.allowMessages=!S.privacy.allowMessages;save();draw()};
+ const ed=$('#ed');if(ed)ed.onclick=()=>openProfileEditor();
+ const editProfileButton=$('#profile-edit-open');if(editProfileButton)editProfileButton.onclick=openProfileEditor;
+ const editAboutButton=$('#profile-edit-open-about');if(editAboutButton)editAboutButton.onclick=openProfileEditor;
+ const viewAs=$('#view-profile-public');if(viewAs)viewAs.onclick=()=>{S.previewProfile=true;S.profileViewId=0;save();draw();};
+ const previewExit=$('#profile-preview-exit');if(previewExit)previewExit.onclick=()=>{S.previewProfile=false;save();draw();};
+ v.querySelectorAll('[data-featured-photo]').forEach(button=>button.onclick=()=>{const src=(S.me.featuredPhotos||[])[Number(button.dataset.featuredPhoto)];if(src)openPhotoViewer(src)});
+ v.querySelectorAll('[data-profile-photo-index]').forEach(button=>button.onclick=()=>{const src=profilePhotoSources(Number(S.profileViewId)||0)[Number(button.dataset.profilePhotoIndex)];if(src)openPhotoViewer(src)});
+ v.querySelectorAll('[data-profile-follow]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.profileFollow);
+  const index=S.following.indexOf(id);
+  if(index>=0)S.following.splice(index,1);else S.following.push(id);
+  save();draw();toast(index>=0?'ألغيت متابعة الحساب':'أصبحت تتابع هذا الحساب');
+ });
+ v.querySelectorAll('[data-profile-add]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.profileAdd);
+  if(!S.sentReqs.includes(id)&&!S.friends.includes(id)){S.sentReqs.push(id);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(id).n,r:0});save();draw();toast('تم إرسال طلب الصداقة')}
+ });
+ v.querySelectorAll('[data-profile-unfriend]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.profileUnfriend);
+  if(confirm('إزالة '+U(id).n+' من قائمة أصدقائك؟')){S.friends=S.friends.filter(x=>x!==id);save();draw();toast('تمت إزالة الصديق')}
+ });
+ v.querySelectorAll('[data-profile-report]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.profileReport);
+  const reason=prompt('ما سبب الإبلاغ عن هذا الملف؟','محتوى غير مناسب');
+  if(reason){S.reportedProfiles.push({id,reason,ts:Date.now()});save();toast('تم تسجيل البلاغ محلياً')}
+ });
+ v.querySelectorAll('[data-profile-block]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.profileBlock);
+  if(confirm('حظر '+U(id).n+'؟ سيختفي حسابه من الخلاصة على هذا الجهاز.')){
+   if(!S.blockedUsers.includes(id))S.blockedUsers.push(id);
+   S.following=S.following.filter(x=>x!==id);S.friends=S.friends.filter(x=>x!==id);S.sentReqs=S.sentReqs.filter(x=>x!==id);
+   save();go('home',{root:true});toast('تم حظر الحساب على هذا الجهاز');
+  }
+ });
+ v.querySelectorAll('[data-unblock-profile]').forEach(button=>button.onclick=()=>{
+  const id=Number(button.dataset.unblockProfile);S.blockedUsers=S.blockedUsers.filter(x=>x!==id);save();draw();toast('تم إلغاء الحظر');
+ });
+ const audience=$('#audience');if(audience)audience.onchange=()=>{S.privacy.defaultAudience=audience.value;save();toast('تم حفظ الجمهور الافتراضي')};
+ const storyAudience=$('#story-audience');if(storyAudience)storyAudience.onchange=()=>{S.privacy.storyAudience=storyAudience.value;save();toast('تم حفظ خصوصية القصص')};
+ const profileAudience=$('#profile-audience');if(profileAudience)profileAudience.onchange=()=>{S.privacy.profileAudience=profileAudience.value;save();toast('تم حفظ إعداد الملف')};
+ const friendsAudience=$('#friends-audience');if(friendsAudience)friendsAudience.onchange=()=>{S.privacy.friendsAudience=friendsAudience.value;save();toast('تم حفظ خصوصية قائمة الأصدقاء')};
+ const toggle=$('#toggle-messages');if(toggle)toggle.onchange=()=>{S.privacy.allowMessages=toggle.checked;save()};
+ const tagReview=$('#tag-review');if(tagReview)tagReview.onchange=()=>{S.privacy.tagReview=tagReview.checked;save()};
+ const timelineReview=$('#timeline-review');if(timelineReview)timelineReview.onchange=()=>{S.privacy.timelineReview=timelineReview.checked;save()};
  const marketQ=$('#market-q');if(marketQ)marketQ.oninput=()=>{const q=marketQ.value.toLowerCase();v.querySelectorAll('[data-market-item]').forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?'flex':'none'})};
  const addInterest=$('#add-interest');if(addInterest)addInterest.onclick=()=>{const input=$('#interest-input'),val=input.value.trim();if(val&&!S.interests.includes(val)){S.interests.push(val);save();draw()}};
  const addNot=$('#add-notinterest');if(addNot)addNot.onclick=()=>{const input=$('#notinterest-input'),val=input.value.trim();if(val&&!S.notInterests.includes(val)){S.notInterests.push(val);save();draw()}};
