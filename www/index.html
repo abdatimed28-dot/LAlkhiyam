@@ -932,8 +932,21 @@ S.posts=S.posts.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
 S.posts.forEach(p=>{if(!p.rx||typeof p.rx!=='object'||Array.isArray(p.rx))p.rx={};if(!Array.isArray(p.c))p.c=[];if(!('my'in p))p.my=null;p.sh=Math.max(0,Math.floor(Number(p.sh)||0));p.c=p.c.filter(comment=>comment&&typeof comment==='object'&&!Array.isArray(comment));p.c.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index))});
 if(!Array.isArray(S.storyArchive))S.storyArchive=[];
 
-if(!S.storyReactions||typeof S.storyReactions!=='object')S.storyReactions={};
-if(!S.chatTouched||typeof S.chatTouched!=='object')S.chatTouched={};
+if(!S.storyReactions||typeof S.storyReactions!=='object'||Array.isArray(S.storyReactions))S.storyReactions={};
+Object.keys(S.storyReactions).forEach(key=>{const value=S.storyReactions[key];if(!value||typeof value!=='object'||Array.isArray(value)){delete S.storyReactions[key];return}if(!value.counts||typeof value.counts!=='object'||Array.isArray(value.counts))value.counts={};Object.keys(value.counts).forEach(kind=>{const count=Math.max(0,Math.floor(Number(value.counts[kind])||0));if(count)value.counts[kind]=count;else delete value.counts[kind]});if(!REX.includes(value.mine))value.mine=null});
+if(!S.chatTouched||typeof S.chatTouched!=='object'||Array.isArray(S.chatTouched))S.chatTouched={};
+if(!S.friendProfiles||typeof S.friendProfiles!=='object'||Array.isArray(S.friendProfiles))S.friendProfiles={};
+Object.keys(S.friendProfiles).forEach(id=>{const profile=S.friendProfiles[id];if(!profile||typeof profile!=='object'||Array.isArray(profile)){delete S.friendProfiles[id];return}if(!Array.isArray(profile.stories))profile.stories=[];if(!Array.isArray(profile.storyHighlights))profile.storyHighlights=[]});
+S.notifs=S.notifs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string');
+for(const key of ['friends','reqs','sentReqs','following','blockedUsers'])S[key]=S[key].map(Number).filter(id=>Number.isSafeInteger(id)&&id>0);
+if(!Array.isArray(S.saved))S.saved=[];
+if(!Array.isArray(S.hiddenPosts))S.hiddenPosts=[];
+if(!Array.isArray(S.reportedPosts))S.reportedPosts=[];
+if(!Array.isArray(S.storyArchive))S.storyArchive=[];
+if(!Array.isArray(S.me.storyHighlights))S.me.storyHighlights=[];
+if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object'||Array.isArray(S.me.profileVisibility))S.me.profileVisibility={};
+Object.keys(S.chats).forEach(id=>{if(!Array.isArray(S.chats[id])){S.chats[id]=[];return}S.chats[id]=S.chats[id].filter(message=>message&&typeof message==='object'&&!Array.isArray(message)).map(message=>({id:String(message.id||Date.now()),f:!!message.f,t:String(message.t||'').slice(0,4000),ts:message.ts||Date.now()}))});
+if(!Array.isArray(S.saved))S.saved=[];
 if(typeof S.me.avatar!=='string')S.me.avatar='';
 if(typeof S.me.cover!=='string')S.me.cover='';
 if(typeof S.me.avatarFrame!=='string')S.me.avatarFrame='none';
@@ -1017,16 +1030,14 @@ if(!S.demoSeeded){
 }
 if(!S.nid||S.nid<200)S.nid=200;
 
-if(!Array.isArray(S.myListings))S.myListings=[];
-if(!Array.isArray(S.myGroups))S.myGroups=[];
-if(!Array.isArray(S.myPages))S.myPages=[];
-if(!Array.isArray(S.myEvents))S.myEvents=[];
+for(const key of ['myListings','myGroups','myPages','myEvents'])S[key]=Array.isArray(S[key])?S[key].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
 if(!Array.isArray(S.likedReels))S.likedReels=[];
 if(!S.reelComments||typeof S.reelComments!=='object'||Array.isArray(S.reelComments))S.reelComments={};
-if(!Array.isArray(S.myStories))S.myStories=[];
-if(!Array.isArray(S.supportReports))S.supportReports=[];
-if(!Array.isArray(S.myReels))S.myReels=[];
+S.myStories=Array.isArray(S.myStories)?S.myStories.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&((typeof item.img==='string'&&item.img)||(typeof item.video==='string'&&item.video))):[];
+S.supportReports=Array.isArray(S.supportReports)?S.supportReports.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.text==='string'):[];
+S.myReels=Array.isArray(S.myReels)?S.myReels.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.video==='string'&&item.video):[];
 if(!S.reelLikeCounts||typeof S.reelLikeCounts!=='object'||Array.isArray(S.reelLikeCounts))S.reelLikeCounts={};
+Object.keys(S.reelComments).forEach(id=>{if(!Array.isArray(S.reelComments[id])){S.reelComments[id]=[];return}S.reelComments[id]=S.reelComments[id].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string')});
 if(!S.marketCategory)S.marketCategory='الكل';
 S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
