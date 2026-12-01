@@ -664,6 +664,53 @@ body.profile-focus #v .profile-tabs{top:0}
 .photo-share-note{display:block;color:var(--mu);font-size:11px;line-height:1.5;padding-inline:3px}
 @media(max-width:380px){#v>.composer-launch{margin-top:-5px!important;padding-top:8px!important}}
 
+
+/* Post reaction counts and tap-and-hold palette */
+.post-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;min-height:34px;flex-wrap:wrap}
+.post-reaction-overview{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.post-reaction-breakdown{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.post-reaction-kind{display:inline-flex;align-items:center;gap:3px;padding:2px 1px!important;background:transparent!important;color:var(--mu)!important;font-size:12px!important;line-height:1.2;white-space:nowrap}
+.post-reaction-kind span{font-size:16px}
+.post-reaction-kind b,.post-reaction-total b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.post-reaction-total{display:inline-flex;align-items:center;gap:5px;padding:3px 7px!important;border-radius:14px;background:var(--hv)!important;color:var(--tx)!important;white-space:nowrap}
+.post-reaction-total span{font-size:17px}
+.post-stat-meta{font-size:11px;color:var(--mu);white-space:nowrap}
+.rw{position:relative;flex:1;display:flex;min-width:0;align-items:center;overflow:visible}
+.rw>.like-action{flex:1;min-width:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.like-action{display:flex;align-items:center;justify-content:center;gap:6px}
+.like-symbol{font-size:18px;line-height:1}
+.like-label{font-size:13px;white-space:nowrap}
+.rx{display:none;position:absolute;inset-inline-start:0;bottom:calc(100% + 9px);z-index:90;width:min(316px,calc(100vw - 44px));max-width:calc(100vw - 44px);padding:9px;background:var(--solid);border:1px solid var(--bd);border-radius:18px;box-shadow:0 12px 32px #0b25352b;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;direction:rtl}
+.rx.open{display:grid}
+.rx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px!important;border-radius:12px;background:transparent;color:var(--tx);white-space:nowrap}
+.rx button:active,.rx button.selected{background:var(--hv)}
+.rx button span{font-size:24px;line-height:1.1}
+.rx button small{font-size:10px;line-height:1.2;color:var(--mu);white-space:nowrap}
+.reaction-details-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:#0615227a;backdrop-filter:blur(3px)}
+.reaction-details-sheet{width:min(100%,480px);max-height:min(78vh,620px);overflow:auto;background:var(--solid);color:var(--tx);border:1px solid var(--bd);border-radius:22px 22px 16px 16px;padding:16px;box-shadow:0 18px 54px #031a2a45}
+.reaction-details-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.reaction-details-header>div{display:flex;flex-direction:column;gap:3px}
+.reaction-details-header b{font-size:16px}
+.reaction-details-header small{font-size:12px;color:var(--mu)}
+.reaction-details-close{width:34px;height:34px;border-radius:50%;background:var(--hv);font-size:24px;color:var(--mu)}
+.reaction-details-total{display:flex;align-items:center;gap:7px;padding:12px 2px;font-size:15px}
+.reaction-details-total span{font-size:22px}
+.reaction-details-total b{font-variant-numeric:tabular-nums}
+.reaction-details-total small{color:var(--mu);font-size:12px}
+.reaction-details-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.reaction-detail-row{display:flex;align-items:center;gap:7px;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:13px;background:var(--hv);opacity:.55}
+.reaction-detail-row.has-reactions{opacity:1}
+.reaction-detail-icon{font-size:21px;line-height:1}
+.reaction-detail-name{flex:1;min-width:0;font-size:12px}
+.reaction-detail-count{font-size:13px;font-variant-numeric:tabular-nums}
+.reaction-details-note{margin:12px 2px 2px;font-size:11px;line-height:1.65;color:var(--mu)}
+.story-reaction-panel{position:absolute;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:22px;background:#07120bc9;backdrop-filter:blur(12px)}
+.story-reaction-count{font-size:11px;color:#ffffffd9;white-space:nowrap}
+.story-reaction-buttons{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.story-reaction-buttons button{width:34px;height:34px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.story-reaction-buttons button.selected{background:#ffffff35;outline:2px solid #fff;transform:translateY(-3px)}
+@media(max-width:380px){.post-reaction-breakdown{gap:4px}.post-reaction-kind{gap:2px}.post-stat-meta{font-size:10px}.rx{width:min(292px,calc(100vw - 34px));max-width:calc(100vw - 34px)}}
+
 </style>
 </head>
 <body>
@@ -701,6 +748,7 @@ const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{i
 const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
 const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
+const REACTION_ICONS={'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'ليلى الصباغ أعجبها منشورك',r:0},{t:'خالد المنصور بدأ متابعتك',r:0}],
@@ -799,7 +847,8 @@ const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'https://randomuser.me/api/portraits/men/32.jpg',1:'https://randomuser.me/api/portraits/women/44.jpg',2:'https://randomuser.me/api/portraits/men/65.jpg',3:'https://randomuser.me/api/portraits/women/68.jpg',4:'https://randomuser.me/api/portraits/men/75.jpg',5:'https://randomuser.me/api/portraits/women/75.jpg',6:'https://randomuser.me/api/portraits/men/83.jpg'};
 const photo=id=>PIC[id]||PIC[0];
 const av=(id,x='')=>{const friendAvatar=id!==0&&S.friendProfiles&&S.friendProfiles[id]&&S.friendProfiles[id].avatar;const src=id===0&&S.me.avatar?S.me.avatar:friendAvatar||photo(id);return `<div class="av ${x} ${id&&[1,2,4].includes(id)?'live':''}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
-const tot=p=>Object.values(p.rx).reduce((a,b)=>a+b,0);
+const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+const reactionEntries=p=>REX.map(kind=>[kind,Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0))]).filter(([,count])=>count>0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
 const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile']);
@@ -836,7 +885,7 @@ function postAge(item){
  try{return new Date(stamp).toLocaleDateString('ar-MR',{day:'numeric',month:'short'})}catch(e){return 'منذ مدة'}
 }
 function post(p){
- const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),rxSummary=Object.entries(p.rx||{}).filter(([k,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>({ 'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'}[k]||'')).join(' ');
+ const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),entries=reactionEntries(p);
  const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
  const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
   const src=typeof item==='string'?item:item.src||'';
@@ -853,8 +902,8 @@ function post(p){
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
- '<div class="mu row post-stats" style="justify-content:space-between;padding-top:5px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?(rxSummary||'👍')+' '+t:'')+'</span><span>'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
- '<div class="acts"><div class="rw"><button type="button" data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',18,!!p.my)+(p.my||'أعجبني')+'</button><button type="button" class="reaction-picker-trigger" data-a="react-menu" aria-label="اختيار تفاعل">☺</button><div class="rx">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'"><span>'+({'أعجبني':'👍','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'}[r])+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
+ '<div class="post-stats"><div class="post-reaction-overview"><div class="post-reaction-breakdown">'+entries.map(([kind,count])=>'<button type="button" class="post-reaction-kind" data-a="reaction-details" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+' '+count+'"><span>'+REACTION_ICONS[kind]+'</span><b>'+count+'</b></button>').join('')+'</div>'+(t?'<button type="button" class="post-reaction-total" data-a="reaction-details" aria-label="عرض جميع التفاعلات"><span>👍</span><b>'+t+'</b></button>':'')+'</div><span class="post-stat-meta">'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
+ '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol">👍</span><span class="like-label">'+(p.my||'أعجبني')+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'"><span>'+REACTION_ICONS[r]+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button><button type="button" data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',18,sv)+'</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>').join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
@@ -1232,8 +1281,21 @@ function openStory(s){
 }
 function draw(){if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
-function react(p,r){p.rx=p.rx||{};if(p.my){p.rx[p.my]=(p.rx[p.my]||0)-1;if(p.rx[p.my]<=0)delete p.rx[p.my]}
- if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(p.rx[r]||0)+1;window._pop=p.id}save();draw()}
+function react(p,r){p.rx=p.rx||{};if(p.my){p.rx[p.my]=Math.max(0,(Number(p.rx[p.my])||0)-1);if(!p.rx[p.my])delete p.rx[p.my]}
+ if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(Number(p.rx[r])||0)+1;window._pop=p.id}save();draw()}
+function openReactionDetails(p){
+ const total=tot(p);
+ if(!total){toast('لا توجد تفاعلات على هذا المنشور بعد');return}
+ const overlay=document.createElement('div');
+ overlay.className='reaction-details-overlay';
+ const rows=REX.map(kind=>'<div class="reaction-detail-row '+((Number(p.rx&&p.rx[kind])||0)>0?'has-reactions':'')+'"><span class="reaction-detail-icon">'+REACTION_ICONS[kind]+'</span><span class="reaction-detail-name">'+kind+'</span><b class="reaction-detail-count">'+(Math.max(0,Number(p.rx&&p.rx[kind])||0))+'</b></div>').join('');
+ overlay.innerHTML='<section class="reaction-details-sheet" role="dialog" aria-modal="true" aria-label="تفاصيل التفاعلات"><header class="reaction-details-header"><div><b>التفاعلات على المنشور</b><small>'+total+' تفاعل</small></div><button type="button" class="reaction-details-close" aria-label="إغلاق">×</button></header><div class="reaction-details-total"><span>👍</span><b>'+total+'</b><small>إجمالي التفاعلات</small></div><div class="reaction-details-list">'+rows+'</div><p class="reaction-details-note">الأعداد المعروضة حسب نوع التفاعل. عرض أسماء جميع المتفاعلين يتطلب ربط حسابات الأعضاء بخادم موحّد.</p></section>';
+ const close=()=>{if(window._activeOverlayClose===close)window._activeOverlayClose=null;overlay.remove()};
+ overlay.querySelector('.reaction-details-close').onclick=close;
+ overlay.onclick=e=>{if(e.target===overlay)close()};
+ window._activeOverlayClose=close;
+ document.body.append(overlay);
+}
 function stopLivePreview(){
  if(window._liveStream){window._liveStream.getTracks().forEach(t=>t.stop());window._liveStream=null}
  const v=$('#live-preview');if(v){v.srcObject=null;v.hidden=true}
@@ -1395,7 +1457,7 @@ function bind(){
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
    
   if(a==='edit'){openPostEditor(p);return}
-  if(a==='react-menu'){const box=b.closest('.rw'),menu=box&&box.querySelector('.rx');if(menu)menu.classList.toggle('open');return}
+  if(a==='reaction-details'){openReactionDetails(p);return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
   if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
   else if(a==='report'){if(!S.reportedPosts.includes(p.id))S.reportedPosts.push(p.id);save();toast('تم تسجيل البلاغ للمراجعة');draw()}
@@ -1407,6 +1469,31 @@ function bind(){
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){p.c.push({u:0,t:i.value.trim(),createdAt:Date.now()});save();draw()}}
   else if(a==='copy'){const text=p.t||'';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('تم نسخ نص المنشور')).catch(()=>prompt('انسخ نص المنشور:',text));else prompt('انسخ نص المنشور:',text)}
    else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}
+ });
+ // Touch and hold the Like control to open the Facebook-style reaction palette.
+ v.querySelectorAll('article[data-p] .like-action').forEach(button=>{
+  let holdTimer=0,longPressed=false;
+  const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=0}};
+  button.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='mouse')return;
+   clearHold();longPressed=false;
+   holdTimer=setTimeout(()=>{
+    holdTimer=0;longPressed=true;
+    const menu=button.closest('.rw')?.querySelector('.rx');
+    if(menu){menu.classList.add('open');button.setAttribute('aria-expanded','true')}
+    try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+   },430);
+  },{passive:true});
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>button.addEventListener(type,clearHold,{passive:true}));
+  button.addEventListener('click',event=>{
+   if(longPressed){event.preventDefault();event.stopImmediatePropagation();longPressed=false}
+   else button.setAttribute('aria-expanded','false');
+  },true);
+  button.addEventListener('contextmenu',event=>{
+   event.preventDefault();
+   const menu=button.closest('.rw')?.querySelector('.rx');
+   if(menu){menu.classList.add('open');button.setAttribute('aria-expanded','true')}
+  });
  });
  v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.nextElementSibling.click()});
@@ -1482,23 +1569,3 @@ const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerActi
 </script>
 </body>
 </html>
-
-/* Facebook-style reactions: easy to reach on touch screens */
-#v .reaction-picker-trigger{flex:0 0 30px!important;max-width:30px;padding:4px!important;font-size:19px;color:var(--mu)}
-#v .rw{align-items:center}
-#v .rx.open{display:flex;flex-wrap:wrap;gap:3px;max-width:min(310px,88vw);bottom:calc(100% + 6px);inset-inline-start:0}
-#v .rx button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:38px;padding:5px 6px}
-#v .rx button span{font-size:23px;line-height:1.2}
-#v .rx button small{font-size:9px;color:var(--mu)}
-.story-reaction-panel{position:absolute;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:22px;background:#07120bc9;backdrop-filter:blur(12px)}
-.story-reaction-count{font-size:11px;color:#ffffffd9;white-space:nowrap}
-.story-reaction-buttons{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
-.story-reaction-buttons button{width:34px;height:34px;border-radius:50%;font-size:22px;display:grid;place-items:center}
-.story-reaction-buttons button.selected{background:#ffffff35;outline:2px solid #fff;transform:translateY(-3px)}
-#launch-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#0878f5;opacity:1;visibility:visible;transition:opacity .4s ease,visibility .4s ease}
-#launch-splash.closing{opacity:0;visibility:hidden;pointer-events:none}
-.launch-mark{position:relative;width:min(48vw,190px);aspect-ratio:1;display:grid;place-items:center}
-.launch-mark img{width:100%;height:100%;object-fit:contain;border-radius:24px;box-shadow:0 18px 48px #003b7855}
-.launch-spinner{position:absolute;bottom:-34px;width:24px;height:24px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:alkhiyam-spin .8s linear infinite}
-@keyframes alkhiyam-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.launch-spinner{animation:none}}
