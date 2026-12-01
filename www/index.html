@@ -1152,6 +1152,15 @@ body.profile-focus #v .profile-tabs{top:0}
  #v .profile-buttons .btn{flex:1 1 116px}
 }
 
+
+/* Keep story controls in one RTL-safe header row; avoid overlapping close/delete actions */
+.story-head .story-close{position:static;inset:auto;flex:none;width:35px;height:35px;margin:0;background:#07140d66}
+.story-own-actions{align-items:center;flex-wrap:wrap}
+.story-own-actions button{flex:none;min-height:34px;margin-inline-start:auto;padding:6px 10px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff18;color:#fff;font-size:10px}
+.story-reply-form input:focus{outline:2px solid #ffffff66!important;border-color:#ffffffaa!important}
+#v .c{width:auto;max-width:calc(100% - 24px);min-width:0}
+@media(max-width:380px){#v .c{width:auto;max-width:calc(100% - 18px)}}
+
 </style>
 </head>
 <body>
@@ -2324,9 +2333,8 @@ function openStory(s){
    '<div class="story-head">'+av(currentId)+'<span class="story-author"><b>'+esc(owner)+'</b><small>'+esc(ownerTime)+'</small></span>'+
     (currentId===0?'<button type="button" class="story-add" aria-label="إضافة قصة جديدة">＋</button>':'')+
     (videoStory?'<button type="button" class="story-sound" aria-label="تشغيل الصوت" title="تشغيل الصوت">'+ic('volume-x',18)+'</button>':'')+
-    (currentId===0&&item.id?'<button type="button" class="story-delete" aria-label="حذف القصة" title="حذف القصة">'+ic('trash-2',17)+'</button>':'')+
+    '<button type="button" class="story-close" aria-label="إغلاق القصة">×</button>'+
    '</div>'+
-   '<button type="button" class="story-close" aria-label="إغلاق القصة">×</button>'+
    '<button type="button" class="story-hit prev" aria-label="القصة السابقة"></button><button type="button" class="story-hit next" aria-label="القصة التالية"></button>'+
    (caption?'<div class="story-caption">'+esc(caption)+'</div>':'')+
    '<div class="story-pause-indicator" aria-hidden="true"><span>Ⅱ</span></div>'+
@@ -2339,7 +2347,7 @@ function openStory(s){
       '<form class="story-reply-form"><input type="text" name="reply" maxlength="1000" autocomplete="off" placeholder="رد على القصة..." aria-label="اكتب رداً على القصة"><button type="submit" aria-label="إرسال الرد">'+ic('send',19)+'</button></form>':
       '<div class="story-reply-disabled">الرد على القصص مغلق من إعدادات الخصوصية</div>')+
     '</div>':
-    '<div class="story-own-actions"><span>هذه قصتك</span><span>يمكنك إبرازها في ملفك الشخصي</span></div>');
+    '<div class="story-own-actions"><span>هذه قصتك</span><span>يمكنك إبرازها في ملفك الشخصي</span>'+(item.id?'<button type="button" class="story-delete">حذف القصة</button>':'')+'</div>');
   d.querySelector('.story-close').onclick=close;
   d.querySelectorAll('[data-story-index]').forEach(button=>button.onclick=()=>{
    const nextIndex=Number(button.dataset.storyIndex);
@@ -2389,7 +2397,10 @@ function openStory(s){
    index=Math.min(index,list.length-1);paused=false;toast('تم حذف القصة');render();
   };
   const replyForm=d.querySelector('.story-reply-form');
-  if(replyForm)replyForm.onsubmit=event=>{
+  if(replyForm){
+   const replyInput=replyForm.querySelector('input[name="reply"]');
+   if(replyInput){replyInput.addEventListener('focus',pauseStory);replyInput.addEventListener('blur',()=>{if(!document.hidden)resumeStory()})}
+   replyForm.onsubmit=event=>{
    event.preventDefault();
    const input=replyForm.querySelector('input[name="reply"]'),message=input&&input.value.trim();
    if(!message)return;
@@ -2405,7 +2416,8 @@ function openStory(s){
     toast('تعذر حفظ الرد؛ لم يتغير شيء');return;
    }
    input.value='';toast('حُفظ ردك في محادثة '+owner+' على هذا الهاتف فقط');
-  };
+   };
+  }
   const sound=d.querySelector('.story-sound');
   const video=d.querySelector('video.story-photo');
   if(video){
