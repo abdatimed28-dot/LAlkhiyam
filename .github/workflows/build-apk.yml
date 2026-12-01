@@ -395,7 +395,7 @@ jobs:
               }
             }
           },
-            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",demoSeeded:true,friends:[1],blockedUsers:[1],posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{}}); }, setItem() {} },
+            localStorage: { getItem() { return JSON.stringify({me:{n:"اختبار"},tab:"home",demoSeeded:true,friends:[1,"bad"],reqs:[null,2],sentReqs:[null,3],following:[null,2],blockedUsers:[1],notifs:[null,{t:"إشعار قديم",r:0}],myGroups:[null],myPages:[null],myEvents:[null],myListings:[null],myStories:[null],myReels:[null],friendProfiles:{bad:null},storyReactions:{bad:null},reelComments:{bad:[null]},me:{n:"اختبار",storyHighlights:"قديم",profileVisibility:[]},posts:[{id:10,u:0,t:"خاص",audience:"أنا فقط",imgs:["data:image/jpeg;base64,AA==","javascript:alert(1)"],media:[],rx:{},my:null,c:[],sh:0},{id:11,u:1,t:"مستخدم محظور",audience:"عام",imgs:[],rx:{},my:null,c:[],sh:0}],chats:{1:[null,{f:0,t:"رسالة قديمة"}],2:null}}); }, setItem() {} },
             matchMedia() { return { matches: false }; },
             setTimeout() { return 1; },
             clearTimeout() {},
@@ -456,9 +456,25 @@ jobs:
           if (context.window._galleryPhotos.length !== 1) {
             throw new Error("Photo gallery should include only the valid image, not the hostile imported source.");
           }
+          for (const tab of ["groups","pages","events","chat","notifs","reels","settings","storyArchive"]) {
+            vm.runInContext('go("' + tab + '", {root:true})', context);
+            if (!elements.get("#v").innerHTML || elements.get("#v").innerHTML.includes("function " + tab + "()")) {
+              throw new Error("A section failed to recover from malformed legacy storage: " + tab);
+            }
+          }
           vm.runInContext("go('search', {root:true})", context);
           if (elements.get("#v").innerHTML.includes('data-profile-open="1"')) {
             throw new Error("Blocked profiles must be removed from people search.");
+          }
+          if (vm.runInContext("S.notifs.length", context) !== 1 ||
+              vm.runInContext("S.myGroups.length", context) !== 0 ||
+              vm.runInContext("S.myPages.length", context) !== 0 ||
+              vm.runInContext("S.myEvents.length", context) !== 0 ||
+              vm.runInContext("S.myListings.length", context) !== 0 ||
+              vm.runInContext("S.myStories.length", context) !== 0 ||
+              vm.runInContext("S.myReels.length", context) !== 0 ||
+              vm.runInContext("S.chats[1].length", context) !== 1) {
+            throw new Error("Legacy state migration did not remove malformed child records.");
           }
           const reactionBefore = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
           context.localStorage.setItem = () => { throw new Error("simulated quota exceeded"); };
