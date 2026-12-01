@@ -801,7 +801,7 @@ const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني
 const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 function reactionIcon(kind,size=18){
  if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.48.14-.73v-2z"/></svg>`;
- return reactionIcon(kind,16)||'';
+ return REACTION_ICONS[kind]||'';
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
