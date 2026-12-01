@@ -1241,12 +1241,19 @@ function live(){
 function feeds(){
  const options=[['latest','الأحدث','كل المنشورات الجديدة'],['friends','الأصدقاء','منشورات أصدقائك'],['suggested','مقترح لك','محتوى بحسب اهتماماتك'],['pages','الصفحات','من الصفحات التي تتابعها'],['groups','المجموعات','من مجتمعاتك']];
  const filter=S.feedMode||'latest';
- let list=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
- if(filter==='friends')list=list.filter(p=>S.friends.includes(p.u)||p.u===0);
- if(filter==='suggested')list=list.filter(p=>S.interests.some(x=>p.t.includes(x))||p.demo);
- if(filter==='pages')list=list.filter(p=>S.followedPages.includes(p.pageId)||p.u===0);
- if(filter==='groups')list=list.filter(p=>p.groupId&&S.joinedGroups.includes(p.groupId));
- return `<div class="feed-title"><b>الموجز</b><span>اختر ما تريد متابعته</span></div><div class="feed-filter-list">${options.map(([id,title,desc])=>`<button class="feed-filter ${filter===id?'on':''}" data-feed-mode="${id}"><b>${title}</b><small>${desc}</small></button>`).join('')}</div><div class="feed-tools"><button data-t="home">العودة إلى الرئيسية</button></div>${list.map(post).join('')||'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>'}`;
+ let list=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
+ if(filter==='friends')list=list.filter(p=>S.friends.includes(Number(p.u))||Number(p.u)===0);
+ if(filter==='suggested')list=list.filter(p=>(S.interests||[]).some(x=>String(p.t||'').toLocaleLowerCase().includes(String(x).toLocaleLowerCase()))||p.demo);
+ if(filter==='pages')list=list.filter(p=>p.pageId&&S.followedPages.includes(Number(p.pageId)));
+ if(filter==='groups')list=list.filter(p=>p.groupId&&S.joinedGroups.includes(Number(p.groupId)));
+ if(filter==='groups'&&S.activeGroup)list=list.filter(p=>Number(p.groupId)===Number(S.activeGroup));
+ if(filter==='pages'&&S.activePage)list=list.filter(p=>Number(p.pageId)===Number(S.activePage));
+ const group=filter==='groups'&&S.activeGroup?GROUPS.concat(S.myGroups||[]).find(x=>Number(x.id)===Number(S.activeGroup)):null;
+ const page=filter==='pages'&&S.activePage?PAGES.concat(S.myPages||[]).find(x=>Number(x.id)===Number(S.activePage)):null;
+ const heading=group?'منشورات مجموعة: '+esc(group.n):page?'منشورات صفحة: '+esc(page.n):'الموجز';
+ const composeButton=group?'<button class="btn" data-compose-to-group="'+Number(group.id)+'">اكتب منشوراً للمجموعة</button>':page?'<button class="btn" data-compose-to-page="'+Number(page.id)+'">اكتب منشوراً للصفحة</button>':'';
+ const clearButton=group||page?'<button class="btn g" data-clear-active-feed>عرض كل الموجز</button>':'';
+ return '<div class="feed-title"><b>'+heading+'</b><span>اختر موجزك أو افتح منشورات مجموعة أو صفحة</span></div><div class="feed-filter-list">'+options.map(([id,title,desc])=>'<button class="feed-filter '+(filter===id?'on':'')+'" data-feed-mode="'+id+'"><b>'+title+'</b><small>'+desc+'</small></button>').join('')+'</div><div class="feed-tools"><button data-t="groups">المجموعات</button><button data-t="pages">الصفحات</button><button data-t="home">العودة إلى الرئيسية</button>'+composeButton+clearButton+'</div>'+list.map(post).join('')||'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>';
 }
 function openPhotoOptions(field){
  const isAvatar=field==='avatar',current=S.me[field]||'';
