@@ -1669,7 +1669,7 @@ function draw(){
  if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');
  nav();
  const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live,storyArchive};
- const render=views[S.tab]||home,outlet=$('#v');if(!outlet)return;
+ const render=views[S.tab]||home;const outlet=$('#v');if(!outlet)return;
  try{outlet.innerHTML=render()}catch(error){console.error('Alkhiyam view render failed:',error);outlet.innerHTML='<div class="c" role="alert"><h3>تعذر عرض هذه الصفحة</h3><p class="mu">لم تُحذف بياناتك. ارجع إلى الرئيسية ثم حاول فتح القسم مرة أخرى.</p><button type="button" class="btn" data-t="home">العودة إلى الرئيسية</button></div>'}
  theme();
  try{bind()}catch(error){console.error('Alkhiyam control binding failed:',error);toast('بعض أزرار الصفحة لم تعمل؛ أعد فتح القسم من القائمة')}
