@@ -371,6 +371,13 @@ jobs:
           profile_add_bindings = html.count("v.querySelectorAll('[data-profile-add]')")
           if profile_add_bindings != 1 or "S.sentReqs.push(id)" not in html:
               raise SystemExit("ERROR: Adding a friend from a profile must send one request, not directly create a friendship.")
+          if ("const oldHighlights=S.me.storyHighlights.slice();" not in html or
+              "S.me.storyHighlights=oldHighlights" not in html or
+              "oldFollowing=S.following.slice()" not in html or
+              "oldRequests=S.sentReqs.slice()" not in html or
+              "function toggleReelLike(id,item,index,button)" not in html or
+              "S.likedReels=oldLiked" not in html):
+              raise SystemExit("ERROR: Failed local saves must restore prior story, follow, request, block, and reel states.")
           if ("if(typeof S.me.n!=='string'" not in html or
               "p.media=p.media.filter" not in html or
               "p.taggedUsers=p.taggedUsers.map" not in html):
@@ -572,6 +579,12 @@ jobs:
           vm.runInContext("markNotificationRead(0)", context);
           if (vm.runInContext("S.notifs[0].r", context) !== false) {
             throw new Error("A notification read-state change must roll back when storage is full.");
+          }
+          const reelBefore = vm.runInContext('JSON.stringify({liked:S.likedReels.slice(),has:Object.prototype.hasOwnProperty.call(S.reelLikeCounts,"storage-fail-reel"),count:S.reelLikeCounts["storage-fail-reel"]})', context);
+          vm.runInContext('toggleReelLike("storage-fail-reel",{local:true},0,null)', context);
+          const reelAfter = vm.runInContext('JSON.stringify({liked:S.likedReels.slice(),has:Object.prototype.hasOwnProperty.call(S.reelLikeCounts,"storage-fail-reel"),count:S.reelLikeCounts["storage-fail-reel"]})', context);
+          if (reelBefore !== reelAfter) {
+            throw new Error("A reel reaction must roll back fully when local storage is full.");
           }
           vm.runInContext("react(S.posts.find(p => p.id === 10), 'أعجبني')", context);
           const reactionAfter = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
