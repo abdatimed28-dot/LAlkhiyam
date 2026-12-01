@@ -1184,7 +1184,7 @@ function menu(){
 function saved(){
  const posts=S.posts.filter(p=>S.saved.includes(p.id));
  const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.includes(x.id));
- return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${x.img}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${x.price}</div><small>${x.where}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
+ return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
 }
 function groups(){
  const items=GROUPS.concat(S.myGroups||[]);
@@ -1269,7 +1269,7 @@ function feeds(){
  const heading=group?'منشورات مجموعة: '+esc(group.n):page?'منشورات صفحة: '+esc(page.n):'الموجز';
  const composeButton=group?'<button class="btn" data-compose-to-group="'+Number(group.id)+'">اكتب منشوراً للمجموعة</button>':page?'<button class="btn" data-compose-to-page="'+Number(page.id)+'">اكتب منشوراً للصفحة</button>':'';
  const clearButton=group||page?'<button class="btn g" data-clear-active-feed>عرض كل الموجز</button>':'';
- return '<div class="feed-title"><b>'+heading+'</b><span>اختر موجزك أو افتح منشورات مجموعة أو صفحة</span></div><div class="feed-filter-list">'+options.map(([id,title,desc])=>'<button class="feed-filter '+(filter===id?'on':'')+'" data-feed-mode="'+id+'"><b>'+title+'</b><small>'+desc+'</small></button>').join('')+'</div><div class="feed-tools"><button data-t="groups">المجموعات</button><button data-t="pages">الصفحات</button><button data-t="home">العودة إلى الرئيسية</button>'+composeButton+clearButton+'</div>'+list.map(post).join('')||'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>';
+ return '<div class="feed-title"><b>'+heading+'</b><span>اختر موجزك أو افتح منشورات مجموعة أو صفحة</span></div><div class="feed-filter-list">'+options.map(([id,title,desc])=>'<button class="feed-filter '+(filter===id?'on':'')+'" data-feed-mode="'+id+'"><b>'+title+'</b><small>'+desc+'</small></button>').join('')+'</div><div class="feed-tools"><button data-t="groups">المجموعات</button><button data-t="pages">الصفحات</button><button data-t="home">العودة إلى الرئيسية</button>'+composeButton+clearButton+'</div>'+(list.length?list.map(post).join(''):'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>');
 }
 function openPhotoOptions(field){
  const isAvatar=field==='avatar',current=S.me[field]||'';
