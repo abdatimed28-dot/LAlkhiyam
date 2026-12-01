@@ -276,13 +276,13 @@ main{display:block;width:100%;max-width:100%;min-width:0;margin:0;padding:0 0 ca
 .compose-footer button{min-width:92px;justify-content:center}
 .comment-composer{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;min-width:0;margin-top:8px}
 .comment-composer input{flex:1;min-width:0;width:0;padding:9px 11px;font-size:13px}
-.voice-btn,.send-comment{flex:none;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;border-radius:12px;background:var(--hv);color:var(--pr);font-size:12px}
-.send-comment{background:var(--pr);color:#fff}
-.voice-btn.recording{background:#ffe7e7;color:#b51d27;animation:voice-pulse 1s infinite}
-@keyframes voice-pulse{50%{box-shadow:0 0 0 5px #e9383820}}
-.comment-list audio{display:block;width:100%;max-width:240px;height:38px;margin-top:7px}
-.comment-list .cm{max-width:100%;overflow-wrap:anywhere}
-.comment-list .cm audio{max-width:100%}
+.send-comment{flex:none;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;border-radius:12px;background:var(--pr);color:#fff;font-size:12px}
+#v .comment-list .cm{max-width:100%;overflow-wrap:anywhere}
+
+
+
+
+
 .post-card{overflow:hidden}
 .post-author,.post-stats{max-width:100%;overflow-wrap:anywhere}
 .post-meta-demo{white-space:nowrap}
@@ -296,7 +296,7 @@ main{display:block;width:100%;max-width:100%;min-width:0;margin:0;padding:0 0 ca
  .compose-options{gap:6px}
  .compose-action,.compose-select{padding:7px 6px;font-size:11px}
  .compose-select>span{gap:3px}
- .voice-btn,.send-comment{padding-inline:8px}
+ .send-comment{padding-inline:8px}
  .acts button{min-width:0}
 }
 
@@ -627,7 +627,7 @@ body::before{background:#0878f5!important}
 #brandbar::before{background:url("assets/alkhiyam-header.svg") center center/cover no-repeat!important;mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.72) 78%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.72) 78%,transparent 100%)!important}
 #brandbar::after{display:none!important}
 @media(max-width:380px){#brandbar{height:140px!important;min-height:140px!important;padding:27px 10px 48px!important}}
-#v>.composer-launch{margin-top:-11px!important;padding-top:5px!important}
+#v>.composer-launch{margin-top:-5px!important;padding-top:8px!important}
 #v>.composer-launch .composer-trigger{gap:9px}
 #v>.composer-launch .composer-entry{min-height:44px}
 #v .avatar-profile-link{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;margin:0;border:0;background:transparent;border-radius:50%;line-height:0;cursor:pointer}
@@ -651,6 +651,23 @@ body.profile-focus #v .profile-buttons{justify-content:center;gap:7px}
 body.profile-focus #v .profile-buttons>.btn{min-height:38px}
 body.profile-focus #v .profile-more{position:relative}
 body.profile-focus #v .profile-tabs{top:0}
+
+
+/* Final feed edge-to-edge media and profile photo sharing controls */
+#v>.composer-launch{margin-top:-5px!important;padding-top:8px!important}
+#v article.post-card>.post-grid{
+ display:grid;width:100vw!important;max-width:100vw!important;min-width:100vw!important;
+ margin-left:calc((100% - 100vw)/2)!important;
+ margin-right:calc((100% - 100vw)/2)!important;
+ border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important
+}
+#v article.post-card>.post-grid img,#v article.post-card>.post-grid video{
+ border-radius:0!important;box-shadow:none!important
+}
+.photo-share-toggle{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--hv);font-size:12px;line-height:1.5}
+.photo-share-toggle input{width:18px;height:18px;flex:none;accent-color:var(--pr)}
+.photo-share-note{display:block;color:var(--mu);font-size:11px;line-height:1.5;padding-inline:3px}
+@media(max-width:380px){#v>.composer-launch{margin-top:-5px!important;padding-top:8px!important}}
 
 </style>
 </head>
@@ -836,8 +853,8 @@ function post(p){
  '<div class="mu row post-stats" style="justify-content:space-between;padding-top:5px;flex-wrap:wrap"><span class="row" style="gap:5px">'+(t?ic('heart',15,1)+' '+t:'')+'</span><span>'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
  '<div class="acts"><div class="rw"><button type="button" data-a="like" class="'+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'">'+ic('heart',18,!!p.my)+(p.my||'أعجبني')+'</button><div class="rx">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'">'+r+'</button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button><button type="button" data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',18,sv)+'</button></div>'+
- '<div class="comment-list">'+shownComments.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+(comment.audio?'<audio controls preload="metadata" src="'+esc(comment.audio)+'" aria-label="تعليق صوتي"></audio>':'')+'</div>').join('')+'</div>'+commentsToggle+
- '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-btn" data-a="voice" aria-label="تسجيل تعليق صوتي">'+ic('mic',18)+'<span>صوت</span></button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
+ '<div class="comment-list">'+shownComments.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>').join('')+'</div>'+commentsToggle+
+ '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 function home(){const q=(window._q||'').trim();
  let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&(!q||p.t.includes(q)||U(p.u).n.includes(q)));
@@ -1006,7 +1023,7 @@ function openPhotoEditor(field,fileOrUrl){
   d.innerHTML='<section class="photo-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل '+(isAvatar?'الصورة الشخصية':'صورة الغلاف')+'">'+
    '<div class="photo-editor-head"><div><b>ضبط '+(isAvatar?'الصورة الشخصية':'صورة الغلاف')+'</b><small>حرّك الصورة وكبّرها حتى تظهر بالشكل الذي تريده</small></div><button type="button" id="crop-close" aria-label="إغلاق">×</button></div>'+
    '<div class="photo-crop-stage '+(isAvatar?'avatar':'cover')+'"><canvas id="crop-canvas" width="'+outW+'" height="'+outH+'"></canvas></div>'+
-   '<div class="photo-crop-tools"><label for="crop-zoom">تكبير الصورة</label><input id="crop-zoom" type="range" min="1" max="3.2" step="0.02" value="1"><div class="photo-crop-actions"><button type="button" id="crop-rotate">'+ic('rotate-cw',18)+' تدوير</button><button type="button" id="crop-reset">'+ic('refresh-ccw',18)+' إعادة ضبط</button></div>'+frameOptions+'</div>'+
+   '<div class="photo-crop-tools"><label for="crop-zoom">تكبير الصورة</label><input id="crop-zoom" type="range" min="1" max="3.2" step="0.02" value="1"><div class="photo-crop-actions"><button type="button" id="crop-rotate">'+ic('rotate-cw',18)+' تدوير</button><button type="button" id="crop-reset">'+ic('refresh-ccw',18)+' إعادة ضبط</button></div>'+frameOptions+'<label class="photo-share-toggle"><input type="checkbox" id="photo-share-feed" checked><span>انشر تحديث الصورة في آخر الأخبار وعلى ملفي الشخصي</span></label><small class="photo-share-note">أزل علامة الاختيار لحفظ الصورة في الملف الشخصي فقط دون نشرها.</small></div>'+
    '<div class="photo-editor-footer"><button type="button" id="crop-cancel">إلغاء</button><button type="button" id="crop-save">حفظ الصورة</button></div>'+
   '</section>';
   const canvas=d.querySelector('#crop-canvas'),ctx=canvas.getContext('2d'),zoomInput=d.querySelector('#crop-zoom'),frameSelect=d.querySelector('#crop-frame');
@@ -1049,13 +1066,25 @@ function openPhotoEditor(field,fileOrUrl){
   });
   const endPointer=e=>{pointers.delete(e.pointerId);lastPoint=pointers.size===1?[...pointers.values()][0]:null;if(pointers.size<2)pinchStart=0};
   canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
-  d.querySelector('#crop-save').onclick=()=>{
-   renderCrop();
-   const output=canvas.toDataURL('image/jpeg',.83);
-   S.me[field]=output;if(isAvatar&&frameSelect)S.me.avatarFrame=frameSelect.value;
-   if(!save()){S.me[field]=oldImage;S.me.avatarFrame=oldFrame;toast('تعذر الحفظ؛ جرّب صورة أصغر');return}
-   close();draw();toast('تم حفظ الصورة بعد القص والضبط');
-  };
+d.querySelector('#crop-save').onclick=()=>{
+    renderCrop();
+    const output=canvas.toDataURL('image/jpeg',.83);
+    const shareUpdate=d.querySelector('#photo-share-feed')?.checked!==false;
+    const oldNextId=S.nid,oldAvatar=S.me.avatar,oldCover=S.me.cover;
+    S.me[field]=output;if(isAvatar&&frameSelect)S.me.avatarFrame=frameSelect.value;
+    let updatePost=null;
+    if(shareUpdate){
+     const label=isAvatar?'الصورة الشخصية':'صورة الغلاف';
+     updatePost={id:S.nid++,u:0,t:'قمت بتحديث '+label,i:0,img:output,imgs:[output],media:[{type:'image',src:output}],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام',profilePhotoUpdate:field};
+     S.posts.unshift(updatePost);
+    }
+    if(!save()){
+     S.me.avatar=oldAvatar;S.me.cover=oldCover;S.me.avatarFrame=oldFrame;S.nid=oldNextId;
+     if(updatePost)S.posts=S.posts.filter(p=>p!==updatePost);
+     toast('تعذر حفظ الصورة أو نشر تحديثها؛ جرّب صورة أصغر أو أزل علامة نشر التحديث');return
+    }
+    close();S.feedMode='latest';draw();toast(shareUpdate?'تم حفظ الصورة ونشر تحديثها في آخر الأخبار':'تم حفظ الصورة في ملفك الشخصي فقط');
+   };
   window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);renderCrop();
  };
  img.onerror=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);toast('تعذر فتح الصورة؛ اختر صورة أخرى')};
@@ -1347,7 +1376,7 @@ function bind(){
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const p=find(b),a=b.dataset.a;
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
-   if(a==='voice'){recordVoiceComment(b,p);return}
+   
   if(a==='edit'){openPostEditor(p);return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
   if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
