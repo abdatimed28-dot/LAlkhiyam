@@ -1555,7 +1555,7 @@ function compressPhoto(file,maxWidth=900,quality=.72){
 function storyArchive(){
  const ids=(S.storyArchive||[]).slice().reverse(),items=ids.map(id=>(S.myStories||[]).find(item=>String(item.id)===String(id))).filter(Boolean);
  return '<div class="feed-title"><b>أرشيف القصص</b><span>قصصك المحفوظة على هذا الجهاز</span></div><div class="c"><p class="mu">يمكنك إعادة فتح قصصك أو إبرازها في ملفك الشخصي.</p><button class="btn" data-id="0" data-story="قصتك">إضافة قصة جديدة</button></div>'+
- (items.length?'<div class="story-archive-grid">'+items.map((item,index)=>'<button type="button" data-story-archive-index="'+index+'"><span class="story-archive-thumb">'+((item.video||item.type==='video')?'<span class="story-video-mark">▶</span><span class="story-archive-video-placeholder">'+ic('video',28)+'</span>':'<img src="'+esc(item.img||'')+'" alt="">')</span><b>'+esc(item.text||'قصة من أرشيفك')+'</b><small>'+esc(item.time||'')+'</small></button>').join('')+'</div>':'<div class="c mu">أرشيف القصص فارغ حالياً.</div>');
+ (items.length?'<div class="story-archive-grid">'+items.map((item,index)=>'<button type="button" data-story-archive-index="'+index+'"><span class="story-archive-thumb">'+((item.video||item.type==='video')?'<span class="story-video-mark">▶</span><span class="story-archive-video-placeholder">'+ic('video',28)+'</span>':'<img src="'+esc(item.img||'')+'" alt="">')+'</span><b>'+esc(item.text||'قصة من أرشيفك')+'</b><small>'+esc(item.time||'')+'</small></button>').join('')+'</div>':'<div class="c mu">أرشيف القصص فارغ حالياً.</div>');
 }
 function openStory(s){
  let currentId=Number(s.dataset.id)||0;
