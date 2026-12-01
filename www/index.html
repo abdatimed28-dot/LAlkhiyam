@@ -1579,7 +1579,7 @@ function openStory(s){
  if(currentId===0&&!S.myStories.some(storyIsActive)&&s.dataset.archive!=='true'){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:S.me.n}}));return}
  const archiveMode=s.dataset.archive==='true';
  const ownStoryList=()=>archiveMode?S.myStories:S.myStories.filter(storyIsActive);
- const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?S.myStories.some(storyIsActive):(STORY_MEDIA[id]||[]).length>0);
+ const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?(archiveMode?S.myStories.length>0:S.myStories.some(storyIsActive)):(STORY_MEDIA[id]||[]).length>0);
  let sequence=storyIds(),sequenceIndex=sequence.indexOf(currentId);
  if(sequenceIndex<0){sequenceIndex=0;currentId=sequence[0]??0}
  let owner=currentId===0?S.me.n:U(currentId).n;
