@@ -715,6 +715,30 @@ body.profile-focus #v .profile-tabs{top:0}
 /* Never reveal the reaction palette on hover/focus; only explicit long-press/tap opens it. */
 #v .rw:hover .rx:not(.open),#v .rw:focus-within .rx:not(.open){display:none!important}
 #v .rx.open{display:grid!important}
+
+/* Alkhiyam reaction UI: clean fixed picker, counts and Facebook-like details tabs. */
+#v .rx{display:none!important;position:fixed!important;left:12px;right:auto;top:auto;bottom:auto;width:min(328px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;min-width:0!important;box-sizing:border-box!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:10px!important;direction:rtl;align-items:stretch;z-index:12001!important;transform:none!important}
+#v .rx.open{display:grid!important}
+#v .rx.open button{width:100%!important;min-width:0!important;max-width:100%!important;min-height:66px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;white-space:normal!important;overflow:hidden!important;line-height:1.25!important;writing-mode:horizontal-tb!important;word-break:normal!important;padding:6px 3px!important;box-sizing:border-box!important}
+#v .rx.open button>span{display:block!important;font-size:23px!important;line-height:1.1!important}
+#v .rx.open button>small{display:block!important;font-size:10px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;max-width:100%;color:inherit}
+#v .post-reaction-breakdown{display:flex;flex-wrap:wrap;gap:7px;min-width:0;align-items:center}
+#v .post-reaction-kind{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
+#v .rw>.post-reaction-total{flex:0 0 auto!important;min-width:30px!important;padding:5px 9px!important;margin-inline-start:4px!important;border-radius:10px!important;font-size:12px!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
+#v .like-action{min-width:32px!important;gap:0!important}
+#v .like-action .like-label{display:none!important}
+#v .reaction-details-sheet{width:min(480px,calc(100vw - 24px));max-height:min(78dvh,700px);overflow:auto;box-sizing:border-box;direction:rtl}
+#v .reaction-details-tabs{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 2px 12px;scrollbar-width:thin}
+#v .reaction-details-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid #d9e1eb;border-radius:999px;padding:8px 11px;background:#f6f8fb;color:#243247;font:inherit;white-space:nowrap}
+#v .reaction-details-tab.active{background:#e7f1ff;color:#0878f5;border-color:#0878f5}
+#v .reaction-details-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;font-size:13px;font-weight:700}
+#v .reaction-members-list{display:flex;flex-direction:column;gap:0}
+#v .reaction-person{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid #e8edf3}
+#v .reaction-person-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:#e7f1ff;color:#0878f5;font-weight:800}
+#v .reaction-person-name{font-weight:700;overflow-wrap:anywhere}
+#v .reaction-details-empty,#v .reaction-details-note{padding:10px 4px;color:#687386;font-size:12px;line-height:1.65}
+@media(max-width:360px){#v .rx.open{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;padding:8px!important}#v .rx.open button{min-height:62px!important}#v .rx.open button>small{font-size:9px!important}}
+
 </style>
 </head>
 <body>
@@ -906,8 +930,8 @@ function post(p){
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
- '<div class="post-stats"><div class="post-reaction-overview"><div class="post-reaction-breakdown">'+entries.map(([kind,count])=>'<button type="button" class="post-reaction-kind" data-a="reaction-details" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+' '+count+'"><span>'+REACTION_ICONS[kind]+'</span><b>'+count+'</b></button>').join('')+'</div>'+(t?'<button type="button" class="post-reaction-total" data-a="reaction-details" aria-label="عرض جميع التفاعلات"><span>👍</span><b>'+t+'</b></button>':'')+'</div><span class="post-stat-meta">'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
- '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol">👍</span><span class="like-label">'+(p.my||'أعجبني')+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'"><span>'+REACTION_ICONS[r]+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
+ '<div class="post-stats"><div class="post-reaction-breakdown">'+entries.map(([kind,count])=>'<button type="button" class="post-reaction-kind" data-a="reaction-details" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+' '+count+'"><span>'+REACTION_ICONS[kind]+'</span><b>'+count+'</b></button>').join('')+'</div><span class="post-stat-meta">'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
+ '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="أعجبني" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol">👍</span></button><button type="button" class="post-reaction-total" data-a="reaction-details" data-r="all" aria-label="عرض جميع التفاعلات" title="عرض التفاعلات">'+t+'</button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'"><span>'+REACTION_ICONS[r]+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button><button type="button" data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',18,sv)+'</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>'<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>').join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
@@ -1285,20 +1309,74 @@ function openStory(s){
 }
 function draw(){if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');nav();const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live};const render=views[S.tab]||home;$('#v').innerHTML=render();theme();bind();window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}}
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
-function react(p,r){p.rx=p.rx||{};if(p.my){p.rx[p.my]=Math.max(0,(Number(p.rx[p.my])||0)-1);if(!p.rx[p.my])delete p.rx[p.my]}
- if(p.my===r)p.my=null;else{p.my=r;p.rx[r]=(Number(p.rx[r])||0)+1;window._pop=p.id}save();draw()}
+function react(p,r){
+ if(window._closeReactionMenu)window._closeReactionMenu();
+ p.rx=p.rx||{};p.reactionUsers=p.reactionUsers||{};
+ if(p.my){
+  const previous=p.my;
+  p.rx[previous]=Math.max(0,(Number(p.rx[previous])||0)-1);
+  if(!p.rx[previous])delete p.rx[previous];
+  if(Array.isArray(p.reactionUsers[previous])){
+   p.reactionUsers[previous]=p.reactionUsers[previous].filter(user=>String(user.id)!=='0');
+   if(!p.reactionUsers[previous].length)delete p.reactionUsers[previous];
+  }
+ }
+ if(p.my===r)p.my=null;
+ else{
+  p.my=r;p.rx[r]=(Number(p.rx[r])||0)+1;
+  const owners=Array.isArray(p.reactionUsers[r])?p.reactionUsers[r]:[];
+  const mine={id:0,name:String(S.me.n||'أنا')};
+  const mineIndex=owners.findIndex(user=>String(user.id)==='0');
+  if(mineIndex>=0)owners[mineIndex]=mine;else owners.push(mine);
+  p.reactionUsers[r]=owners;window._pop=p.id;
+ }
+ save();draw();
+}
 function openReactionDetails(p){
  const total=tot(p);
  if(!total){toast('لا توجد تفاعلات على هذا المنشور بعد');return}
+ let selected=window._requestedReactionKind||'all';
+ window._requestedReactionKind='all';
+ const countFor=kind=>kind==='all'?total:Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0));
+ const usersFor=kind=>(Array.isArray(p.reactionUsers&&p.reactionUsers[kind])?p.reactionUsers[kind]:[])
+  .filter(user=>user&&String(user.name||'').trim())
+  .map(user=>({id:String(user.id??user.name),name:String(user.name).trim()}));
+ const allUsers=()=>{
+  const seen=new Set();
+  return REX.flatMap(kind=>usersFor(kind)).filter(user=>{
+   if(seen.has(user.id))return false;seen.add(user.id);return true;
+  });
+ };
  const overlay=document.createElement('div');
  overlay.className='reaction-details-overlay';
- const rows=REX.map(kind=>'<div class="reaction-detail-row '+((Number(p.rx&&p.rx[kind])||0)>0?'has-reactions':'')+'"><span class="reaction-detail-icon">'+REACTION_ICONS[kind]+'</span><span class="reaction-detail-name">'+kind+'</span><b class="reaction-detail-count">'+(Math.max(0,Number(p.rx&&p.rx[kind])||0))+'</b></div>').join('');
- overlay.innerHTML='<section class="reaction-details-sheet" role="dialog" aria-modal="true" aria-label="تفاصيل التفاعلات"><header class="reaction-details-header"><div><b>التفاعلات على المنشور</b><small>'+total+' تفاعل</small></div><button type="button" class="reaction-details-close" aria-label="إغلاق">×</button></header><div class="reaction-details-total"><span>👍</span><b>'+total+'</b><small>إجمالي التفاعلات</small></div><div class="reaction-details-list">'+rows+'</div><p class="reaction-details-note">الأعداد المعروضة حسب نوع التفاعل. عرض أسماء جميع المتفاعلين يتطلب ربط حسابات الأعضاء بخادم موحّد.</p></section>';
- const close=()=>{if(window._activeOverlayClose===close)window._activeOverlayClose=null;overlay.remove()};
- overlay.querySelector('.reaction-details-close').onclick=close;
- overlay.onclick=e=>{if(e.target===overlay)close()};
+ const close=()=>{
+  if(window._activeOverlayClose===close)window._activeOverlayClose=null;
+  document.removeEventListener('keydown',onKey);
+  overlay.remove();
+ };
+ const onKey=event=>{if(event.key==='Escape')close()};
+ const render=()=>{
+  const tabs=[['all','الكل','👍',total],...REX.map(kind=>[kind,kind,REACTION_ICONS[kind],countFor(kind)]).filter(item=>item[3]>0)];
+  if(selected!=='all'&&!tabs.some(item=>item[0]===selected))selected='all';
+  const count=countFor(selected),members=selected==='all'?allUsers():usersFor(selected);
+  const missing=Math.max(0,count-members.length);
+  const tabMarkup=tabs.map(([key,label,icon,value])=>'<button type="button" class="reaction-details-tab '+(selected===key?'active':'')+'" data-reaction-tab="'+esc(key)+'" aria-pressed="'+(selected===key?'true':'false')+'"><span>'+icon+'</span><span>'+esc(label)+'</span><b>'+value+'</b></button>').join('');
+  const memberMarkup=members.map(user=>{
+   const initial=esc((user.name.trim()[0]||'ع').toUpperCase());
+   return '<div class="reaction-person"><span class="reaction-person-avatar">'+initial+'</span><span class="reaction-person-name">'+esc(user.name)+'</span></div>';
+  }).join('');
+  let note='';
+  if(missing>0)note='<p class="reaction-details-note">هناك '+missing+' تفاعل محفوظ كعدد فقط، ولا يتوفر اسم صاحبه في البيانات الحالية.</p>';
+  else if(!members.length)note='<p class="reaction-details-note">لا تتوفر أسماء المتفاعلين لهذا النوع في البيانات الحالية.</p>';
+  overlay.innerHTML='<section class="reaction-details-sheet" role="dialog" aria-modal="true" aria-label="تفاصيل التفاعلات"><header class="reaction-details-header"><div><b>التفاعلات على المنشور</b><small>'+total+' تفاعل</small></div><button type="button" class="reaction-details-close" aria-label="إغلاق">×</button></header><div class="reaction-details-tabs">'+tabMarkup+'</div><div class="reaction-details-members"><div class="reaction-details-section-title">'+(selected==='all'?'الأشخاص الذين تفاعلوا':'الأشخاص الذين اختاروا '+esc(selected))+' <b>'+count+'</b></div><div class="reaction-members-list">'+memberMarkup+'</div>'+note+'</div></section>';
+  overlay.querySelector('.reaction-details-close').onclick=close;
+  overlay.querySelectorAll('[data-reaction-tab]').forEach(tab=>tab.onclick=()=>{selected=tab.dataset.reactionTab;render()});
+ };
+ overlay.onclick=event=>{if(event.target===overlay)close()};
  window._activeOverlayClose=close;
+ document.addEventListener('keydown',onKey);
  document.body.append(overlay);
+ render();
 }
 function stopLivePreview(){
  if(window._liveStream){window._liveStream.getTracks().forEach(t=>t.stop());window._liveStream=null}
@@ -1461,11 +1539,11 @@ function bind(){
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
    
   if(a==='edit'){openPostEditor(p);return}
-  if(a==='reaction-details'){openReactionDetails(p);return}
+  if(a==='reaction-details'){window._requestedReactionKind=b.dataset.r||'all';openReactionDetails(p);return}
   if(a==='more'){const box=b.closest('.post-more');const wasOpen=box&&box.classList.contains('open');v.querySelectorAll('.post-more.open').forEach(x=>x.classList.remove('open'));if(box&&!wasOpen)box.classList.add('open');return}
   if(a==='hide'||a==='notinterested'){if(!S.hiddenPosts.includes(p.id))S.hiddenPosts.push(p.id);save();toast(a==='hide'?'تم إخفاء المنشور':'سنقلل عرض منشورات مشابهة');draw()}
   else if(a==='report'){if(!S.reportedPosts.includes(p.id))S.reportedPosts.push(p.id);save();toast('تم تسجيل البلاغ للمراجعة');draw()}
-  else if(a==='like')react(p,p.my||'أعجبني');
+  else if(a==='like')react(p,'أعجبني');
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const i=S.saved.indexOf(p.id);i<0?S.saved.push(p.id):S.saved.splice(i,1);save();draw()}
   else if(a==='sh'){p.sh++;S.posts.unshift({id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience});S.feedMode='latest';save();toast('تمت المشاركة على صفحتك');draw()}
@@ -1474,30 +1552,46 @@ function bind(){
   else if(a==='copy'){const text=p.t||'';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('تم نسخ نص المنشور')).catch(()=>prompt('انسخ نص المنشور:',text));else prompt('انسخ نص المنشور:',text)}
    else if(a==='del'&&confirm('حذف هذا المنشور؟')){S.posts=S.posts.filter(x=>x!==p);save();draw()}
  });
- // Touch and hold the Like control to open the Facebook-style reaction palette.
+ // Keep the touch-and-hold reaction palette fixed inside the phone viewport.
+ const openReactionMenu=button=>{
+  if(window._closeReactionMenu)window._closeReactionMenu();
+  const menu=button.closest('.rw')?.querySelector('.rx');if(!menu)return;
+  menu.classList.add('open');
+  menu.style.position='fixed';menu.style.width=Math.min(328,window.innerWidth-24)+'px';
+  menu.style.maxWidth='calc(100vw - 24px)';menu.style.left='12px';menu.style.right='auto';menu.style.top='12px';menu.style.bottom='auto';menu.style.transform='none';
+  const rect=button.getBoundingClientRect(),box=menu.getBoundingClientRect();
+  const width=Math.min(328,window.innerWidth-24),height=box.height||150;
+  const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left+rect.width/2-width/2));
+  const top=rect.top>=height+16?rect.top-height-8:Math.min(Math.max(10,window.innerHeight-height-10),rect.bottom+8);
+  menu.style.left=left+'px';menu.style.top=top+'px';button.setAttribute('aria-expanded','true');
+  const close=()=>{
+   menu.classList.remove('open');
+   ['position','width','maxWidth','left','right','top','bottom','transform'].forEach(key=>menu.style[key]='');
+   button.setAttribute('aria-expanded','false');
+   document.removeEventListener('pointerdown',dismiss,true);document.removeEventListener('keydown',escape);
+   window.removeEventListener('resize',close);window.removeEventListener('scroll',close,true);
+   if(window._closeReactionMenu===close)window._closeReactionMenu=null;
+  };
+  const dismiss=event=>{if(menu.contains(event.target)||button.contains(event.target))return;close()};
+  const escape=event=>{if(event.key==='Escape')close()};
+  window._closeReactionMenu=close;
+  document.addEventListener('pointerdown',dismiss,true);document.addEventListener('keydown',escape);
+  window.addEventListener('resize',close,{once:true});window.addEventListener('scroll',close,true);
+ };
  v.querySelectorAll('article[data-p] .like-action').forEach(button=>{
   let holdTimer=0,longPressed=false;
   const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=0}};
   button.addEventListener('pointerdown',event=>{
    if(event.pointerType==='mouse')return;
    clearHold();longPressed=false;
-   holdTimer=setTimeout(()=>{
-    holdTimer=0;longPressed=true;
-    const menu=button.closest('.rw')?.querySelector('.rx');
-    if(menu){menu.classList.add('open');button.setAttribute('aria-expanded','true')}
-    try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
-   },430);
+   holdTimer=setTimeout(()=>{holdTimer=0;longPressed=true;openReactionMenu(button);try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}},430);
   },{passive:true});
   ['pointerup','pointercancel','pointerleave'].forEach(type=>button.addEventListener(type,clearHold,{passive:true}));
   button.addEventListener('click',event=>{
    if(longPressed){event.preventDefault();event.stopImmediatePropagation();longPressed=false}
    else button.setAttribute('aria-expanded','false');
   },true);
-  button.addEventListener('contextmenu',event=>{
-   event.preventDefault();
-   const menu=button.closest('.rw')?.querySelector('.rx');
-   if(menu){menu.classList.add('open');button.setAttribute('aria-expanded','true')}
-  });
+  button.addEventListener('contextmenu',event=>{event.preventDefault();openReactionMenu(button)});
  });
  v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.nextElementSibling.click()});

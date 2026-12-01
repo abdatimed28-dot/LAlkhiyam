@@ -124,8 +124,10 @@ jobs:
                   icon_bytes = base64.b64decode(encoded_icon, validate=True)
               except Exception as exc:
                   raise SystemExit(f"ERROR: Official app icon source could not be decoded: {exc}")
-              if icon_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
-                  raise SystemExit("ERROR: Official app icon source is not a PNG.")
+              is_png = icon_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+              is_webp = icon_bytes[:4] == b"RIFF" and icon_bytes[8:12] == b"WEBP"
+              if not (is_png or is_webp):
+                  raise SystemExit("ERROR: Official app icon source must be PNG or WebP.") 
               from PIL import Image
               try:
                   with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
@@ -139,9 +141,6 @@ jobs:
                   raise SystemExit(f"ERROR: Official app icon failed image validation: {exc}")
               Path("assets/icon-foreground.png").write_bytes(Path("assets/icon-only.png").read_bytes())
               Image.new("RGB", (1024, 1024), (8, 123, 234)).save("assets/icon-background.png", format="PNG", optimize=True)
-              for part in source_parts:
-                  part.unlink()
-              source_dir.rmdir()
               print("Installed and verified the user's official Alkhiyam image as the 1024x1024 launcher icon and adaptive foreground.")
           config = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           expected = {
