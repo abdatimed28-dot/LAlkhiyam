@@ -1002,7 +1002,7 @@ if(!S.privacy||typeof S.privacy!=='object'||Array.isArray(S.privacy))S.privacy={
 S.privacy=Object.assign({defaultAudience:'عام',storyAudience:'الأصدقاء',profileAudience:'عام',friendsAudience:'الأصدقاء',allowMessages:true,tagReview:true,timelineReview:true},S.privacy);
 const validAudiences=['عام','الأصدقاء','أنا فقط'];
 for(const key of ['defaultAudience','storyAudience','profileAudience','friendsAudience'])if(!validAudiences.includes(S.privacy[key]))S.privacy[key]=key==='storyAudience'?'الأصدقاء':'عام';
-for(const key of ['allowMessages','tagReview','timelineReview'])S.privacy[key]=S.privacy[key]!==false;
+for(const key of ['allowMessages','tagReview','timelineReview'])S.privacy[key]=!(S.privacy[key]===false||S.privacy[key]===0||S.privacy[key]==='false'||S.privacy[key]==='0');
 if(typeof S.previewProfile!=='boolean')S.previewProfile=false;
 
 /* Realistic sample content and persistent local feature settings */
@@ -1123,7 +1123,7 @@ function go(t,options={}){
  else if(window._pageStack[window._pageStack.length-1]!==t)window._pageStack.push(t);
  if(window._pageStack.length>24)window._pageStack=window._pageStack.slice(-24);
  S.tab=t;
- if(t==='notifs')S.notifs.forEach(n=>n.r=1);
+ 
  save();draw();
  const view=$('#v');if(view&&view.animate)view.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
  window.scrollTo({top:0,behavior:'auto'});
