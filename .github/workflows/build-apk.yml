@@ -580,6 +580,7 @@ jobs:
             throw new Error("Clear-all did not empty the notification center.");
           }
           vm.runInContext('S.notifs.push({t:"إشعار اختبار",r:false})', context);
+          vm.runInContext("save()", context);
           const reactionBefore = vm.runInContext('JSON.stringify(S.posts.find(p => p.id === 10))', context);
           context.localStorage.setItem = () => { throw new Error("simulated quota exceeded"); };
           const quotaSaveResult = vm.runInContext('(()=>{S.saved.push("quota-rollback-probe");return save()})()', context);
@@ -601,7 +602,7 @@ jobs:
           if (reactionBefore !== reactionAfter) {
             throw new Error("A reaction that cannot be saved must be rolled back in memory.");
           }
-          const rollbackResult = vm.runInContext('(()=>{const p=S.posts.find(x=>x.id===10),n=p.c.length;p.c.push({id:"temp",u:0,t:"test"});const ok=persistOrRollback(()=>{p.c.pop()});return {ok,length:p.c.length,before:n}})()', context);
+          const rollbackResult = vm.runInContext('(()=>{const p=S.posts.find(x=>x.id===10),n=p.c.length,id=p.id;p.c.push({id:"temp",u:0,t:"test"});const ok=persistOrRollback(()=>{});const restored=S.posts.find(x=>x.id===id);return {ok,length:restored.c.length,before:n}})()', context);
           if (rollbackResult.ok || rollbackResult.length !== rollbackResult.before) {
             throw new Error("Failed comment persistence must restore the previous comment list.");
           }
