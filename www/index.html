@@ -1654,10 +1654,10 @@ function openStory(s){
   d.querySelector('.story-close').onclick=close;
   d.querySelectorAll('[data-story-react]').forEach(button=>button.onclick=()=>{
    const key=String(currentId)+':'+String(item.id||index),r=button.dataset.storyReact;
+   const oldReaction=S.storyReactions[key]?JSON.parse(JSON.stringify(S.storyReactions[key])):null;
    const data=S.storyReactions[key]||{counts:{},mine:null};data.counts=data.counts||{};
    if(data.mine){data.counts[data.mine]=(data.counts[data.mine]||0)-1;if(data.counts[data.mine]<=0)delete data.counts[data.mine]}
    if(data.mine===r)data.mine=null;else{data.mine=r;data.counts[r]=(data.counts[r]||0)+1}
-   const oldReaction=S.storyReactions[key]?JSON.parse(JSON.stringify(S.storyReactions[key])):null;
    S.storyReactions[key]=data;
    if(!save()){if(oldReaction)S.storyReactions[key]=oldReaction;else delete S.storyReactions[key];toast('تعذر حفظ تفاعل القصة؛ لم يُعتمد التغيير.');render();return}
    render();
