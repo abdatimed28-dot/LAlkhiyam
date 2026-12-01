@@ -1161,6 +1161,11 @@ body.profile-focus #v .profile-tabs{top:0}
 #v .c{width:auto;max-width:calc(100% - 24px);min-width:0}
 @media(max-width:380px){#v .c{width:auto;max-width:calc(100% - 18px)}}
 
+
+/* Keep profile section tabs below the sticky brand header on every device */
+#v .profile-tabs{top:calc(env(safe-area-inset-top,0px) + 116px)}
+@media(max-width:380px){#v .profile-tabs{top:calc(env(safe-area-inset-top,0px) + 112px)}}
+
 </style>
 </head>
 <body>
