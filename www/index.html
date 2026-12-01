@@ -1672,7 +1672,7 @@ function commentMarkup(p,comment,depth=0){
  '<div class="cm"><b style="font-weight:600">'+esc(U(comment.u).n)+'</b>'+(comment.t?' <span>'+esc(comment.t)+'</span>':'')+(comment.createdAt?'<small class="comment-time">'+postAge(comment)+'</small>':'')+'</div>'+voice+actions+replies+hiddenNote+'</div>';
 }
 function post(p){
- const mine=p.u===0,u=U(p.u),sv=S.saved.includes(p.id),t=tot(p),entries=reactionEntries(p);
+ const mine=p.u===0,u=U(p.u),sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p);
  const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
  const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
   const type=typeof item==='string'?'image':(item&&item.type)||'image';
@@ -1709,6 +1709,7 @@ function home(){const q=(window._q||'').trim();
  if(S.feedMode==='groups')ps=ps.filter(p=>p.groupId&&S.joinedGroups.includes(Number(p.groupId)));
  if(S.activeGroup&&S.feedMode==='groups')ps=ps.filter(p=>Number(p.groupId)===Number(S.activeGroup));
  if(S.activePage&&S.feedMode==='pages')ps=ps.filter(p=>Number(p.pageId)===Number(S.activePage));
+ ps.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const groupDestinations=GROUPS.concat(S.myGroups||[]).filter(g=>S.joinedGroups.includes(Number(g.id)));
  const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
@@ -1799,7 +1800,7 @@ function menu(){
  return `<div class="feed-title"><b>المزيد</b><span>كل الخيام في مكان واحد</span></div><div class="hub-grid">${items.map(([k,i,t,d])=>`<button class="hub-tile" data-t="${k}"><span class="hub-ico">${ic(i,22)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><div class="c"><h3>مركز المساعدة والسلامة</h3><p class="mu">تجد هنا أدوات التحكم في الخصوصية، وإدارة التوصيات، والإبلاغ عن المحتوى. هذه نسخة تجريبية محلية.</p><button class="btn g" data-t="settings">فتح الإعدادات</button></div>`;
 }
 function saved(){
- const posts=S.posts.filter(p=>S.saved.includes(p.id));
+ const posts=S.posts.filter(p=>S.saved.some(id=>String(id)===String(p.id))).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.some(id=>String(id)===String(x.id)));
  return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
 }
@@ -2051,6 +2052,7 @@ function feeds(){
  if(filter==='groups')list=list.filter(p=>p.groupId&&S.joinedGroups.includes(Number(p.groupId)));
  if(filter==='groups'&&S.activeGroup)list=list.filter(p=>Number(p.groupId)===Number(S.activeGroup));
  if(filter==='pages'&&S.activePage)list=list.filter(p=>Number(p.pageId)===Number(S.activePage));
+ list.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const group=filter==='groups'&&S.activeGroup?GROUPS.concat(S.myGroups||[]).find(x=>Number(x.id)===Number(S.activeGroup)):null;
  const page=filter==='pages'&&S.activePage?PAGES.concat(S.myPages||[]).find(x=>Number(x.id)===Number(S.activePage)):null;
  const heading=group?'منشورات مجموعة: '+esc(group.n):page?'منشورات صفحة: '+esc(page.n):'الموجز';
@@ -2316,7 +2318,7 @@ function profile(){
  if(profileId!==0&&S.blockedUsers.includes(profileId))return '<div class="c profile-blocked"><h3>هذا الملف غير متاح</h3><p class="mu">لقد حظرت هذا الحساب على هذا الجهاز.</p><button class="btn g" data-unblock-profile="'+profileId+'">إلغاء الحظر</button></div>';
  const profileCover=safeImageSrc(profileData.cover||'');
  const allMemberPosts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&((Number(p.u)===profileId)||(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)))&&!S.blockedUsers.includes(Number(p.u)));
- const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(Number(p.u),p.audience||'عام',Number(p.u)===0&&isMine)&&!(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)&&((S.privacy.timelineReview&&!p.timelineApproved)||p.timelineHidden)));
+ const memberPosts=allMemberPosts.filter(p=>canSeeProfileAudience(Number(p.u),p.audience||'عام',Number(p.u)===0&&isMine)&&!(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)&&((S.privacy.timelineReview&&!p.timelineApproved)||p.timelineHidden))).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const photos=profilePhotoSources(profileId);
  const featured=(profileData.featuredPhotos||[]).filter(src=>photos.includes(src)).slice(0,5);
  const active=S.profileSection||'posts';let content='';
