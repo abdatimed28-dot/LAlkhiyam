@@ -1827,32 +1827,61 @@ function canSeeProfileAudience(ownerId,audience,isMine){
  if(audience==='الأصدقاء')return ownerId!==0&&S.friends.includes(Number(ownerId));
  return true;
 }
+
+function profileCompletionData(){
+ const checks=[
+  {key:'name',label:'الاسم الظاهر',done:!!String(S.me.n||'').trim()},
+  {key:'avatar',label:'الصورة الشخصية',done:!!S.me.avatar},
+  {key:'cover',label:'صورة الغلاف',done:!!S.me.cover},
+  {key:'bio',label:'النبذة الشخصية',done:!!String(S.me.bio||'').trim()},
+  {key:'city',label:'المدينة الحالية',done:!!String(S.me.city||'').trim()},
+  {key:'work',label:'العمل',done:!!String(S.me.work||'').trim()},
+  {key:'education',label:'التعليم',done:!!String(S.me.education||'').trim()},
+  {key:'hobbies',label:'الهوايات والاهتمامات',done:!!String(S.me.hobbies||'').trim()},
+  {key:'username',label:'اسم المستخدم',done:!!String(S.me.username||'').trim()}
+ ];
+ const completed=checks.filter(item=>item.done).length;
+ return {checks,completed,total:checks.length,percent:Math.round(completed/checks.length*100),missing:checks.filter(item=>!item.done)};
+}
 function openProfileEditor(){
  const d=document.createElement('div');d.className='profile-editor-overlay';
  const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
- const fieldMarkup=PROFILE_FIELDS.map(field=>{
+ const groups=[
+  {title:'المعلومات الشخصية',description:'المعلومات الأساسية التي تساعد الناس على التعرف عليك',keys:['bio','city','hometown','birthday','relationship']},
+  {title:'العمل والتعليم',description:'أضف خبراتك ودراستك باختصار',keys:['work','education']},
+  {title:'الاهتمامات والروابط',description:'شارك اهتماماتك ورابط موقعك إن وجد',keys:['hobbies','website']}
+ ];
+ const makeField=field=>{
   const value=String(S.me[field.key]||'');
-  const audience=S.me.profileVisibility[field.key]||'عام';
+  const audience=(S.me.profileVisibility||{})[field.key]||'عام';
+  const id='profile-field-'+field.key;
   let control='';
-  if(field.type==='textarea')control='<textarea data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3">'+esc(value)+'</textarea>';
+  if(field.type==='textarea')control='<textarea id="'+id+'" data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3" placeholder="'+(field.key==='bio'?'اكتب نبذة قصيرة وواضحة عن نفسك...':field.label)+'">'+esc(value)+'</textarea>';
   else if(field.type==='relationship'){
    const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
-   control='<select data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+esc(option||'اختر الحالة')+'</option>').join('')+'</select>';
-  }else control='<input data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'">';
-  return '<div class="profile-edit-field"><div class="profile-edit-label"><label>'+field.label+'</label><select data-profile-audience="'+field.key+'" aria-label="من يرى '+field.label+'"><option value="عام" '+(audience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(audience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(audience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+control+'</div>';
- }).join('');
- const photoMarkup=photos.length?'<div class="profile-feature-picker">'+photos.map((src,index)=>'<label class="profile-feature-choice"><input type="checkbox" data-featured-index="'+index+'" '+(featured.includes(src)?'checked':'')+'><img src="'+esc(src)+'" alt="صورة من منشوراتك"><span>اختيار</span></label>').join('')+'</div>':'<p class="mu">انشر صوراً أولاً لتختار منها صوراً مميزة.</p>';
- d.innerHTML='<button class="profile-editor-backdrop" type="button" aria-label="إغلاق"></button><section class="profile-editor-sheet" role="dialog" aria-modal="true" aria-label="تعديل الملف الشخصي">'+
-  '<header class="profile-editor-head"><div><b>تعديل الملف الشخصي</b><small>حدّث معلوماتك واختر من يستطيع رؤيتها</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
-  '<div class="profile-editor-body"><div class="profile-edit-field"><label>الاسم الظاهر</label><input data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اسمك على الخيام"></div>'+
-  '<div class="profile-edit-field"><label>اسم المستخدم</label><input data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="مثال: abdatimed"></div>'+
-  fieldMarkup+
-  '<div class="profile-edit-featured"><div><b>صور مميزة</b><small>اختر حتى خمس صور لتظهر أعلى ملفك الشخصي</small></div>'+photoMarkup+'</div>'+
-  '<label class="profile-edit-share"><input type="checkbox" id="profile-edit-share"><span>انشر إشعاراً في آخر الأخبار بأنني حدّثت ملفي الشخصي</span></label>'+
-  '</div><footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer></section>';
+   control='<select id="'+id+'" data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+(option?esc(option):'اختر الحالة الاجتماعية')+'</option>').join('')+'</select>';
+  }else control='<input id="'+id+'" data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'" placeholder="'+(field.key==='city'?'مثلاً: نواكشوط':field.key==='work'?'المسمى الوظيفي أو جهة العمل':field.key==='education'?'المؤسسة أو مجال الدراسة':field.key==='website'?'https://example.com':field.label)+'">';
+  return '<div class="profile-edit-field"><div class="profile-edit-label"><label for="'+id+'">'+esc(field.label)+'</label><label class="profile-field-audience"><span>الظهور</span><select data-profile-audience="'+field.key+'" aria-label="من يستطيع رؤية '+esc(field.label)+'"><option value="عام" '+(audience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(audience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(audience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></label></div>'+control+'</div>';
+ };
+ const fieldMarkup=groups.map(group=>'<section class="profile-edit-section"><div class="profile-edit-section-head"><b>'+group.title+'</b><small>'+group.description+'</small></div>'+group.keys.map(key=>PROFILE_FIELDS.find(field=>field.key===key)).filter(Boolean).map(makeField).join('')+'</section>').join('');
+ const completion=profileCompletionData();
+ const photoMarkup=photos.length?'<div class="profile-feature-picker">'+photos.map((src,index)=>'<label class="profile-feature-choice"><input type="checkbox" data-featured-index="'+index+'" '+(featured.includes(src)?'checked':'')+'><img src="'+esc(src)+'" alt="صورة من منشوراتك"><span>اختيار الصورة</span></label>').join('')+'</div>':'<div class="profile-empty-featured">انشر صوراً في ملفك أولاً، ثم اختر منها صوراً مميزة.</div>';
+ d.innerHTML='<div class="profile-editor-backdrop" data-profile-editor-close></div><section class="profile-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title">'+
+  '<header class="profile-editor-head"><div><b id="profile-editor-title">تعديل الملف الشخصي</b><small>رتّب معلوماتك وحدد خصوصية كل معلومة</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
+  '<div class="profile-editor-body">'+
+   '<section class="profile-edit-section profile-edit-identity"><div class="profile-edit-section-head"><b>الهوية على الخيام</b><small>هذه المعلومات تظهر في مقدمة ملفك الشخصي</small></div>'+
+    '<div class="profile-edit-field"><label for="profile-display-name">الاسم الظاهر</label><input id="profile-display-name" data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اكتب اسمك الذي يعرفك به الناس"></div>'+
+    '<div class="profile-edit-field"><label for="profile-username">اسم المستخدم</label><div class="profile-username-input"><span>@</span><input id="profile-username" data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="اسم قصير بالإنجليزية"></div><small class="profile-field-help">استخدم الحروف الإنجليزية والأرقام والنقطة أو الشرطة السفلية.</small></div>'+
+   '</section>'+
+   fieldMarkup+
+   '<section class="profile-edit-section profile-edit-featured"><div class="profile-edit-section-head"><b>الصور المميزة</b><small>اختر حتى خمس صور لتظهر في بداية ملفك الشخصي</small></div>'+photoMarkup+'</section>'+
+   '<label class="profile-edit-share"><input type="checkbox" id="profile-edit-share"><span><b>مشاركة تحديث الملف</b><small>انشر إشعاراً في آخر الأخبار عند تغيير معلوماتك</small></span></label>'+
+   '<div class="profile-editor-privacy-note"><span>🔒</span><span>تحكم في ظهور كل معلومة من قائمة «الظهور». اختيار «أنا فقط» يخفيها عن بقية الأعضاء.</span></div>'+
+  '</div>'+
+  '<footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer>'+
+ '</section>';
  const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
  const onKey=e=>{if(e.key==='Escape')close()};
- d.querySelector('.profile-editor-backdrop').onclick=close;
  d.querySelectorAll('[data-profile-editor-close]').forEach(button=>button.onclick=close);
  d.querySelectorAll('[data-featured-index]').forEach(input=>input.onchange=()=>{
   const checked=d.querySelectorAll('[data-featured-index]:checked');
@@ -1860,16 +1889,19 @@ function openProfileEditor(){
  });
  d.querySelector('#profile-editor-save').onclick=()=>{
   const name=d.querySelector('[data-profile-name]').value.trim();
-  if(!name){toast('اكتب اسمك أولاً');return}
+  if(!name){toast('اكتب اسمك الظاهر أولاً');d.querySelector('[data-profile-name]').focus();return}
+  const usernameRaw=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'');
+  const username=usernameRaw.replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
+  if(usernameRaw&&username.length<3){toast('اسم المستخدم يجب أن يحتوي على ثلاثة أحرف أو أكثر');d.querySelector('#profile-username').focus();return}
   const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid;
   const oldSignature=JSON.stringify({n:S.me.n,username:S.me.username,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
   S.me.n=name.slice(0,30);
-  S.me.username=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
+  S.me.username=username;
+  S.me.profileVisibility=S.me.profileVisibility||{};
   PROFILE_FIELDS.forEach(field=>{
    const input=d.querySelector('[data-profile-field="'+field.key+'"]');
    const audience=d.querySelector('[data-profile-audience="'+field.key+'"]');
-   const next=input?input.value.trim().slice(0,field.max):'';
-   S.me[field.key]=next;
+   S.me[field.key]=input?input.value.trim().slice(0,field.max):'';
    S.me.profileVisibility[field.key]=audience?audience.value:'عام';
   });
   S.me.bio=S.me.bio||'';
@@ -1888,9 +1920,10 @@ function openProfileEditor(){
   }
   S.previewProfile=false;close();draw();toast('تم تحديث ملفك الشخصي بنجاح');
  };
- window._activeOverlayClose=close;document.addEventListener('keydown',onKey);document.body.append(d);
+ window._activeOverlayClose=close;document.addEventListener('keydown',onKey);
  setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
 }
+
 function profile(){
  const profileId=Number(S.profileViewId)||0,preview=profileId===0&&S.previewProfile,isMine=profileId===0&&!preview;
  const person=profileId===0?S.me:U(profileId);
