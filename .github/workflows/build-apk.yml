@@ -607,8 +607,8 @@ jobs:
                   raise SystemExit(f"ERROR: Header artwork must be a wide high-resolution WebP; found {image.format} {image.size}.")
           if ('id="launch-splash"' not in html or
               'assets/alkhiyam-welcome-ar.png' not in html or
-              "APP_LANG==='fr'?'alkhiyam-welcome-fr.png'" not in html or
-              "APP_LANG==='en'?'alkhiyam-welcome-en.png'" not in html or
+              "APP_LANG==='fr'?'alkhiyam-welcome-fr.png':APP_LANG==='en'?'alkhiyam-welcome-en.png':'alkhiyam-welcome-ar.png'" not in html or
+              "alkhiyam-welcome-ar.webp" in html or
               "launchScreen.addEventListener('click',enterApp" not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
               "4500" not in html):
