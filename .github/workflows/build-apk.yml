@@ -428,6 +428,27 @@ jobs:
               "profile-editor-privacy-note" not in html or
               "profile-complete-open" not in html):
               raise SystemExit("ERROR: Profile completion and the grouped profile editor must remain available.")
+          if ("function paginatedPosts(items,key,emptyMarkup)" not in html or
+              "const POST_PAGE_SIZE=12;" not in html or
+              "data-post-more" not in html or
+              "window._postLimits[key]=Math.min(5000,current+POST_PAGE_SIZE)" not in html):
+              raise SystemExit("ERROR: Large post lists must be paginated and expose a working load-more control.")
+          if ("safeSrc(x.img)||safeSrc(DEMO_PHOTOS.market)" in html or
+              "const photoMarkup=photoSrc?'<img" not in html or
+              "market-image-placeholder" not in html or
+              "let imageData='';" not in html):
+              raise SystemExit("ERROR: Marketplace listings without photos must not inherit unrelated sample imagery.")
+          if ("const resetPhotoChoice=()=>{" not in html or
+              "if(!file.type.startsWith('image/')){resetPhotoChoice();" not in html or
+              "if(file.size>8*1024*1024){resetPhotoChoice();" not in html):
+              raise SystemExit("ERROR: Invalid replacement photos must clear the previous selection and preview.")
+          market_editor_start = html.index("function openMarketListingForm()")
+          market_editor_end = html.index("\\nfunction reels()", market_editor_start)
+          market_editor = html[market_editor_start:market_editor_end]
+          if ("const previousFocus=document.activeElement;" not in market_editor or
+              "if(event.key==='Tab')" not in market_editor or
+              "previousFocus.isConnected" not in market_editor):
+              raise SystemExit("ERROR: The marketplace dialog must trap focus and restore the invoking control on close.")
           profile_editor_start = html.index("function openProfileEditor()")
           profile_editor_end = html.index("\nfunction profile()", profile_editor_start)
           profile_editor = html[profile_editor_start:profile_editor_end]
@@ -525,6 +546,14 @@ jobs:
           if (!Number.isFinite(completion.percent) || completion.percent < 0 || completion.percent > 100 ||
               completion.completed + completion.missing.length !== completion.total) {
             throw new Error("Profile completion percentage and missing-field counts are inconsistent.");
+          }
+          const pagination = vm.runInContext('(()=>{const base=S.posts.find(p=>p.id===10);const items=Array.from({length:30},(_,i)=>({...base,id:"page-"+i,t:"عنصر "+i,c:[],rx:{},my:null}));window._postLimits={};const first=paginatedPosts(items,"runtime-probe");const firstCount=(first.match(/class="c post-card"/g)||[]).length;const hasMore=first.includes("data-post-more=\\"runtime-probe\\"");window._postLimits["runtime-probe"]=24;const next=paginatedPosts(items,"runtime-probe");const nextCount=(next.match(/class="c post-card"/g)||[]).length;window._postLimits={};return {firstCount,hasMore,nextCount}})()', context);
+          if (pagination.firstCount !== 12 || !pagination.hasMore || pagination.nextCount !== 24) {
+            throw new Error("Post pagination must initially render 12 items and reveal the next page on demand.");
+          }
+          const marketPhotoProbe = vm.runInContext('(()=>{const original=S.myListings;S.myListings=[{id:"probe-no-photo",seller:0,n:"إعلان بلا صورة",category:"أخرى",price:"100",where:"نواكشوط",img:""}];const markup=marketplace();S.myListings=original;const start=markup.indexOf(\'data-market-item="probe-no-photo"\');const end=markup.indexOf("</article>",start);const card=start>=0?markup.slice(start,end):"";return {found:start>=0,placeholder:card.includes("market-image-placeholder"),borrowedPhoto:card.includes("static-cms.routard.com")}})()', context);
+          if (!marketPhotoProbe.found || !marketPhotoProbe.placeholder || marketPhotoProbe.borrowedPhoto) {
+            throw new Error("A marketplace listing without an uploaded photo must show a neutral placeholder, not another listing's image.");
           }
           vm.runInContext('go("home",{root:true})', context);
           const storyReactionSnapshot = vm.runInContext('JSON.stringify(S.storyReactions["1:0"]===undefined?null:S.storyReactions["1:0"])', context);
