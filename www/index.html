@@ -1647,6 +1647,77 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
  #v .comment-content{max-width:calc(100% - 40px)!important}
 }
 
+
+
+/* Header composition refinement: clear blue title sky, transparent utility bar and upward-curved tent edge. */
+#brandbar{
+ position:relative!important;isolation:isolate!important;
+ height:178px!important;min-height:178px!important;
+ padding:0!important;margin:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#brandbar::before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+ background-image:
+  linear-gradient(180deg,
+   #0878f5 0%,
+   #0878f5 25%,
+   rgba(8,120,245,.96) 33%,
+   rgba(8,120,245,.68) 42%,
+   rgba(8,120,245,.12) 53%,
+   rgba(8,120,245,0) 62%),
+  url("assets/alkhiyam-header.webp")!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%,110% auto!important;
+ background-position:center,center 10%!important;
+ transform:none!important;
+ clip-path:polygon(0 0,100% 0,100% 100%,85% 97%,70% 94%,50% 92%,30% 94%,15% 97%,0 100%)!important;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.72) 89%,transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.72) 89%,transparent 100%)!important;
+ pointer-events:none!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar>.brand-name{
+ position:absolute!important;z-index:2!important;
+ top:20px!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ display:block!important;width:max-content!important;max-width:calc(100% - 150px)!important;
+ padding:0!important;margin:0!important;
+ text-align:center!important;white-space:nowrap!important;
+ text-shadow:0 2px 7px rgba(0,54,125,.34)!important;
+}
+#brandbar .brand-name strong{
+ display:block!important;color:#fff!important;
+ font-size:26px!important;line-height:1.2!important;font-weight:800!important;
+ letter-spacing:0!important;white-space:nowrap!important;
+ text-shadow:0 2px 7px rgba(0,54,125,.34)!important;
+}
+#brandbar .brand-actions{
+ position:absolute!important;z-index:3!important;
+ top:7px!important;left:9px!important;right:auto!important;
+ display:flex!important;align-items:center!important;gap:2px!important;
+ margin:0!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#brandbar .brand-actions button{
+ display:grid!important;place-items:center!important;
+ width:36px!important;height:37px!important;padding:0!important;
+ color:#fff!important;background:transparent!important;
+ border:0!important;border-radius:50%!important;box-shadow:none!important;
+ outline-offset:2px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#brandbar .brand-actions button:active{background:rgba(255,255,255,.13)!important;transform:scale(.94)}
+#brandbar .brand-actions button .ic{color:#fff!important;stroke:#fff!important}
+#top-unread:not([hidden]){top:0!important;right:0!important;inset-inline-end:0!important}
+@media(max-width:380px){
+ #brandbar{height:174px!important;min-height:174px!important}
+ #brandbar>.brand-name{top:20px!important;max-width:calc(100% - 138px)!important}
+ #brandbar .brand-name strong{font-size:24px!important}
+ #brandbar .brand-actions{top:6px!important;left:6px!important;gap:0!important}
+ #brandbar .brand-actions button{width:34px!important;height:35px!important}
+}
+
 </style>
 </head>
 <body>
