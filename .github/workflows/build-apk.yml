@@ -429,7 +429,7 @@ jobs:
               "profile-complete-open" not in html):
               raise SystemExit("ERROR: Profile completion and the grouped profile editor must remain available.")
           profile_editor_start = html.index("function openProfileEditor()")
-          profile_editor_end = html.index("\\nfunction profile()", profile_editor_start)
+          profile_editor_end = html.index("\nfunction profile()", profile_editor_start)
           profile_editor = html[profile_editor_start:profile_editor_end]
           if ("document.body.append(d);" not in profile_editor or
               "const previousFocus=document.activeElement;" not in profile_editor or
