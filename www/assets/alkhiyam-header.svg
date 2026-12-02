@@ -4,9 +4,10 @@
  <radialGradient id="glow" cx=".5" cy=".82" r=".62"><stop stop-color="#e6fbff" stop-opacity=".64"/><stop offset="1" stop-color="#7ad7f3" stop-opacity="0"/></radialGradient>
  <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".57" stop-color="#f3fbff"/><stop offset="1" stop-color="#a9dff3"/></linearGradient>
  <linearGradient id="cloudSide" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eaf8ff"/><stop offset="1" stop-color="#8dcdeb" stop-opacity=".3"/></linearGradient>
- <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff"/><stop offset=".75" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="grassFade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#83d943" stop-opacity=".98"/><stop offset=".28" stop-color="#58c33c" stop-opacity=".90"/><stop offset=".58" stop-color="#39b64d" stop-opacity=".58"/><stop offset=".82" stop-color="#28b8a5" stop-opacity=".24"/><stop offset="1" stop-color="#22bde9" stop-opacity="0"/></linearGradient>
+ 
  <filter id="soft" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
- <filter id="arcSoft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="13"/></filter>
+
 </defs>
 <rect width="1600" height="800" fill="url(#sky)"/><rect width="1600" height="800" fill="url(#glow)"/>
 <!-- A clear open sky keeps the logo and title unobstructed. -->
@@ -22,12 +23,10 @@
  <path d="M1287 608 C1307 577 1337 575 1363 587 C1379 541 1414 532 1445 551 C1472 504 1528 500 1556 545 C1595 530 1633 554 1631 591 C1670 601 1684 626 1665 650 C1555 679 1388 659 1287 608Z" fill="url(#cloudSide)" opacity=".85"/>
 </g>
 <g fill="none" stroke="#fff" opacity=".2" stroke-width="4"><path d="M0 700 C120 669 223 670 350 696"/><path d="M1250 689 C1384 655 1497 664 1600 691"/></g>
-<path d="M250 820 C405 565 574 496 800 496 C1026 496 1195 565 1350 820" fill="none" stroke="#fff" stroke-width="25" opacity=".25" filter="url(#arcSoft)"/>
-<path d="M250 820 C405 565 574 496 800 496 C1026 496 1195 565 1350 820" fill="none" stroke="url(#arc)" stroke-width="7" opacity=".86"/>
-<path d="M342 820 C478 600 612 538 800 538 C988 538 1122 600 1258 820" fill="none" stroke="#fff" stroke-width="2.5" opacity=".24"/>
-<g transform="translate(800 720)" fill="#f8d67b" opacity=".72"><path d="M0 -42 L6 -18 L0 -12 L-6 -18Z"/><circle cy="-9" r="5"/><path d="M-3 -3 L-14 22 L14 22 L3 -3Z" opacity=".3"/></g>
 
-<!-- Four Mauritanian date palms frame the tents; no grassy ridge or shrubs. -->
+
+
+<!-- Four Mauritanian date palms frame the tents above a softly fading green lawn. -->
 <defs>
  <linearGradient id="palmTrunk" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#70411f"/><stop offset=".46" stop-color="#c58c4b"/><stop offset="1" stop-color="#72451f"/></linearGradient>
  <linearGradient id="palmLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5ff72"/><stop offset=".42" stop-color="#70d52d"/><stop offset="1" stop-color="#168a37"/></linearGradient>
@@ -55,6 +54,13 @@
   </g>
  </g>
 </defs>
+
+<!-- A soft green lawn grounds the tents and palms, then fades naturally into the blue below. -->
+<path d="M0 678 C150 666 302 681 455 674 C620 663 760 683 930 674 C1100 665 1270 683 1435 672 C1500 669 1555 673 1600 678 L1600 800 L0 800Z" fill="url(#grassFade)"/>
+<g fill="none" stroke="#c8f28a" stroke-width="3" stroke-linecap="round" opacity=".58">
+ <path d="M35 696q-6-13-9-20m9 20q0-14 7-22m40 23q-3-11-1-18m1 18q5-12 12-16m130 17q-4-12-2-19m2 19q5-13 12-18m86 18q-4-11-1-17m1 17q5-10 11-15m176 16q-4-11-2-18m2 18q5-10 11-15m210 15q-3-11-1-17m1 17q5-10 12-15m190 15q-4-12-2-18m2 18q5-10 12-15m175 17q-4-11-1-18m1 18q5-10 12-15m145 16q-4-11-2-17m2 17q5-10 11-15m126 15q-3-10-1-17m1 17q5-10 11-14"/>
+</g>
+
 <g filter="url(#palmShadow)" opacity=".98">
  <use href="#datePalm" transform="translate(95 700) scale(.68)"/>
  <use href="#datePalm" transform="translate(280 690) scale(.49)"/>
