@@ -37,6 +37,37 @@ jobs:
       - name: Install Pillow for launcher icon validation
         run: python3 -m pip install --user --disable-pip-version-check Pillow CairoSVG
 
+      - name: Install the user's new top header photograph
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+          import hashlib
+          from PIL import Image
+
+          parts = sorted(Path("assets/user-header-parts").glob("part-*.b64"))
+          if len(parts) != 14:
+              raise SystemExit(f"ERROR: Expected 14 parts for the new top header image; found {len(parts)}.")
+          encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
+          if len(encoded) != 39572:
+              raise SystemExit(f"ERROR: Top header image source length mismatch: {len(encoded)}.")
+          try:
+              data = base64.b64decode(encoded, validate=True)
+          except Exception as exc:
+              raise SystemExit(f"ERROR: Top header image reconstruction failed: {exc}")
+          digest = hashlib.sha256(data).hexdigest()
+          if len(data) != 29678 or digest != "35dacff48519824307cf27c5f9e54d9d84f302c707287e29aa24a0b7e8a9bec6":
+              raise SystemExit(f"ERROR: The reconstructed top header image does not match the user's upload: {len(data)} bytes, SHA-256 {digest}.")
+          target = Path("www/assets/alkhiyam-header.webp")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(data)
+          with Image.open(target) as image:
+              if image.format != "WEBP" or image.size != (720, 405):
+                  raise SystemExit(f"ERROR: The new header image must be 720x405 WebP; found {image.format} {image.size}.")
+          print("Installed the user's exact new top display image:", target, len(data), "bytes, SHA-256", digest)
+          PY
+
       - name: Extract app files from ZIP and place them at repository root
         shell: bash
         run: |
