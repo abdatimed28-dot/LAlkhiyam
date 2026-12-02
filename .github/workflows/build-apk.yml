@@ -328,9 +328,12 @@ jobs:
           print("Verified the view dispatcher invokes a render function instead of printing its source.")
           if '<header id="brandbar">' not in html:
               raise SystemExit("ERROR: The tent-inspired brand header is missing.")
-          if 'src="assets/brand-icon.png"' not in html or "overflow-x:hidden" not in html:
-              raise SystemExit("ERROR: The official brand mark or phone-width overflow lock is missing.")
-          if ("navigator.mediaDevices.getUserMedia" not in html or
+          if ('<div class="brand-mark">' in html or 'src="assets/brand-icon.png"' in html or
+              '<div class="brand-name"><strong>الخيام</strong>' not in html or
+              'lang="fr" dir="ltr">ALKHIYAM</span>' not in html or
+              "overflow-x:hidden" not in html):
+              raise SystemExit("ERROR: The in-app header must use the text-only Arabic/French wordmark and keep phone-width overflow locked.")
+          if ("navigator.mediaDevices.getUserMedia" not in html or          if ("navigator.mediaDevices.getUserMedia" not in html or
               "function recordVoiceComment(" not in html or
               "data-voice-record" not in html or
               "v.querySelectorAll('[data-voice-record]')" not in html or
@@ -379,20 +382,25 @@ jobs:
               "#000 57%,rgba(0,0,0,.92) 84%,transparent 100%" not in html):
               raise SystemExit("ERROR: The brand header must retain the richer green lower edge while fading out smoothly.")
           if ('id="launch-splash"' not in html or
-              'assets/alkhiyam-welcome.svg' not in html or
+              'assets/alkhiyam-launch.webp' not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
               "4500" not in html):
-              raise SystemExit("ERROR: The full-screen Alkhiyam portrait splash must display for 4.5 seconds.")
+              raise SystemExit("ERROR: The user-supplied Alkhiyam portrait image must display for 4.5 seconds.")
+          from PIL import Image
+          launch_art = Path("www/assets/alkhiyam-launch.webp")
+          if not launch_art.is_file():
+              raise SystemExit("ERROR: The approved Alkhiyam launch image is missing from the web bundle.")
+          with Image.open(launch_art) as image:
+              if image.format != "WEBP" or image.width < 640 or image.height < 1300:
+                  raise SystemExit(f"ERROR: The launch artwork must be a high-resolution portrait WebP; found {image.format} {image.size}.")
           import xml.etree.ElementTree as ET
-          welcome = Path("www/assets/alkhiyam-welcome.svg")
-          if not welcome.is_file():
-              raise SystemExit("ERROR: Responsive Alkhiyam welcome artwork is missing.")
-          root = ET.parse(welcome).getroot()
-          if (not root.tag.endswith("svg") or
-              root.attrib.get("viewBox") != "0 0 720 1600" or
-              "مرحباً بكم في عالم الخيام" not in welcome.read_text(encoding="utf-8")):
-              raise SystemExit("ERROR: Welcome artwork must be a valid portrait SVG with the Arabic greeting.")
-          if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
+          palms = Path("www/assets/alkhiyam-palms.svg")
+          if not palms.is_file():
+              raise SystemExit("ERROR: The palm-tree header accent is missing.")
+          palm_root = ET.parse(palms).getroot()
+          if not palm_root.tag.endswith("svg") or palm_root.attrib.get("viewBox") != "0 0 720 360":
+              raise SystemExit("ERROR: The palm-tree header overlay is not a valid scalable SVG.")
+          if "function hideNativeSplashNow()" not in html          if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
               raise SystemExit("ERROR: Native splash must be hidden immediately after the first app render.")
           config = __import__("json").loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           splash_config = config.get("plugins", {}).get("SplashScreen", {})
@@ -406,14 +414,22 @@ jobs:
               "class=\"post-reaction-badge\"" not in html or
               "class=\"post-reaction-kind\"" in html or
               "class=\"post-reaction-total\"" in html or
-              "class=\"like-label\">أعجبني</span>" not in html or
+              "esc(p.my||'أعجبني')" not in html or
+              "stroke-linecap=\"round\"" not in html or
               "pointerdown" not in html):
-              raise SystemExit("ERROR: Compact Facebook-style reaction badges, post counts, Like label and touch-and-hold picker are required.")
+              raise SystemExit("ERROR: Compact stacked reactions, a polished thumb icon, selected reaction labels and touch-and-hold picker are required.")
           if ("#v .profile-buttons:has(#profile-edit-open)" not in html or
               "#v .profile-buttons:has(#profile-edit-open)>.profile-more>button" not in html or
               "alkhiyam-welcome-enter" not in html):
               raise SystemExit("ERROR: The profile edit/options row must stay aligned and the welcome splash must animate subtly.")
-          if html.rstrip().endswith("</html>") is False:
+          if ("function chat(){" not in html or
+              "data-thread-open" not in html or
+              "data-chat-back" not in html or
+              "chat-thread-list" not in html or
+              "S.chatOpen" not in html or
+              "S.chatTouched[S.chat]=Date.now()" in html):
+              raise SystemExit("ERROR: Messages must open a chronological inbox, preserve the friends strip, and only update activity when a message is sent.")
+          if html.rstrip().endswith("</html>") is False:          if html.rstrip().endswith("</html>") is False:
               raise SystemExit("ERROR: No text or CSS may be appended after the HTML document.")
           if "function handleAppBack()" not in html or "registerPlugin('App')" not in html:
               raise SystemExit("ERROR: Android hardware-back navigation is not wired to Capacitor App.")
@@ -577,6 +593,16 @@ jobs:
               reactionPresentation.includes('class="post-reaction-total"') ||
               !reactionPresentation.includes('class="like-label">أعجبني</span>')) {
             throw new Error("Post reactions must render as a compact total with at most three overlapping badges and a labeled Like action.");
+          }
+          const selectedReactionProbe = vm.runInContext('(()=>{const p=S.posts.find(p=>p.id===10);return p?post({...p,my:"أضحكني",rx:{"أضحكني":1,"أعجبني":2}}):""})()', context);
+          if (!selectedReactionProbe.includes('class="like-label">أضحكني</span>') ||
+              !selectedReactionProbe.includes('class="like-symbol is-selected">😂</span>') ||
+              !selectedReactionProbe.includes('aria-label="أضحكني"')) {
+            throw new Error("After selecting a reaction, the post action must retain that reaction's icon and name.");
+          }
+          const inboxOrderProbe = vm.runInContext('(()=>{const old={friends:S.friends,chats:S.chats,chatTouched:S.chatTouched,chatOpen:S.chatOpen,chat:S.chat};S.friends=[1,2];S.chats={1:[{id:"old",f:0,t:"رسالة أقدم",ts:1000}],2:[{id:"new",f:1,t:"آخر رسالة",ts:2000}]};S.chatTouched={1:999999,2:0};S.chatOpen=false;const markup=chat();S.friends=old.friends;S.chats=old.chats;S.chatTouched=old.chatTouched;S.chatOpen=old.chatOpen;S.chat=old.chat;return {first:markup.indexOf(\'data-thread-open="2"\'),second:markup.indexOf(\'data-thread-open="1"\'),hasStrip:markup.includes("chat-friends-strip"),hasInbox:markup.includes("chat-inbox")}})()', context);
+          if (!(inboxOrderProbe.first >= 0 && inboxOrderProbe.second > inboxOrderProbe.first && inboxOrderProbe.hasStrip && inboxOrderProbe.hasInbox)) {
+            throw new Error("The inbox must keep the horizontal friends strip and order by message time rather than last viewed time.");
           }
           const marketPhotoProbe = vm.runInContext('(()=>{const original=S.myListings;S.myListings=[{id:"probe-no-photo",seller:0,n:"إعلان بلا صورة",category:"أخرى",price:"100",where:"نواكشوط",img:""}];const markup=marketplace();S.myListings=original;const start=markup.indexOf(\'data-market-item="probe-no-photo"\');const end=markup.indexOf("</article>",start);const card=start>=0?markup.slice(start,end):"";return {found:start>=0,placeholder:card.includes("market-image-placeholder"),borrowedPhoto:card.includes("static-cms.routard.com")}})()', context);
           if (!marketPhotoProbe.found || !marketPhotoProbe.placeholder || marketPhotoProbe.borrowedPhoto) {
