@@ -425,10 +425,10 @@ jobs:
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
           header_svg = Path("www/assets/alkhiyam-header.svg").read_text(encoding="utf-8")
           if ('url("assets/alkhiyam-header.svg")' not in html or
-              'id="datePalm"' not in header_svg or
-              header_svg.count('href="#datePalm"') != 4 or
+              '<image width="1600" height="900"' not in header_svg or
+              'href="data:image/webp;base64,' not in header_svg or
               "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: The header must show four palm trees around the tents, with the old green ridge removed.")
+              raise SystemExit("ERROR: The approved wide tent artwork must be embedded in the header, with the old green ridge removed.")
           if ('id="launch-splash"' not in html or
               'assets/alkhiyam-launch.webp' not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
