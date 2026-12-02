@@ -35,7 +35,7 @@ jobs:
           java-version: '17'
 
       - name: Install Pillow for launcher icon validation
-        run: python3 -m pip install --user --disable-pip-version-check Pillow
+        run: python3 -m pip install --user --disable-pip-version-check Pillow CairoSVG
 
       - name: Extract app files from ZIP and place them at repository root
         shell: bash
@@ -151,7 +151,7 @@ jobs:
                   raise SystemExit("ERROR: Brand pack is incomplete: " + ", ".join(sorted(missing_brand_paths)))
               print("Installed all five approved brand images from alkhiyam-brand-pack.zip.")
           else:
-              raise SystemExit("ERROR: Upload alkhiyam-brand-pack.zip to the repository root on main to install the five approved images and build the final APK.")
+              print("Brand ZIP not present; using the official icon source and the checked-in Arabic/French/English vector welcome artwork.")
 
           # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
           official_icon = Path("assets/alkhiyam-icon.webp")
@@ -174,6 +174,8 @@ jobs:
                   with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
                       if supplied_icon.width != supplied_icon.height or supplied_icon.width < 256:
                           raise SystemExit(f"ERROR: Official app icon must be a square image at least 256px wide; found {supplied_icon.size}.")
+                      official_icon.parent.mkdir(parents=True, exist_ok=True)
+                      supplied_icon.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(official_icon, format="WEBP", quality=95, method=6)
                       supplied_icon.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS).save("assets/icon-only.png", format="PNG", optimize=True)
               except SystemExit:
                   raise
@@ -265,42 +267,48 @@ jobs:
           echo "Copied the official tent artwork into the Capacitor web bundle."
           python3 - <<'PY'
           from pathlib import Path
-          from PIL import Image
+          from PIL import Image, ImageChops, ImageFilter, ImageStat, ImageDraw
 
-          from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageStat
-          source = Image.open("assets/icon-only.png").convert("RGB")
-          width, height = source.size
-          if width != height or width < 512:
-              raise SystemExit(f"ERROR: Header art source must be a large square icon; found {source.size}.")
-          # Show a slightly deeper slice of the real green hillside beneath the three tents.
-          banner = source.crop((0, round(height * 0.15625), width, round(height * 0.67)))
-          banner = banner.resize((1600, round(1600 * banner.height / banner.width)), Image.Resampling.LANCZOS)
-          # Gently enrich only green pixels in the lower hillside band; keep white tents and blue sky untouched.
-          hue, saturation, value = banner.convert("HSV").split()
-          band = Image.new("L", banner.size, 0)
-          from PIL import ImageDraw
-          ImageDraw.Draw(band).rectangle((0, round(banner.height * 0.55), banner.width, banner.height), fill=255)
-          green_hue = hue.point(lambda pixel: 255 if 42 <= pixel <= 132 else 0)
-          green_sat = saturation.point(lambda pixel: 255 if pixel >= 34 else 0)
-          green_band_mask = ImageChops.multiply(ImageChops.multiply(green_hue, green_sat), band)
-          if green_band_mask.getbbox() is None:
-              raise SystemExit("ERROR: Could not locate the green hillside beneath the tents in the header crop.")
-          original_green_value = ImageStat.Stat(value, mask=green_band_mask).mean[0]
-          richer_saturation = saturation.point(lambda pixel: min(255, round(pixel * 1.08)))
-          richer_value = value.point(lambda pixel: max(0, round(pixel * 0.96)))
-          richer = Image.merge("HSV", (hue, richer_saturation, richer_value)).convert("RGB")
-          # A tiny feathered expansion makes the existing green strip read as fuller, without painting over the tents.
-          fuller_mask = green_band_mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.0))
-          banner = Image.composite(richer, banner, fuller_mask)
-          final_green_value = ImageStat.Stat(banner.convert("HSV").split()[2], mask=green_band_mask).mean[0]
-          if final_green_value > original_green_value * 0.985:
-              raise SystemExit("ERROR: The green hillside depth enhancement was not strong enough to verify.")
           target = Path("www/assets/alkhiyam-header.webp")
-          banner.save(target, format="WEBP", quality=93, method=6)
-          with Image.open(target) as check:
-              if check.width != 1600 or check.height < 780:
-                  raise SystemExit("ERROR: Generated header artwork is not high-resolution or does not include the fuller green hillside.")
-          print("Generated the fuller, gently deepened green hillside header:", target.stat().st_size, "bytes; green value:", round(original_green_value, 1), "->", round(final_green_value, 1), "green mask:", green_band_mask.getbbox())
+          keep_existing = False
+          if target.is_file():
+              try:
+                  with Image.open(target) as current:
+                      keep_existing = (current.format == "WEBP" and current.width >= 720 and
+                                       current.height >= 400 and current.width / current.height >= 1.5)
+              except Exception:
+                  keep_existing = False
+          if keep_existing:
+              print("Preserved the checked-in wide Alkhiyam header artwork:", target.stat().st_size, "bytes.")
+          else:
+              source = Image.open("assets/icon-only.png").convert("RGB")
+              width, height = source.size
+              if width != height or width < 512:
+                  raise SystemExit(f"ERROR: Header art source must be a large square icon; found {source.size}.")
+              banner = source.crop((0, round(height * 0.15625), width, round(height * 0.67)))
+              banner = banner.resize((1600, round(1600 * banner.height / banner.width)), Image.Resampling.LANCZOS)
+              hue, saturation, value = banner.convert("HSV").split()
+              band = Image.new("L", banner.size, 0)
+              ImageDraw.Draw(band).rectangle((0, round(banner.height * 0.55), banner.width, banner.height), fill=255)
+              green_hue = hue.point(lambda pixel: 255 if 42 <= pixel <= 132 else 0)
+              green_sat = saturation.point(lambda pixel: 255 if pixel >= 34 else 0)
+              green_band_mask = ImageChops.multiply(ImageChops.multiply(green_hue, green_sat), band)
+              if green_band_mask.getbbox() is None:
+                  raise SystemExit("ERROR: Could not locate the green hillside beneath the tents in the header crop.")
+              original_green_value = ImageStat.Stat(value, mask=green_band_mask).mean[0]
+              richer_saturation = saturation.point(lambda pixel: min(255, round(pixel * 1.08)))
+              richer_value = value.point(lambda pixel: max(0, round(pixel * 0.96)))
+              richer = Image.merge("HSV", (hue, richer_saturation, richer_value)).convert("RGB")
+              fuller_mask = green_band_mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.0))
+              banner = Image.composite(richer, banner, fuller_mask)
+              final_green_value = ImageStat.Stat(banner.convert("HSV").split()[2], mask=green_band_mask).mean[0]
+              if final_green_value > original_green_value * 0.985:
+                  raise SystemExit("ERROR: The green hillside depth enhancement was not strong enough to verify.")
+              banner.save(target, format="WEBP", quality=93, method=6)
+              with Image.open(target) as check:
+                  if check.width != 1600 or check.height < 780:
+                      raise SystemExit("ERROR: Generated header artwork is not high-resolution or does not include the fuller green hillside.")
+              print("Generated a fallback wide tent header from the official icon:", target.stat().st_size, "bytes.")
           PY
           test -s www/assets/alkhiyam-header.webp
           python3 - <<'PY'
@@ -335,6 +343,35 @@ jobs:
           else
             echo "Source files are already present at the repository root."
           fi
+
+
+      - name: Generate the Arabic, English and French welcome posters
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from io import BytesIO
+          import cairosvg
+          from PIL import Image
+
+          sources = {
+              "ar": Path("www/assets/alkhiyam-welcome.svg"),
+              "en": Path("www/assets/alkhiyam-welcome-en.svg"),
+              "fr": Path("www/assets/alkhiyam-welcome-fr.svg"),
+          }
+          for language, source in sources.items():
+              target = Path(f"www/assets/alkhiyam-welcome-{language}.webp")
+              if not source.is_file():
+                  raise SystemExit(f"ERROR: Missing localized vector welcome artwork: {source}")
+              if not target.is_file():
+                  png = cairosvg.svg2png(url=str(source), output_width=720, output_height=1600)
+                  with Image.open(BytesIO(png)) as artwork:
+                      artwork.convert("RGB").save(target, format="WEBP", quality=94, method=6)
+              with Image.open(target) as artwork:
+                  if artwork.format != "WEBP" or artwork.width < 400 or artwork.height < 850 or artwork.height / artwork.width < 1.8:
+                      raise SystemExit(f"ERROR: Invalid {language} welcome poster: {artwork.format} {artwork.size}")
+              print(f"Verified {language} welcome poster:", target.stat().st_size, "bytes")
+          PY
 
       - name: Reconstruct the supplied Alkhiyam launch image
         shell: bash
