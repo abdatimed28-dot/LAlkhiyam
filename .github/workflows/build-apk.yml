@@ -393,8 +393,17 @@ jobs:
               raise SystemExit("ERROR: Post and story reaction controls and the details view are missing.")
           if "reaction-picker-trigger" in html or "☺" in html or "react-menu" in html:
               raise SystemExit("ERROR: The unnecessary face button and old reaction menu must be removed.")
-          if "post-reaction-breakdown" not in html or "post-reaction-total" not in html or "pointerdown" not in html:
-              raise SystemExit("ERROR: Per-type reaction counts and the touch-and-hold reaction picker are missing.")
+          if ("class=\"post-reaction-summary\"" not in html or
+              "class=\"post-reaction-badge\"" not in html or
+              "class=\"post-reaction-kind\"" in html or
+              "class=\"post-reaction-total\"" in html or
+              "class=\"like-label\">أعجبني</span>" not in html or
+              "pointerdown" not in html):
+              raise SystemExit("ERROR: Compact Facebook-style reaction badges, post counts, Like label and touch-and-hold picker are required.")
+          if ("#v .profile-buttons:has(#profile-edit-open)" not in html or
+              "#v .profile-buttons:has(#profile-edit-open)>.profile-more>button" not in html or
+              "alkhiyam-welcome-enter" not in html):
+              raise SystemExit("ERROR: The profile edit/options row must stay aligned and the welcome splash must animate subtly.")
           if html.rstrip().endswith("</html>") is False:
               raise SystemExit("ERROR: No text or CSS may be appended after the HTML document.")
           if "function handleAppBack()" not in html or "registerPlugin('App')" not in html:
@@ -550,6 +559,15 @@ jobs:
           const pagination = vm.runInContext('(()=>{const base=S.posts.find(p=>p.id===10);const items=Array.from({length:30},(_,i)=>({...base,id:"page-"+i,t:"عنصر "+i,c:[],rx:{},my:null}));window._postLimits={};const first=paginatedPosts(items,"runtime-probe");const firstCount=(first.match(/class="c post-card"/g)||[]).length;const hasMore=first.includes("data-post-more=\\"runtime-probe\\"");window._postLimits["runtime-probe"]=24;const next=paginatedPosts(items,"runtime-probe");const nextCount=(next.match(/class="c post-card"/g)||[]).length;window._postLimits={};return {firstCount,hasMore,nextCount}})()', context);
           if (pagination.firstCount !== 12 || !pagination.hasMore || pagination.nextCount !== 24) {
             throw new Error("Post pagination must initially render 12 items and reveal the next page on demand.");
+          }
+          const reactionPresentation = vm.runInContext('(()=>{const p=S.posts.find(p=>p.id===10);if(!p)return "";p.rx={"أحببته":9,"أعجبني":4,"أضحكني":2};return post(p)})()', context);
+          const reactionBadgeCount = (reactionPresentation.match(/class="post-reaction-badge"/g) || []).length;
+          if (!reactionPresentation.includes('class="post-reaction-summary"') ||
+              reactionBadgeCount !== 3 ||
+              reactionPresentation.includes('class="post-reaction-kind"') ||
+              reactionPresentation.includes('class="post-reaction-total"') ||
+              !reactionPresentation.includes('class="like-label">أعجبني</span>')) {
+            throw new Error("Post reactions must render as a compact total with at most three overlapping badges and a labeled Like action.");
           }
           const marketPhotoProbe = vm.runInContext('(()=>{const original=S.myListings;S.myListings=[{id:"probe-no-photo",seller:0,n:"إعلان بلا صورة",category:"أخرى",price:"100",where:"نواكشوط",img:""}];const markup=marketplace();S.myListings=original;const start=markup.indexOf(\'data-market-item="probe-no-photo"\');const end=markup.indexOf("</article>",start);const card=start>=0?markup.slice(start,end):"";return {found:start>=0,placeholder:card.includes("market-image-placeholder"),borrowedPhoto:card.includes("static-cms.routard.com")}})()', context);
           if (!marketPhotoProbe.found || !marketPhotoProbe.placeholder || marketPhotoProbe.borrowedPhoto) {
