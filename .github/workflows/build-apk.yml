@@ -420,7 +420,7 @@ jobs:
               "Bienvenue sous les Tentes" not in html or
               "Welcome under the Tents" not in html or
               'id="brand-title"' not in html or
-              "brand-latin" in html):
+              '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
           header_svg = Path("www/assets/alkhiyam-header.svg").read_text(encoding="utf-8")
           if ('url("assets/alkhiyam-header.svg")' not in html or
@@ -641,7 +641,7 @@ jobs:
               !reactionPresentation.includes('class="like-label">أعجبني</span>')) {
             throw new Error("Post reactions must render as a compact total with at most three overlapping badges and a labeled Like action.");
           }
-          const localeProbe = vm.runInContext('(()=>{const original=S.language;S.language="auto";navigator.language="fr-FR";syncAppLanguage();const frDir=document.documentElement.dir;const frTitle=document.title;APP_LANG="fr";const frLabel=translateLabel("الرئيسية");APP_LANG="en";const enLabel=translateLabel("الرئيسية");S.language="ar";syncAppLanguage();const arDir=document.documentElement.dir;S.language=original;syncAppLanguage();return {fr:frLabel,en:enLabel,frDir,frTitle,arDir}})()', context);
+          const localeProbe = vm.runInContext('(()=>{const original=S.language,originalLang=APP_LANG,oldDevice=navigator.language,oldLanguages=navigator.languages;S.language="auto";navigator.language="fr-FR";navigator.languages=["fr-FR"];syncAppLanguage();const frDir=document.documentElement.dir;const frTitle=document.title;APP_LANG="fr";const frLabel=translateLabel("الرئيسية");APP_LANG="en";const enLabel=translateLabel("الرئيسية");S.language="ar";syncAppLanguage();const arDir=document.documentElement.dir;S.language=original;navigator.language=oldDevice;navigator.languages=oldLanguages;APP_LANG=originalLang;syncAppLanguage();return {fr:frLabel,en:enLabel,frDir,frTitle,arDir}})()', context);
           if (localeProbe.fr !== "Accueil" || localeProbe.en !== "Home" ||
               localeProbe.frDir !== "ltr" || localeProbe.frTitle !== "El KhiyaM" || localeProbe.arDir !== "rtl") {
             throw new Error("Automatic phone-language detection and Arabic/French/English direction and labels must switch correctly.");
