@@ -49,18 +49,18 @@ jobs:
           import hashlib
           from PIL import Image
 
-          parts = sorted(Path("assets/user-header-parts").glob("part-*.b64"))
+          parts = sorted(Path("assets/user-header-parts-latest").glob("part-*.b64"))
           if len(parts) != 14:
               raise SystemExit(f"ERROR: Expected 14 parts for the new top header image; found {len(parts)}.")
           encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
-          if len(encoded) != 39572:
+          if len(encoded) != 49708:
               raise SystemExit(f"ERROR: Top header image source length mismatch: {len(encoded)}.")
           try:
               data = base64.b64decode(encoded, validate=True)
           except Exception as exc:
               raise SystemExit(f"ERROR: Top header image reconstruction failed: {exc}")
           digest = hashlib.sha256(data).hexdigest()
-          if len(data) != 29678 or digest != "35dacff48519824307cf27c5f9e54d9d84f302c707287e29aa24a0b7e8a9bec6":
+          if len(data) != 37280 or digest != "e1efa0e80710fb3acafaf81083d70d25e82eb5e4363912d55110c6f1f521b5f1":
               raise SystemExit(f"ERROR: The reconstructed top header image does not match the user's upload: {len(data)} bytes, SHA-256 {digest}.")
           target = Path("www/assets/alkhiyam-header.webp")
           target.parent.mkdir(parents=True, exist_ok=True)
@@ -1088,6 +1088,42 @@ jobs:
           console.log("Runtime startup passed with incomplete legacy storage: feed, safe state migration, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
+
+      - name: Verify latest tent header and social UI implementation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          from PIL import Image
+
+          header = Path("www/assets/alkhiyam-header.webp")
+          data = header.read_bytes()
+          with Image.open(header) as image:
+              if image.format != "WEBP" or image.size != (720, 405):
+                  raise SystemExit(f"ERROR: Header image must be 720x405 WebP; got {image.format} {image.size}.")
+          digest = hashlib.sha256(data).hexdigest()
+          if digest != "e1efa0e80710fb3acafaf81083d70d25e82eb5e4363912d55110c6f1f521b5f1":
+              raise SystemExit("ERROR: Latest uploaded tent photograph SHA-256 mismatch.")
+          source = Path("www/index.html").read_text(encoding="utf-8")
+          tests = {
+              "long-press reaction picker": "button.dataset.longPressConsumed='1'" in source,
+              "reaction people avatars and badges": "av(id,'reaction-person-photo')" in source and "reaction-person-kind" in source,
+              "current user reaction wording": "'<b>أنت</b>'" in source,
+              "profile personal details": "profile-personal-details" in source,
+              "profile friends strip": "profile-friends-section" in source,
+              "profile note": "profile-note-open" in source,
+              "profile status and shortcuts": "profile-status-composer" in source and "profile-event-post" in source,
+              "all/photos/reels tabs": all(x in source for x in ['data-profile-section="all"','data-profile-section="photos"','data-profile-section="reels"']),
+              "full-width tent image banner": 'background-image:url("assets/alkhiyam-header.webp")!important' in source,
+          }
+          for label, ok in tests.items():
+              print(("PASS" if ok else "FAIL") + ": " + label)
+          failed = [label for label, ok in tests.items() if not ok]
+          if failed:
+              raise SystemExit("Social UI verification failed: " + ", ".join(failed))
+          print("PASS: latest header image SHA-256", digest)
+          PY
 
       - name: Validate refined header, notification badge, and internal-page visibility
         shell: bash
