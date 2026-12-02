@@ -433,7 +433,7 @@ jobs:
           palm_root = ET.parse(palms).getroot()
           if not palm_root.tag.endswith("svg") or palm_root.attrib.get("viewBox") != "0 0 720 360":
               raise SystemExit("ERROR: The palm-tree header overlay is not a valid scalable SVG.")
-          if "function hideNativeSplashNow()" not in html          if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
+          if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
               raise SystemExit("ERROR: Native splash must be hidden immediately after the first app render.")
           config = __import__("json").loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           splash_config = config.get("plugins", {}).get("SplashScreen", {})
@@ -462,7 +462,7 @@ jobs:
               "S.chatOpen" not in html or
               "S.chatTouched[S.chat]=Date.now()" in html):
               raise SystemExit("ERROR: Messages must open a chronological inbox, preserve the friends strip, and only update activity when a message is sent.")
-          if html.rstrip().endswith("</html>") is False:          if html.rstrip().endswith("</html>") is False:
+          if html.rstrip().endswith("</html>") is False:
               raise SystemExit("ERROR: No text or CSS may be appended after the HTML document.")
           if "function handleAppBack()" not in html or "registerPlugin('App')" not in html:
               raise SystemExit("ERROR: Android hardware-back navigation is not wired to Capacitor App.")
