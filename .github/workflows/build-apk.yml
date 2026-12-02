@@ -578,6 +578,7 @@ jobs:
           };
           const context = {
             document,
+            navigator: { language: "ar", languages: ["ar"] },
             window: {
             scrollTo() {}, _pop: null,
             history: { replaceState() {}, pushState() {} },
