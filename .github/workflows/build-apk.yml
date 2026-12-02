@@ -379,10 +379,19 @@ jobs:
               "#000 57%,rgba(0,0,0,.92) 84%,transparent 100%" not in html):
               raise SystemExit("ERROR: The brand header must retain the richer green lower edge while fading out smoothly.")
           if ('id="launch-splash"' not in html or
-              'assets/alkhiyam-splash.webp' not in html or
+              'assets/alkhiyam-welcome.svg' not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
               "4500" not in html):
               raise SystemExit("ERROR: The full-screen Alkhiyam portrait splash must display for 4.5 seconds.")
+          import xml.etree.ElementTree as ET
+          welcome = Path("www/assets/alkhiyam-welcome.svg")
+          if not welcome.is_file():
+              raise SystemExit("ERROR: Responsive Alkhiyam welcome artwork is missing.")
+          root = ET.parse(welcome).getroot()
+          if (not root.tag.endswith("svg") or
+              root.attrib.get("viewBox") != "0 0 720 1600" or
+              "مرحباً بكم في عالم الخيام" not in welcome.read_text(encoding="utf-8")):
+              raise SystemExit("ERROR: Welcome artwork must be a valid portrait SVG with the Arabic greeting.")
           if "function hideNativeSplashNow()" not in html or "hideNativeSplashNow();" not in html or "registerPlugin('SplashScreen')" not in html:
               raise SystemExit("ERROR: Native splash must be hidden immediately after the first app render.")
           config = __import__("json").loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
