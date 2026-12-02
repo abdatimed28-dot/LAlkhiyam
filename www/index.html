@@ -1549,17 +1549,19 @@ function resolveAppLanguage(){
 const translatedTextNodes=new WeakMap(),translatedAttrs=new WeakMap();
 function applyTranslations(root=document){
  const blocked='script,style,textarea,input,[contenteditable="true"],.pt,.cm,.chat .m,.story-caption,.story-text,.profile-bio,.chat-thread-preview,[data-user-content]';
- const walker=document.createTreeWalker(root,4);
- let node;
- while((node=walker.nextNode())){
-  const parent=node.parentElement;
-  if(!parent||parent.closest(blocked))continue;
-  const source=translatedTextNodes.has(node)?translatedTextNodes.get(node):node.nodeValue;
-  if(!translatedTextNodes.has(node))translatedTextNodes.set(node,source);
-  const match=source.match(/^(\s*)([\s\S]*?)(\s*)$/);
-  if(!match)continue;
-  const value=APP_LANG==='ar'?match[2]:translateLabel(match[2]);
-  if(value!==match[2])node.nodeValue=match[1]+value+match[3];
+ if(typeof document.createTreeWalker==='function'){
+  const walker=document.createTreeWalker(root,4);
+  let node;
+  while((node=walker.nextNode())){
+   const parent=node.parentElement;
+   if(!parent||parent.closest(blocked))continue;
+   const source=translatedTextNodes.has(node)?translatedTextNodes.get(node):node.nodeValue;
+   if(!translatedTextNodes.has(node))translatedTextNodes.set(node,source);
+   const match=source.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
+   if(!match)continue;
+   const value=APP_LANG==='ar'?match[2]:translateLabel(match[2]);
+   if(value!==match[2])node.nodeValue=match[1]+value+match[3];
+  }
  }
  const elements=root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label],[title]'):[];
  elements.forEach(element=>{
