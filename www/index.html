@@ -1394,6 +1394,43 @@ button:disabled{opacity:.48;cursor:not-allowed}
 #v .chat-compose-row .btn{flex:none;min-height:42px}
 @media(max-width:380px){#v .chat-thread-row{gap:8px;min-height:69px}#v .chat-thread-avatar{flex-basis:46px;width:46px;height:46px}#v .chat-thread-avatar .av{width:44px;height:44px}#v .chat-thread-top b{font-size:12px}#v .chat-thread-preview{font-size:10.5px}}
 
+
+/* Brand refresh: palm-and-tent artwork without the unwanted green ridge */
+#brandbar{height:160px!important;min-height:160px!important;padding:12px 13px 62px!important;align-items:flex-start!important}
+#brandbar::before{background:linear-gradient(180deg,rgba(4,89,203,.04) 0%,rgba(3,115,207,.02) 65%,rgba(4,115,207,0) 100%),url("assets/alkhiyam-header-palms.webp") center 50%/cover no-repeat!important;mask-image:linear-gradient(to bottom,#000 0%,#000 64%,rgba(0,0,0,.78) 85%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 64%,rgba(0,0,0,.78) 85%,transparent 100%)!important}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar .brand-name{margin-top:-3px!important;padding:0 10px 0 0!important;transform:translateY(-1px)}
+#brandbar .brand-name strong{font-family:"Lalezar","IBM Plex Sans Arabic",Tahoma,sans-serif!important;font-size:29px!important;line-height:1.32!important;font-weight:700!important;letter-spacing:0!important;text-shadow:0 2px 7px #003c78cc,0 0 2px #003c78!important}
+#brandbar .brand-actions{display:flex!important;align-items:flex-start!important;gap:8px!important;margin-top:-2px!important;margin-inline-start:auto!important}
+#brandbar .brand-actions button{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;border-radius:13px!important;background:linear-gradient(145deg,#ffffff42,#ffffff20)!important;border:1px solid #ffffff80!important;color:#fff!important;box-shadow:0 3px 10px #003d7830,inset 0 1px 0 #ffffff55!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#brandbar .brand-actions button:active{transform:scale(.94);background:#ffffff55!important}
+#brandbar .brand-actions .ic{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 2px #034b8b55)}
+#top-unread:not([hidden]){top:-3px!important;inset-inline-end:-3px!important;min-width:17px!important;height:17px!important;line-height:17px!important;border:1.5px solid #fff!important}
+#v .like-symbol svg,#v .like-symbol .reaction-like-svg{width:20px!important;height:20px!important;stroke-width:2!important}
+#v .like-action,#v .like-action.on,#v .like-action.on .like-label{color:var(--mu)!important}
+#v .like-action .like-symbol{color:var(--mu)!important}
+#v .like-action:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+html[lang="fr"] body,html[lang="en"] body{font-family:"Manrope","Noto Sans Arabic",Arial,sans-serif}
+html[lang="fr"] #brand-title,html[lang="en"] #brand-title{font-family:"Manrope",Arial,sans-serif!important;font-size:25px!important;font-weight:800!important;letter-spacing:-.55px!important}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] #brandbar{direction:ltr}
+html[dir="ltr"] #v,html[dir="ltr"] #nv{direction:ltr}
+html[dir="ltr"] #nv button span{text-align:center}
+html[dir="ltr"] #v .feed-title,html[dir="ltr"] #v .c,html[dir="ltr"] #v .privacy-setting-row,html[dir="ltr"] #v .profile-info-row,html[dir="ltr"] #v .chat-inbox-heading{text-align:left}
+html[dir="ltr"] #v input,html[dir="ltr"] #v textarea,html[dir="ltr"] #v select{text-align:left}
+html[dir="ltr"] #v .fr .friend-display-name{text-align:left!important}
+html[dir="ltr"] #v .post-head,html[dir="ltr"] #v .post-owner,html[dir="ltr"] #v .chat-thread-top,html[dir="ltr"] #v .chat-thread-copy{text-align:left}
+html[dir="ltr"] #v .post-text,html[dir="ltr"] #v .pt,html[dir="ltr"] #v .comment-list,html[dir="ltr"] #v .chat{direction:ltr;text-align:left}
+html[dir="ltr"] #v .comment-composer,html[dir="ltr"] #v .chat-compose-row{direction:ltr}
+html[dir="ltr"] #v .chat-thread-row{direction:ltr;text-align:left}
+html[dir="ltr"] #v .chat-thread-chevron{transform:scaleX(-1)}
+html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-tabs{direction:ltr}
+#v .app-language-card{border:1px solid var(--bd);background:linear-gradient(135deg,var(--solid),var(--hv));padding:14px!important}
+#v .app-language-card h3{font-size:16px;margin-bottom:6px}
+#v #app-language{min-width:145px;max-width:58%;border:1px solid var(--bd);background:var(--solid);font-size:13px}
+@media(max-width:380px){#brandbar{height:154px!important;min-height:154px!important;padding:11px 9px 58px!important}#brandbar .brand-actions{gap:6px!important}#brandbar .brand-actions button{width:37px!important;height:38px!important}#brandbar .brand-name strong{font-size:26px!important}#v .like-symbol svg{width:19px!important;height:19px!important}}
+@media(prefers-reduced-motion:reduce){#brandbar .brand-actions button{backdrop-filter:none;-webkit-backdrop-filter:none}}
+
 </style>
 </head>
 <body>
@@ -1401,7 +1438,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 <div id="bg"></div>
 
 <header id="brandbar">
- <div class="brand-name"><strong>الخيام</strong><span class="brand-latin" lang="fr" dir="ltr">ALKHIYAM</span></div>
+ <div class="brand-name"><strong id="brand-title">الخيام</strong></div>
  <div class="brand-actions">
   <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   <button type="button" data-t="notifs" aria-label="الإشعارات"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="top-unread" hidden></b></button>
@@ -1442,6 +1479,116 @@ function reactionIcon(kind,size=18){
  if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 10.1 11.7 4.5a1.75 1.75 0 0 1 3.02 1.57L14 9.9h4.45a2.1 2.1 0 0 1 2.02 2.67l-1.78 6.36a2.2 2.2 0 0 1-2.12 1.6H8.6"/><path d="M3.25 10.1h3.9v10.42h-3.9a1.25 1.25 0 0 1-1.25-1.25v-7.92a1.25 1.25 0 0 1 1.25-1.25Z"/></svg>`;
  return REACTION_ICONS[kind]||'';
 }
+
+const LANGUAGE_OPTIONS=['auto','ar','fr','en'];
+let APP_LANG='ar';
+const LANGUAGE_TEXT={
+ 'الخيام':['El KhiyaM','El KhiyaM'],'البحث':['Recherche','Search'],'الإشعارات':['Notifications','Notifications'],'المزيد':['Plus','More'],
+ 'الرئيسية':['Accueil','Home'],'مقاطع':['Reels','Reels'],'الأصدقاء':['Amis','Friends'],'السوق':['Boutique','Marketplace'],'الرسائل':['Messages','Messages'],'حسابي':['Profil','Profile'],
+ 'الكل':['Tout','All'],'الموجز':['Fil','Feed'],'المجموعات':['Groupes','Groups'],'الصفحات':['Pages','Pages'],'الفعاليات':['Événements','Events'],'البث المباشر':['Direct','Live'],
+ 'المحفوظات':['Enregistrements','Saved'],'أرشيف القصص':['Archives des stories','Story archive'],'الإعدادات والخصوصية':['Paramètres et confidentialité','Settings & privacy'],
+ 'تخصيص المحتوى':['Personnaliser le contenu','Customize content'],'تخصيص ما يظهر في آخر الأخبار':['Personnaliser le fil','Customize your feed'],'فتح الإعدادات':['Ouvrir les paramètres','Open settings'],
+ 'المنشورات':['Publications','Posts'],'الصور':['Photos','Photos'],'الفيديوهات':['Vidéos','Videos'],'التعليقات':['Commentaires','Comments'],'تعليق':['Commenter','Comment'],'مشاركة':['Partager','Share'],
+ 'أعجبني':['J’aime','Like'],'أحببته':['J’adore','Love'],'أهتم':['Solidaire','Care'],'أضحكني':['Haha','Haha'],'أدهشني':['Wouah','Wow'],'أحزنني':['Triste','Sad'],'أغضبني':['Grr','Angry'],
+ 'إرسال':['Envoyer','Send'],'حفظ':['Enregistrer','Save'],'حفظ التعديلات':['Enregistrer les modifications','Save changes'],'إلغاء':['Annuler','Cancel'],'تأكيد':['Confirmer','Confirm'],'إغلاق':['Fermer','Close'],'حذف':['Supprimer','Delete'],'تعديل':['Modifier','Edit'],
+ 'إضافة':['Ajouter','Add'],'إنشاء':['Créer','Create'],'متابعة':['Suivre','Follow'],'تتابع':['Abonné','Following'],'انضمام':['Rejoindre','Join'],'انضممت':['Membre','Joined'],'قبول':['Accepter','Accept'],'رفض':['Refuser','Reject'],'إظهار':['Afficher','Show'],'إخفاء':['Masquer','Hide'],
+ 'ملفي الشخصي':['Mon profil','My profile'],'فتح ملفي الشخصي':['Ouvrir mon profil','Open my profile'],'تعديل الملف الشخصي':['Modifier le profil','Edit profile'],'استكمال الملف الشخصي':['Compléter le profil','Complete profile'],
+ 'منشور جديد':['Nouvelle publication','New post'],'إنشاء منشور':['Créer une publication','Create post'],'تعديل المنشور':['Modifier la publication','Edit post'],'عرض المزيد':['Voir plus','See more'],'عرض المزيد من المنشورات':['Voir plus de publications','Load more posts'],
+ 'قصتك':['Votre story','Your story'],'أضف قصة':['Ajouter une story','Add story'],'إضافة قصة':['Ajouter une story','Add story'],'المزيد من القصص':['Plus de stories','More stories'],
+ 'لا توجد محادثات بعد':['Aucune conversation pour le moment','No conversations yet'],'ابدأ محادثة جديدة':['Démarrer une conversation','Start a conversation'],'الأحدث أولاً':['Les plus récentes d’abord','Newest first'],
+ 'محادثة محفوظة على هذا الجهاز':['Conversation enregistrée sur cet appareil','Conversation saved on this device'],'قائمة محادثاتك على هذا الجهاز، مرتّبة حسب وقت آخر رسالة.':['Vos conversations sur cet appareil, classées par date du dernier message.','Your conversations on this device, sorted by the latest message.'],
+ 'أضف أصدقاء لبدء محادثة':['Ajoutez des amis pour commencer une conversation','Add friends to start a conversation'],'اكتب رسالة...':['Écrire un message...','Write a message...'],
+ 'لغة التطبيق':['Langue de l’application','App language'],'تلقائي حسب لغة الهاتف':['Automatique selon la langue du téléphone','Automatic — use phone language'],
+ 'العربية':['Arabe','Arabic'],'الفرنسية':['Français','French'],'الإنجليزية':['Anglais','English'],
+ 'يُستخدم هذا الاختيار للواجهة وشاشة الترحيب. اتركه تلقائياً ليتبع لغة هاتفك.':['Ce choix définit la langue de l’interface et de l’écran d’accueil. Laissez le mode automatique pour suivre votre téléphone.','This controls the interface and welcome screen language. Choose automatic to follow your phone language.'],
+ 'الجمهور والخصوصية':['Audience et confidentialité','Audience and privacy'],'الجمهور الافتراضي لمنشوراتي':['Audience par défaut de mes publications','Default audience for my posts'],
+ 'من يستطيع مشاهدة قصصي':['Qui peut voir mes stories','Who can see my stories'],'الرؤية الافتراضية لمعلومات ملفي':['Visibilité par défaut de mon profil','Default profile visibility'],
+ 'من يستطيع رؤية قائمة أصدقائي':['Qui peut voir ma liste d’amis','Who can see my friends list'],'السماح بالرسائل المحلية في هذا الجهاز':['Autoriser les messages locaux sur cet appareil','Allow local messages on this device'],
+ 'مراجعة الإشارات إليّ قبل اعتمادها':['Vérifier les identifications avant validation','Review tags before approval'],
+ 'مراجعة المنشورات المشار إليّ فيها قبل ظهورها في ملفي':['Vérifier les publications où je suis identifié avant leur affichage sur mon profil','Review tagged posts before they appear on my profile'],
+ 'مراجعة الإشارات والمنشورات':['Vérification des identifications et publications','Review tags and posts'],'تفضيلات الخلاصة':['Préférences du fil','Feed preferences'],
+ 'الحسابات المحظورة':['Comptes bloqués','Blocked accounts'],'النسخ الاحتياطي المحلي':['Sauvegarde locale','Local backup'],'تنزيل نسخة احتياطية':['Télécharger une sauvegarde','Download backup'],'استعادة نسخة':['Restaurer une sauvegarde','Restore backup'],
+ 'كل ما حفظته':['Tout ce que vous avez enregistré','Everything you saved'],'أشخاص قد تعرفهم':['Personnes que vous connaissez peut-être','People you may know'],
+ 'أصدقاؤك':['Vos amis','Your friends'],'ابدأ بإضافة أصدقاء.':['Commencez par ajouter des amis.','Start by adding friends.'],
+ 'اكتب تعليقاً...':['Écrire un commentaire...','Write a comment...'],'إرسال تعليق':['Envoyer un commentaire','Send comment'],
+ 'بماذا تفكر؟ اكتب ما تريد مشاركته...':['À quoi pensez-vous ? Écrivez ce que vous souhaitez partager...','What are you thinking? Write what you want to share...'],
+ 'بماذا تفكر يا':['À quoi pensez-vous,','What are you thinking,'],
+ 'ماذا تريد أن تبحث عنه؟':['Que souhaitez-vous rechercher ?','What would you like to search for?'],
+ 'لا توجد نتائج أخرى.':['Aucun autre résultat.','No more results.'],'لا توجد منشورات للعرض حالياً.':['Aucune publication à afficher pour le moment.','No posts to show right now.'],
+ 'لا توجد بلاغات محفوظة.':['Aucun signalement enregistré.','No saved reports.'],'لا توجد حسابات محظورة.':['Aucun compte bloqué.','No blocked accounts.'],
+ 'المساعدة والسلامة':['Aide et sécurité','Help and safety'],'مركز المساعدة والسلامة':['Centre d’aide et de sécurité','Help and safety center'],
+ 'كل الخيام في مكان واحد':['Tout Alkhiyam au même endroit','Everything in Alkhiyam in one place'],
+ 'الأحدث':['Les plus récents','Latest'],'مقترح لك':['Suggestions pour vous','Suggested for you'],'الأصدقاء فقط':['Amis uniquement','Friends only'],
+ 'منشور ببيانات مشوهة':'', 'تم حفظ التفاعل':''
+};
+function translateLabel(value){
+ const original=String(value??'');
+ if(APP_LANG==='ar')return original;
+ const clean=original.trim();
+ const pair=LANGUAGE_TEXT[clean];
+ if(pair)return pair[APP_LANG==='fr'?0:1]||clean;
+ let match=clean.match(/^الأصدقاء \((\d+)\)$/);
+ if(match)return (APP_LANG==='fr'?'Amis ('+match[1]+')':'Friends ('+match[1]+')');
+ match=clean.match(/^عرض المزيد من المنشورات \((\d+)\)$/);
+ if(match)return (APP_LANG==='fr'?'Voir '+match[1]+' publications supplémentaires':'Load '+match[1]+' more posts');
+ match=clean.match(/^عُرض (\d+) من (\d+) منشوراً$/);
+ if(match)return (APP_LANG==='fr'?'Affiché : '+match[1]+' sur '+match[2]+' publications':'Showing '+match[1]+' of '+match[2]+' posts');
+ match=clean.match(/^المنشورات \((\d+)\)$/);
+ if(match)return (APP_LANG==='fr'?'Publications ('+match[1]+')':'Posts ('+match[1]+')');
+ return clean;
+}
+function detectPhoneLanguage(){
+ const raw=(typeof navigator!=='undefined'&&((navigator.languages&&navigator.languages[0])||navigator.language))||'ar';
+ const value=String(raw).toLowerCase();
+ return value.startsWith('fr')?'fr':value.startsWith('en')?'en':'ar';
+}
+function resolveAppLanguage(){
+ const choice=S&&LANGUAGE_OPTIONS.includes(S.language)?S.language:'auto';
+ return choice==='auto'?detectPhoneLanguage():choice;
+}
+const translatedTextNodes=new WeakMap(),translatedAttrs=new WeakMap();
+function applyTranslations(root=document){
+ if(APP_LANG==='ar')return;
+ const blocked='script,style,textarea,input,[contenteditable="true"],.pt,.cm,.chat .m,.story-caption,.story-text,.profile-bio,.chat-thread-preview,[data-user-content]';
+ const walker=document.createTreeWalker(root,4);
+ let node;
+ while((node=walker.nextNode())){
+  const parent=node.parentElement;
+  if(!parent||parent.closest(blocked))continue;
+  const source=translatedTextNodes.has(node)?translatedTextNodes.get(node):node.nodeValue;
+  if(!translatedTextNodes.has(node))translatedTextNodes.set(node,source);
+  const match=source.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if(!match)continue;
+  const value=translateLabel(match[2]);
+  if(value!==match[2])node.nodeValue=match[1]+value+match[3];
+ }
+ const elements=root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label],[title]'):[];
+ elements.forEach(element=>{
+  if(element.closest(blocked))return;
+  const cache=translatedAttrs.get(element)||{};
+  ['placeholder','aria-label','title'].forEach(name=>{
+   if(!element.hasAttribute(name))return;
+   if(!(name in cache))cache[name]=element.getAttribute(name);
+   const value=translateLabel(cache[name]);
+   if(value!==element.getAttribute(name))element.setAttribute(name,value);
+  });
+  translatedAttrs.set(element,cache);
+ });
+}
+function syncAppLanguage(){
+ APP_LANG=resolveAppLanguage();
+ const root=document.documentElement;
+ root.lang=APP_LANG;root.dir=APP_LANG==='ar'?'rtl':'ltr';
+ document.title=APP_LANG==='ar'?'الخيام':'El KhiyaM';
+ const title=document.getElementById('brand-title');
+ if(title)title.textContent=APP_LANG==='ar'?'الخيام':'El KhiyaM';
+ const splash=document.querySelector('#launch-splash img');
+ if(splash){
+  const next=APP_LANG==='ar'?'alkhiyam-launch.webp':'alkhiyam-launch-'+APP_LANG+'.webp';
+  if(!splash.src.endsWith('/'+next))splash.src='assets/'+next;
+ }
+}
+
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'ليلى الصباغ أعجبها منشورك',r:0},{t:'خالد المنصور بدأ متابعتك',r:0}],
@@ -1455,6 +1602,7 @@ if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='أنا';else S.me.n=S.me.n.t
 for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
 if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
 if(!S.tab||typeof S.tab!=='string')S.tab='home';
+if(!LANGUAGE_OPTIONS.includes(S.language))S.language='auto';
 if(!Number.isFinite(Number(S.nid))||Number(S.nid)<1)S.nid=10;else S.nid=Number(S.nid);
 function ensureCommentData(comment,baseId,depth=0,budget=null){
  if(!comment||typeof comment!=='object'||Array.isArray(comment))return;
@@ -1677,7 +1825,7 @@ const photo=id=>PIC[id]||PIC[0];
 const av=(id,x='')=>{const friendAvatar=id!==0&&S.friendProfiles&&S.friendProfiles[id]&&S.friendProfiles[id].avatar;const src=id===0&&S.me.avatar?S.me.avatar:friendAvatar||photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
 const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 const reactionEntries=p=>REX.map(kind=>[kind,Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0))]).filter(([,count])=>count>0);
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=translateLabel(m);document.body.append(d);setTimeout(()=>d.remove(),2400)}
 function appDialog(options={}){
  return new Promise(resolve=>{
   let settled=false;
@@ -1688,6 +1836,7 @@ function appDialog(options={}){
   const field=isConfirm?'':'<textarea class="app-dialog-field" aria-label="'+esc(options.title||options.message||'حقل النص')+'" rows="'+(options.multiline?5:2)+'" maxlength="'+(Number(options.maxLength)||1000)+'" placeholder="'+esc(options.placeholder||'اكتب هنا...')+'" '+(options.multiline?'':'style="min-height:48px"')+' '+(readOnly?'readonly':'')+'>'+esc(options.value||'')+'</textarea>';
   const copyValue=String(options.value||'');
   overlay.innerHTML='<section class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title"><div class="app-dialog-mark" aria-hidden="true">'+(isConfirm?'؟':readOnly?'▤':'✎')+'</div><h3 id="app-dialog-title">'+esc(options.title||'الخيام')+'</h3><p>'+esc(options.message||'')+'</p>'+field+'<div class="app-dialog-actions"><button type="button" class="btn g" data-dialog-cancel>'+esc(options.cancelText||'إلغاء')+'</button><button type="'+(isConfirm?'button':'submit')+'" class="btn app-dialog-primary '+(options.danger?'app-dialog-danger':'')+'" data-dialog-accept>'+esc(options.acceptText||(isConfirm?'تأكيد':readOnly?'نسخ النص':'حفظ'))+'</button></div></section>';
+  applyTranslations(overlay);
   const form=overlay.querySelector('.app-dialog-card');
   const input=overlay.querySelector('.app-dialog-field');
   const finish=value=>{
@@ -2213,7 +2362,8 @@ function settings(){
  const reportMarkup=reportItems.length?reportItems.map(item=>'<div class="privacy-block-row"><span>'+esc(item.text)+' · '+esc(new Date(item.createdAt||Date.now()).toLocaleString('ar'))+'</span><small>محفوظ على الهاتف</small></div>').join(''):'<p class="mu">لا توجد بلاغات محفوظة.</p>';
  const reviewMarkup=(S.privacy.tagReview?'<h3>الإشارات التي تنتظر موافقتك ('+tagged.length+')</h3>'+(tagged.map(p=>'<div class="privacy-block-row"><span>'+esc(U(p.u).n)+' أشار إليك في: '+esc(String(p.t||'').slice(0,100))+'</span><span><button class="btn" data-review-tag="'+esc(p.id)+'">قبول الإشارة</button><button class="btn g" data-ignore-tag="'+esc(p.id)+'">رفض</button></span></div>').join('')||'<p class="mu">لا توجد إشارات واردة تنتظر المراجعة على هذا الجهاز.</p>'):'')+
   (S.privacy.timelineReview?'<h3>منشورات تنتظر الظهور على ملفك ('+timeline.length+')</h3>'+(timeline.map(p=>'<div class="privacy-block-row"><span>'+esc(U(p.u).n)+' · '+esc(String(p.t||'').slice(0,100))+'</span><span><button class="btn" data-review-timeline="'+esc(p.id)+'">إظهار</button><button class="btn g" data-hide-timeline="'+esc(p.id)+'">إخفاء</button></span></div>').join('')||'<p class="mu">لا توجد منشورات تنتظر المراجعة على هذا الجهاز.</p>'):'');
- return '<div class="feed-title"><b>الإعدادات والخصوصية</b><span>تحكم في من يرى معلوماتك وكيف يتفاعل معك</span></div>'+
+ return '<div class="c app-language-card"><h3>لغة التطبيق</h3><div class="privacy-setting-row"><label for="app-language">لغة التطبيق</label><select id="app-language" aria-label="لغة التطبيق"><option value="auto" '+(S.language==='auto'?'selected':'')+'>تلقائي حسب لغة الهاتف</option><option value="ar" '+(S.language==='ar'?'selected':'')+'>العربية</option><option value="fr" '+(S.language==='fr'?'selected':'')+'>الفرنسية</option><option value="en" '+(S.language==='en'?'selected':'')+'>الإنجليزية</option></select></div><p class="mu">يُستخدم هذا الاختيار للواجهة وشاشة الترحيب. اتركه تلقائياً ليتبع لغة هاتفك.</p></div>'+
+ '<div class="feed-title"><b>الإعدادات والخصوصية</b><span>تحكم في من يرى معلوماتك وكيف يتفاعل معك</span></div>'+
  '<div class="c"><h3>الجمهور والخصوصية</h3><div class="privacy-setting-row"><label for="audience">الجمهور الافتراضي لمنشوراتي</label><select id="audience"><option value="عام" '+(S.privacy.defaultAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.defaultAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.defaultAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
  '<div class="privacy-setting-row"><label for="story-audience">من يستطيع مشاهدة قصصي</label><select id="story-audience"><option value="عام" '+(S.privacy.storyAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.storyAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.storyAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
  '<div class="privacy-setting-row"><label for="profile-audience">الرؤية الافتراضية لمعلومات ملفي</label><select id="profile-audience"><option value="عام" '+(S.privacy.profileAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.profileAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.profileAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
@@ -2905,12 +3055,14 @@ function openStory(s){
 }
 
 function draw(){
+ syncAppLanguage();
  if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');
  nav();
  const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live,storyArchive};
  const render=views[S.tab]||home;const outlet=$('#v');if(!outlet)return;
  try{outlet.innerHTML=render()}catch(error){console.error('Alkhiyam view render failed:',error);outlet.innerHTML='<div class="c" role="alert"><h3>تعذر عرض هذه الصفحة</h3><p class="mu">لم تُحذف بياناتك. ارجع إلى الرئيسية ثم حاول فتح القسم مرة أخرى.</p><button type="button" class="btn" data-t="home">العودة إلى الرئيسية</button></div>'}
  theme();
+ applyTranslations(document);
  try{bind()}catch(error){console.error('Alkhiyam control binding failed:',error);toast('بعض أزرار الصفحة لم تعمل؛ أعد فتح القسم من القائمة')}
  window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}
 }
@@ -3148,6 +3300,7 @@ function bind(){
  };
 
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
+ const languagePicker=$('#app-language');if(languagePicker)languagePicker.onchange=()=>{const next=LANGUAGE_OPTIONS.includes(languagePicker.value)?languagePicker.value:'auto';S.language=next;save({rollback:false});syncAppLanguage();draw();toast(APP_LANG==='fr'?'Langue mise à jour':APP_LANG==='en'?'Language updated':'تم تحديث لغة التطبيق')};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t)});
  v.querySelectorAll('[data-notif-read]').forEach(b=>b.onclick=()=>markNotificationRead(b.dataset.notifRead));
@@ -3405,7 +3558,8 @@ function bind(){
  const backupOpen=$('#backup-import-open'),backupFile=$('#backup-import-file');if(backupOpen&&backupFile){backupOpen.onclick=()=>backupFile.click();backupFile.onchange=()=>{const file=backupFile.files&&backupFile.files[0];if(file)importLocalBackup(file);backupFile.value=''}}
  const logout=$('#logout');if(logout)logout.onclick=()=>{S.tab='home';window._pageStack=['home'];draw();toast('لا توجد جلسة حساب لتسجيل الخروج منها في هذه النسخة')};
 }
-theme();draw();
+syncAppLanguage();theme();draw();
+window.addEventListener('languagechange',()=>{if(S.language==='auto'){syncAppLanguage();draw()}});
 const launchScreen=$('#launch-splash');
 if(launchScreen)window.setTimeout(()=>{launchScreen.classList.add('is-hiding');window.setTimeout(()=>launchScreen.remove(),420)},4500);
 hideNativeSplashNow();
