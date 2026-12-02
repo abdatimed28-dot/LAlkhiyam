@@ -387,6 +387,7 @@ jobs:
           node --check /tmp/alkhiyam-inline.js
           python3 - <<'PY'
           from pathlib import Path
+          from PIL import Image
           html = Path("www/index.html").read_text(encoding="utf-8")
           start = html.index("function draw()")
           end = html.index("const find=", start)
