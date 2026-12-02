@@ -1581,7 +1581,7 @@ function syncAppLanguage(){
  const root=document.documentElement;
  root.lang=APP_LANG;root.dir=APP_LANG==='ar'?'rtl':'ltr';
  document.title=APP_LANG==='ar'?'الخيام':'El KhiyaM';
- const title=document.getElementById('brand-title');
+ const title=typeof document.getElementById==='function'?document.getElementById('brand-title'):null;
  if(title)title.textContent=APP_LANG==='ar'?'الخيام':'El KhiyaM';
  const splash=document.querySelector('#launch-splash img');
  if(splash){
