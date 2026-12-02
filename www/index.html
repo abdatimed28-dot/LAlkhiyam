@@ -1796,7 +1796,7 @@ function syncAppLanguage(){
  if(title)title.textContent=APP_LANG==='ar'?'الخيام':'El KhiyaM';
  const splash=document.querySelector('#launch-splash img');
  if(splash){
-  const splashAsset=APP_LANG==='fr'?'alkhiyam-welcome-fr.png':APP_LANG==='en'?'alkhiyam-welcome-en.png':'alkhiyam-welcome-ar.webp';
+  const splashAsset=APP_LANG==='fr'?'alkhiyam-welcome-fr.png':APP_LANG==='en'?'alkhiyam-welcome-en.png':'alkhiyam-welcome-ar.png';
   const nextSrc='assets/'+splashAsset;
   if(!splash.getAttribute('src')||!splash.getAttribute('src').endsWith('/'+splashAsset))splash.src=nextSrc;
  }
