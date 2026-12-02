@@ -1596,7 +1596,8 @@ function appDialog(options={}){
     const focusable=[...overlay.querySelectorAll('button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node=>!node.hidden);
     if(!focusable.length)return;
     const first=focusable[0],last=focusable[focusable.length-1];
-    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+    if(!overlay.contains(document.activeElement)){event.preventDefault();first.focus()}
+    else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
    }
   };
@@ -1711,6 +1712,25 @@ function post(p){
  '<div class="comment-list">'+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',17)+'<span>صوت</span></button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
+const POST_PAGE_SIZE=12;
+function paginatedPosts(items,key,emptyMarkup){
+ const list=Array.isArray(items)?items:[];
+ if(!list.length)return emptyMarkup||'<div class="c mu">لا توجد منشورات للعرض حالياً.</div>';
+ const id=String(key||'posts').slice(0,180);
+ const limits=window._postLimits||(window._postLimits={});
+ if(!Object.prototype.hasOwnProperty.call(limits,id)){
+  const keys=Object.keys(limits);
+  while(keys.length>=24)delete limits[keys.shift()];
+  limits[id]=POST_PAGE_SIZE;
+ }
+ const limit=Math.max(POST_PAGE_SIZE,Math.min(5000,Math.floor(Number(limits[id])||POST_PAGE_SIZE)));
+ const visible=list.slice(0,limit),remaining=Math.max(0,list.length-visible.length);
+ let markup=visible.map(post).join('');
+ if(remaining){
+  markup+='<div class="post-load-more"><button type="button" class="btn" data-post-more="'+esc(id)+'">عرض المزيد من المنشورات ('+Math.min(POST_PAGE_SIZE,remaining)+')</button><small>عُرض '+visible.length+' من '+list.length+' منشوراً</small></div>';
+ }
+ return markup;
+}
 function home(){const q=(window._q||'').trim();
  const ownActiveStories=S.myStories.filter(storyIsActive);
  let ps=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(!q||String(p.t||'').toLocaleLowerCase().includes(q.toLocaleLowerCase())||U(p.u).n.includes(q))&&(p.u===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false)));
@@ -1728,7 +1748,7 @@ function home(){const q=(window._q||'').trim();
  return `<div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
  <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<span class="story-video-thumb" aria-label="قصة فيديو" style="display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:21px">▶</span>'):ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
- ${ps.map(post).join('')||'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>'}
+ ${paginatedPosts(ps,'home:'+S.feedMode+':'+(S.activeGroup||0)+':'+(S.activePage||0)+':'+q.toLocaleLowerCase(),'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>')}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
   <div class="compose-sheet-head"><b>إنشاء منشور</b><button type="button" id="compose-close" aria-label="إغلاق">×</button></div>
   <div class="row compose-identity">${av(0)}<div><b>${esc(S.me.n)}</b><div class="mu">شارك لحظتك مع الآخرين</div></div></div>
@@ -1802,7 +1822,7 @@ function search(){
  const products=MARKET_ITEMS.concat(S.myListings||[]).filter(x=>match(x.n)||match(x.category)||match(x.where));
  return `<div class="c search-page"><h3>البحث في الخيام</h3><input id="q" type="search" value="${esc(window._q||'')}" placeholder="ابحث عن الأشخاص والمنشورات والمجموعات والمنتجات...">
  <h3 style="margin-top:18px">الأشخاص</h3>${people.map(f=>`<div class="fr">${av(f.id)}<b style="flex:1;font-weight:500">${esc(f.n)}</b><button class="btn g" data-profile-open="${f.id}">الملف الشخصي</button></div>`).join('')||'<p class="mu">لا توجد أسماء مطابقة.</p>'}
- <h3 style="margin-top:18px">المنشورات</h3>${posts.map(post).join('')||'<p class="mu">لا توجد منشورات مطابقة.</p>'}
+ <h3 style="margin-top:18px">المنشورات</h3>${paginatedPosts(posts,'search:'+q,'<p class="mu">لا توجد منشورات مطابقة.</p>')}
  <h3 style="margin-top:18px">المجموعات والصفحات</h3>${groupsFound.map(g=>`<div class="fr"><b style="flex:1">${esc(g.n)}</b><button class="btn g" data-group-open="${Number(g.id)}">عرض المجموعة</button></div>`).join('')}${pagesFound.map(p=>`<div class="fr"><b style="flex:1">${esc(p.n)}</b><button class="btn g" data-page-open="${Number(p.id)}">عرض الصفحة</button></div>`).join('')||(!groupsFound.length?'<p class="mu">لا توجد مجموعات أو صفحات مطابقة.</p>':'')}
  <h3 style="margin-top:18px">الفعاليات والمنتجات</h3>${eventsFound.map(e=>`<div class="fr"><b style="flex:1">${esc(e.n)}</b><small>${esc(e.where)}</small></div>`).join('')}${products.map(x=>`<div class="fr"><b style="flex:1">${esc(x.n)}</b><small>${esc(x.price)}</small></div>`).join('')||(!eventsFound.length?'<p class="mu">لا توجد نتائج أخرى.</p>':'')}</div>`;
 }
@@ -1813,7 +1833,7 @@ function menu(){
 function saved(){
  const posts=S.posts.filter(p=>S.saved.some(id=>String(id)===String(p.id))).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.some(id=>String(id)===String(x.id)));
- return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${posts.map(post).join('')||'<div class="c mu">لم تحفظ منشورات بعد.</div>'}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
+ return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${paginatedPosts(posts,'saved','<div class="c mu">لم تحفظ منشورات بعد.</div>')}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
 }
 function groups(){
  const items=GROUPS.concat(S.myGroups||[]);
@@ -2048,7 +2068,7 @@ function photos(){
  window._galleryPhotos=items;
  return `<div class="feed-title"><b>الصور</b><span>معرض صور الخيام</span></div><div class="photo-gallery-grid">${items.map((item,index)=>`<button type="button" class="photo-gallery-item" data-gallery-photo-index="${index}" aria-label="عرض صورة من منشورات ${esc(item.owner)}"><img src="${esc(item.src)}" alt="${esc(item.txt)}" loading="lazy"></button>`).join('')||'<p class="mu">لم تُنشر صور بعد.</p>'}</div>`;
 }
-function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${items.map(post).join('')||'<div class="c mu">لا توجد ذكريات بعد.</div>'}`}
+function memories(){const items=S.posts.filter(p=>p.demo||p.u===0);return `<div class="c"><h3>ذكريات من الخيام</h3><p class="mu">المنشورات واللحظات السابقة.</p></div>${paginatedPosts(items,'memories','<div class="c mu">لا توجد ذكريات بعد.</div>')}`}
 function professional(){const mine=S.posts.filter(p=>p.u===0),likes=mine.reduce((n,p)=>n+tot(p),0),comments=mine.reduce((n,p)=>n+p.c.length,0),shares=mine.reduce((n,p)=>n+p.sh,0),stats=[['منشوراتك',mine.length],['تفاعلات',likes],['تعليقات',comments],['مشاركات',shares]];return `<div class="feed-title"><b>لوحة المحترفين</b><span>أداء محتواك ونشاطك</span></div><div class="hub-grid">${stats.map(([n,v])=>`<div class="hub-tile"><span class="hub-ico">${ic('star',20)}</span><span><b>${v}</b><small>${n}</small></span></div>`).join('')}</div><div class="c"><h3>أدوات إنشاء المحتوى</h3><p class="mu">يمكنك نشر الصور والمنشورات ومتابعة التفاعل. أدوات تحقيق الدخل وإدارة الإعلانات تحتاج ربط خدمات خلفية.</p><button class="btn" data-t="home">إنشاء منشور</button></div>`}
 function live(){
  return `<div class="feed-title"><b>البث المباشر</b><span>تجربة الكاميرا والصوت</span></div><div class="c"><div class="live-status"><span class="live-dot"></span><b>جاهز للمعاينة</b></div><p class="mu">يمكنك اختبار الكاميرا والميكروفون على جهازك. هذه المعاينة لا تبث إلى أعضاء آخرين؛ البث العام يحتاج إلى خادم فيديو مباشر واتصال بحسابات المستخدمين.</p><video id="live-preview" playsinline autoplay muted hidden></video><div class="row live-controls"><button class="btn" id="live-start">تشغيل معاينة الكاميرا</button><button class="btn g" id="live-stop" disabled>إيقاف</button></div></div>`;
@@ -2069,7 +2089,7 @@ function feeds(){
  const heading=group?'منشورات مجموعة: '+esc(group.n):page?'منشورات صفحة: '+esc(page.n):'الموجز';
  const composeButton=group?'<button class="btn" data-compose-to-group="'+Number(group.id)+'">اكتب منشوراً للمجموعة</button>':page?'<button class="btn" data-compose-to-page="'+Number(page.id)+'">اكتب منشوراً للصفحة</button>':'';
  const clearButton=group||page?'<button class="btn g" data-clear-active-feed>عرض كل الموجز</button>':'';
- return '<div class="feed-title"><b>'+heading+'</b><span>اختر موجزك أو افتح منشورات مجموعة أو صفحة</span></div><div class="feed-filter-list">'+options.map(([id,title,desc])=>'<button class="feed-filter '+(filter===id?'on':'')+'" data-feed-mode="'+id+'"><b>'+title+'</b><small>'+desc+'</small></button>').join('')+'</div><div class="feed-tools"><button data-t="groups">المجموعات</button><button data-t="pages">الصفحات</button><button data-t="home">العودة إلى الرئيسية</button>'+composeButton+clearButton+'</div>'+(list.length?list.map(post).join(''):'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>');
+ return '<div class="feed-title"><b>'+heading+'</b><span>اختر موجزك أو افتح منشورات مجموعة أو صفحة</span></div><div class="feed-filter-list">'+options.map(([id,title,desc])=>'<button class="feed-filter '+(filter===id?'on':'')+'" data-feed-mode="'+id+'"><b>'+title+'</b><small>'+desc+'</small></button>').join('')+'</div><div class="feed-tools"><button data-t="groups">المجموعات</button><button data-t="pages">الصفحات</button><button data-t="home">العودة إلى الرئيسية</button>'+composeButton+clearButton+'</div>'+paginatedPosts(list,'feeds:'+filter+':'+(S.activeGroup||0)+':'+(S.activePage||0),'<div class="c mu">لا توجد منشورات في هذا الموجز بعد.</div>');
 }
 function openPhotoOptions(field){
  const isAvatar=field==='avatar',current=S.me[field]||'';
@@ -2366,9 +2386,9 @@ function profile(){
  }
  else if(active==='reels'){
   const videos=memberPosts.filter(p=>(p.media||[]).some(m=>m&&m.type==='video')||(p.imgs||[]).some(src=>/\.(mp4|webm|ogg)(?:$|[?#])/i.test(src)));
-  content=videos.length?videos.map(post).join(''):'<div class="c profile-empty-state"><span>▷</span><b>لا توجد مقاطع منشورة</b><small>ستظهر مقاطع الفيديو التي يشاركها هذا الملف هنا.</small></div>';
+  content=paginatedPosts(videos,'profile:'+profileId+':reels','<div class="c profile-empty-state"><span>▷</span><b>لا توجد مقاطع منشورة</b><small>ستظهر مقاطع الفيديو التي يشاركها هذا الملف هنا.</small></div>');
  }
- else content=memberPosts.map(post).join('')||'<div class="c profile-empty-state"><span>▤</span><b>لا توجد منشورات بعد</b><small>'+(isMine?'شارك أول منشور ليبدأ ملفك الشخصي في التكوّن.':'لم يشارك هذا العضو منشورات يمكن عرضها حالياً.')+'</small>'+(isMine?'<button type="button" class="btn" data-t="home">إنشاء منشور</button>':'')+'</div>';
+ else content=paginatedPosts(memberPosts,'profile:'+profileId+':'+active,'<div class="c profile-empty-state"><span>▤</span><b>لا توجد منشورات بعد</b><small>'+(isMine?'شارك أول منشور ليبدأ ملفك الشخصي في التكوّن.':'لم يشارك هذا العضو منشورات يمكن عرضها حالياً.')+'</small>'+(isMine?'<button type="button" class="btn" data-t="home">إنشاء منشور</button>':'')+'</div>');
  const coverMarkup=profileCover?'<img class="profile-cover-photo" src="'+esc(profileCover)+'" alt="صورة الغلاف">':'<span class="profile-hill"></span><span class="profile-tent"><svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 54 32 9l25 45H7Z"/><path d="m20 54 12-26 12 26M32 9v45"/></svg></span>';
  const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('camera',16)+'</button>':'';
  const coverEditControl=isMine?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?'تغيير الغلاف':'إضافة صورة الغلاف')+'</button>':'';
@@ -2927,6 +2947,15 @@ function installAppBackHandler(){
 }
 function bind(){
  const v=$('#v');
+ v.querySelectorAll('[data-post-more]').forEach(button=>button.onclick=()=>{
+  const key=String(button.dataset.postMore||'posts');
+  window._postLimits=window._postLimits||{};
+  const current=Math.max(POST_PAGE_SIZE,Number(window._postLimits[key])||POST_PAGE_SIZE);
+  window._postLimits[key]=Math.min(5000,current+POST_PAGE_SIZE);
+  const top=window.scrollY||0;
+  draw();
+  window.scrollTo({top,behavior:'auto'});
+ });
  const brand=$('#brandbar');if(brand)brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t,{root:ROOT_TABS.has(b.dataset.t)})});
  const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
  ['compose-close','compose-cancel','compose-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=()=>setComposer(false)});
