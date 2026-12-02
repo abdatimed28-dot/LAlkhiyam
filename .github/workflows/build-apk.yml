@@ -151,7 +151,7 @@ jobs:
                   raise SystemExit("ERROR: Brand pack is incomplete: " + ", ".join(sorted(missing_brand_paths)))
               print("Installed all five approved brand images from alkhiyam-brand-pack.zip.")
           else:
-              print("Brand pack not uploaded yet; image validation will require the upload before APK publication.")
+              raise SystemExit("ERROR: Upload alkhiyam-brand-pack.zip to the repository root on main to install the five approved images and build the final APK.")
 
           # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
           official_icon = Path("assets/alkhiyam-icon.webp")
