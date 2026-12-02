@@ -1548,7 +1548,6 @@ function resolveAppLanguage(){
 }
 const translatedTextNodes=new WeakMap(),translatedAttrs=new WeakMap();
 function applyTranslations(root=document){
- if(APP_LANG==='ar')return;
  const blocked='script,style,textarea,input,[contenteditable="true"],.pt,.cm,.chat .m,.story-caption,.story-text,.profile-bio,.chat-thread-preview,[data-user-content]';
  const walker=document.createTreeWalker(root,4);
  let node;
@@ -1559,7 +1558,7 @@ function applyTranslations(root=document){
   if(!translatedTextNodes.has(node))translatedTextNodes.set(node,source);
   const match=source.match(/^(\s*)([\s\S]*?)(\s*)$/);
   if(!match)continue;
-  const value=translateLabel(match[2]);
+  const value=APP_LANG==='ar'?match[2]:translateLabel(match[2]);
   if(value!==match[2])node.nodeValue=match[1]+value+match[3];
  }
  const elements=root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label],[title]'):[];
@@ -1569,7 +1568,7 @@ function applyTranslations(root=document){
   ['placeholder','aria-label','title'].forEach(name=>{
    if(!element.hasAttribute(name))return;
    if(!(name in cache))cache[name]=element.getAttribute(name);
-   const value=translateLabel(cache[name]);
+   const value=APP_LANG==='ar'?cache[name]:translateLabel(cache[name]);
    if(value!==element.getAttribute(name))element.setAttribute(name,value);
   });
   translatedAttrs.set(element,cache);
