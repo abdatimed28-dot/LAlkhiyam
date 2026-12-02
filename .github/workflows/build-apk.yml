@@ -366,7 +366,7 @@ jobs:
               'lang="fr" dir="ltr">ALKHIYAM</span>' not in html or
               "overflow-x:hidden" not in html):
               raise SystemExit("ERROR: The in-app header must use the text-only Arabic/French wordmark and keep phone-width overflow locked.")
-          if ("navigator.mediaDevices.getUserMedia" not in html or          if ("navigator.mediaDevices.getUserMedia" not in html or
+          if ("navigator.mediaDevices.getUserMedia" not in html or
               "function recordVoiceComment(" not in html or
               "data-voice-record" not in html or
               "v.querySelectorAll('[data-voice-record]')" not in html or
