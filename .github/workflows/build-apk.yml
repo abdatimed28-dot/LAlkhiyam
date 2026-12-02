@@ -443,7 +443,7 @@ jobs:
               "if(file.size>8*1024*1024){resetPhotoChoice();" not in html):
               raise SystemExit("ERROR: Invalid replacement photos must clear the previous selection and preview.")
           market_editor_start = html.index("function openMarketListingForm()")
-          market_editor_end = html.index("\\nfunction reels()", market_editor_start)
+          market_editor_end = html.index("\nfunction reels()", market_editor_start)
           market_editor = html[market_editor_start:market_editor_end]
           if ("const previousFocus=document.activeElement;" not in market_editor or
               "if(event.key==='Tab')" not in market_editor or
