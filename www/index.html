@@ -2241,6 +2241,9 @@ function profileCompletionData(){
  return {checks,completed,total:checks.length,percent:Math.round(completed/checks.length*100),missing:checks.filter(item=>!item.done)};
 }
 function openProfileEditor(){
+ const existing=document.querySelector('.profile-editor-overlay');
+ if(existing){const first=existing.querySelector('[data-profile-name]');if(first)first.focus();return}
+ const previousFocus=document.activeElement;
  const d=document.createElement('div');d.className='profile-editor-overlay';
  const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
  const groups=[
@@ -2277,8 +2280,24 @@ function openProfileEditor(){
   '</div>'+
   '<footer class="profile-editor-footer"><button type="button" class="btn g" data-profile-editor-close>إلغاء</button><button type="button" class="btn" id="profile-editor-save">حفظ التغييرات</button></footer>'+
  '</section>';
- const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
- const onKey=e=>{if(e.key==='Escape')close()};
+ const dialog=d.querySelector('.profile-editor-sheet');
+ const close=()=>{
+  d.remove();
+  document.removeEventListener('keydown',onKey);
+  if(window._activeOverlayClose===close)window._activeOverlayClose=null;
+  if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function'){try{previousFocus.focus()}catch(error){}}
+ };
+ const onKey=e=>{
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Tab'){
+   const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node=>!node.hidden);
+   if(!focusable.length){e.preventDefault();return}
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}
+   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+ };
  d.querySelectorAll('[data-profile-editor-close]').forEach(button=>button.onclick=close);
  d.querySelectorAll('[data-featured-index]').forEach(input=>input.onchange=()=>{
   const checked=d.querySelectorAll('[data-featured-index]:checked');
@@ -2317,8 +2336,9 @@ function openProfileEditor(){
   }
   S.previewProfile=false;close();draw();toast('تم تحديث ملفك الشخصي بنجاح');
  };
+ document.body.append(d);
  window._activeOverlayClose=close;document.addEventListener('keydown',onKey);
- setTimeout(()=>d.querySelector('[data-profile-name]')?.focus(),40);
+ setTimeout(()=>{if(d.isConnected)d.querySelector('[data-profile-name]')?.focus()},40);
 }
 
 
