@@ -1445,6 +1445,32 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
 @media(max-width:380px){#launch-locale{gap:7px;padding:9px 12px}#launch-locale-title{font-size:clamp(35px,9.8vw,45px)}.launch-locale-divider{margin:3px 0 1px}.launch-locale-divider i{width:14px;height:14px}#launch-locale-subtitle{font-size:clamp(14px,4vw,17px)}#launch-locale-tagline{font-size:clamp(11px,3vw,14px)}}
 @media(prefers-reduced-motion:reduce){#launch-locale{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
+/* Final refinements requested: blue header, palms, reaction spacing and compact controls */
+#brandbar{min-height:150px!important;height:150px!important;padding:12px 13px 56px!important;align-items:flex-start!important}
+#brandbar::before{background:url("assets/alkhiyam-header.svg") center 48%/cover no-repeat!important;opacity:1!important;mask-image:linear-gradient(to bottom,#000 0%,#000 74%,rgba(0,0,0,.78) 91%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 74%,rgba(0,0,0,.78) 91%,transparent 100%)!important}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar .brand-mark{display:none!important}
+#brandbar .brand-name{margin:0!important;padding:0 8px!important;transform:translateY(-5px)!important}
+#brandbar .brand-name strong{font-family:"Lalezar","IBM Plex Sans Arabic",Tahoma,sans-serif!important;font-size:31px!important;line-height:1.3!important;text-shadow:0 2px 7px #003c78cc!important}
+#brandbar .brand-name .brand-latin,#brandbar .brand-name span{display:none!important}
+#brandbar .brand-actions{gap:7px!important;margin-top:0!important}
+#brandbar .brand-actions button{width:40px!important;height:40px!important;border-radius:13px!important;background:#ffffff2b!important;border:1px solid #ffffff88!important;box-shadow:0 3px 10px #003d7830!important}
+#brandbar .brand-actions .ic{width:23px!important;height:23px!important}
+#v .profile-buttons:has(#profile-edit-open)>.profile-more{width:34px!important;height:34px!important;flex:0 0 34px!important}
+#v .profile-buttons:has(#profile-edit-open)>.profile-more>button{width:34px!important;height:34px!important;border-radius:10px!important;font-size:14px!important;letter-spacing:1.5px!important}
+#v .post-reaction-icons{direction:ltr!important;gap:0!important}
+#v .post-reaction-badge{width:22px!important;height:22px!important;flex-basis:22px!important;margin-left:-5px!important;border-width:1.5px!important}
+#v .post-reaction-badge:first-child{margin-left:0!important}
+#v .post-reaction-badge svg{width:15px!important;height:15px!important}
+#v .like-action .like-symbol{color:#1877f2!important}
+#v .like-action .like-symbol svg{width:21px!important;height:21px!important;stroke:#1877f2!important;stroke-width:2.15!important}
+#v .like-action.on .like-symbol svg{fill:#1877f2!important;stroke:#1877f2!important}
+#v .rx{gap:3px!important;padding:6px!important;border:1px solid var(--bd)!important;border-radius:28px!important;background:var(--solid)!important;box-shadow:0 7px 24px #0002!important}
+#v .rx button{min-width:38px!important;min-height:38px!important;padding:4px 6px!important;border-radius:20px!important}
+#v .rx button>span{font-size:23px!important}
+#v .rx button.selected{background:#e8f2ff!important;outline:2px solid #1877f2!important}
+#launch-splash img{object-fit:cover!important;object-position:center!important}
+@media(max-width:380px){#brandbar{height:144px!important;min-height:144px!important;padding-inline:9px!important}#brandbar .brand-name strong{font-size:28px!important}#brandbar .brand-actions{gap:5px!important}#brandbar .brand-actions button{width:37px!important;height:38px!important}}
 </style>
 </head>
 <body>
@@ -3685,29 +3711,3 @@ const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerActi
 </script>
 </body>
 </html>
-/* Final refinements requested: blue header, palms, reaction spacing and compact controls */
-#brandbar{min-height:150px!important;height:150px!important;padding:12px 13px 56px!important;align-items:flex-start!important}
-#brandbar::before{background:url("assets/alkhiyam-header.svg") center 48%/cover no-repeat!important;opacity:1!important;mask-image:linear-gradient(to bottom,#000 0%,#000 74%,rgba(0,0,0,.78) 91%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 74%,rgba(0,0,0,.78) 91%,transparent 100%)!important}
-#brandbar::after{display:none!important;content:none!important}
-#brandbar .brand-mark{display:none!important}
-#brandbar .brand-name{margin:0!important;padding:0 8px!important;transform:translateY(-5px)!important}
-#brandbar .brand-name strong{font-family:"Lalezar","IBM Plex Sans Arabic",Tahoma,sans-serif!important;font-size:31px!important;line-height:1.3!important;text-shadow:0 2px 7px #003c78cc!important}
-#brandbar .brand-name .brand-latin,#brandbar .brand-name span{display:none!important}
-#brandbar .brand-actions{gap:7px!important;margin-top:0!important}
-#brandbar .brand-actions button{width:40px!important;height:40px!important;border-radius:13px!important;background:#ffffff2b!important;border:1px solid #ffffff88!important;box-shadow:0 3px 10px #003d7830!important}
-#brandbar .brand-actions .ic{width:23px!important;height:23px!important}
-#v .profile-buttons:has(#profile-edit-open)>.profile-more{width:34px!important;height:34px!important;flex:0 0 34px!important}
-#v .profile-buttons:has(#profile-edit-open)>.profile-more>button{width:34px!important;height:34px!important;border-radius:10px!important;font-size:14px!important;letter-spacing:1.5px!important}
-#v .post-reaction-icons{direction:ltr!important;gap:0!important}
-#v .post-reaction-badge{width:22px!important;height:22px!important;flex-basis:22px!important;margin-left:-5px!important;border-width:1.5px!important}
-#v .post-reaction-badge:first-child{margin-left:0!important}
-#v .post-reaction-badge svg{width:15px!important;height:15px!important}
-#v .like-action .like-symbol{color:#1877f2!important}
-#v .like-action .like-symbol svg{width:21px!important;height:21px!important;stroke:#1877f2!important;stroke-width:2.15!important}
-#v .like-action.on .like-symbol svg{fill:#1877f2!important;stroke:#1877f2!important}
-#v .rx{gap:3px!important;padding:6px!important;border:1px solid var(--bd)!important;border-radius:28px!important;background:var(--solid)!important;box-shadow:0 7px 24px #0002!important}
-#v .rx button{min-width:38px!important;min-height:38px!important;padding:4px 6px!important;border-radius:20px!important}
-#v .rx button>span{font-size:23px!important}
-#v .rx button.selected{background:#e8f2ff!important;outline:2px solid #1877f2!important}
-#launch-splash img{object-fit:cover!important;object-position:center!important}
-@media(max-width:380px){#brandbar{height:144px!important;min-height:144px!important;padding-inline:9px!important}#brandbar .brand-name strong{font-size:28px!important}#brandbar .brand-actions{gap:5px!important}#brandbar .brand-actions button{width:37px!important;height:38px!important}}
