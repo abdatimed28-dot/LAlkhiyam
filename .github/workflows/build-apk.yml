@@ -376,32 +376,26 @@ jobs:
           fi
 
 
-      - name: Generate the Arabic, English and French welcome posters
+      - name: Validate the uploaded Arabic, English and French original posters
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          from io import BytesIO
-          import cairosvg
           from PIL import Image
 
-          sources = {
-              "ar": Path("www/assets/alkhiyam-welcome.svg"),
-              "en": Path("www/assets/alkhiyam-welcome-en.svg"),
-              "fr": Path("www/assets/alkhiyam-welcome-fr.svg"),
+          originals = {
+              "ar": ("file_00000000d1548243932cad9461eebcfc.png", (858, 1832)),
+              "en": ("file_00000000c35c824384e92418fa77182e.png", (858, 1832)),
+              "fr": ("file_00000000f3808243a7c8f1eece17c3dc.png", (858, 1833)),
           }
-          for language, source in sources.items():
-              target = Path(f"www/assets/alkhiyam-welcome-{language}.png")
-              if not source.is_file():
-                  raise SystemExit(f"ERROR: Missing localized vector welcome artwork: {source}")
-              if not target.is_file():
-                  png = cairosvg.svg2png(url=str(source), output_width=720, output_height=1600)
-                  with Image.open(BytesIO(png)) as artwork:
-                      artwork.convert("RGB").save(target, format="WEBP", quality=94, method=6)
-              with Image.open(target) as artwork:
-                  if artwork.format != "WEBP" or artwork.width < 400 or artwork.height < 850 or artwork.height / artwork.width < 1.8:
-                      raise SystemExit(f"ERROR: Invalid {language} welcome poster: {artwork.format} {artwork.size}")
-              print(f"Verified {language} welcome poster:", target.stat().st_size, "bytes")
+          for language, (filename, expected_size) in originals.items():
+              path = Path(filename)
+              if not path.is_file():
+                  raise SystemExit(f"ERROR: Uploaded original {language} poster is missing: {path}")
+              with Image.open(path) as image:
+                  if image.format != "PNG" or image.size != expected_size:
+                      raise SystemExit(f"ERROR: Original {language} poster must remain {expected_size} PNG; found {image.format} {image.size}.")
+              print(f"Validated original {language} image:", path, path.stat().st_size, "bytes", expected_size)
           PY
 
       - name: Reconstruct the supplied Alkhiyam launch image
