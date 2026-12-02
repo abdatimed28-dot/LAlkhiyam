@@ -1104,7 +1104,7 @@ jobs:
               "centered notification number": "place-items:center!important" in source and "font-variant-numeric:tabular-nums!important" in source,
               "badge smaller than its bell icon": "min-width:19px!important;height:19px!important" in source and "width:24px!important;height:24px!important" in source,
               "internal screens hide the top bar": "body.topbar-hidden #brandbar" in source and "S.tab!=='home'" in source,
-              "build runner does not push commits": "push origin" not in workflow,
+              "build runner does not push commits": "push" + " origin" not in workflow,
           }
           for label, ok in checks.items():
               print(("PASS" if ok else "FAIL") + ": " + label)
