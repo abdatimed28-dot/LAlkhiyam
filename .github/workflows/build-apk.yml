@@ -300,6 +300,39 @@ jobs:
             echo "Source files are already present at the repository root."
           fi
 
+      - name: Reconstruct the supplied Alkhiyam launch image
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+          import hashlib
+          from PIL import Image
+
+          parts = sorted(Path("assets").glob("alkhiyam-launch-*.b64"))
+          if not parts:
+              raise SystemExit("ERROR: The supplied Alkhiyam launch-image parts are missing.")
+          encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
+          if len(encoded) != 81284:
+              raise SystemExit(f"ERROR: Launch-image base64 length mismatch: {len(encoded)}.")
+          try:
+              data = base64.b64decode(encoded, validate=True)
+          except Exception as exc:
+              raise SystemExit(f"ERROR: Launch-image reconstruction failed: {exc}")
+          digest = hashlib.sha256(data).hexdigest()
+          if digest != "5a60d8a90a8e5a12729d84a93b35a70ae2eb74d33432a1b90dafb00dba98cb19":
+              raise SystemExit(f"ERROR: Launch image does not match the approved upload: {digest}")
+          if len(data) != 60962 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+              raise SystemExit("ERROR: Reconstructed launch image is not the complete approved WebP.")
+          target = Path("www/assets/alkhiyam-launch.webp")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(data)
+          with Image.open(target) as image:
+              if image.format != "WEBP" or image.size != (720, 1536):
+                  raise SystemExit(f"ERROR: Launch image must be 720x1536 WebP, found {image.format} {image.size}.")
+          print("Reconstructed the user's exact launch image:", len(data), "bytes, 720x1536, SHA-256", digest)
+          PY
+
       - name: Validate inline application JavaScript
         shell: bash
         run: |
