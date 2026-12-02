@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1600" viewBox="0 0 720 1600" role="img" aria-labelledby="title desc">
+<title id="title">الخيام — مرحباً بكم</title><desc id="desc">ثلاث خيام بيضاء على تلة خضراء تحت سماء زرقاء، مع اسم تطبيق الخيام ورسالة ترحيبية</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0561d8"/><stop offset=".42" stop-color="#078bea"/><stop offset=".76" stop-color="#58c7f2"/><stop offset="1" stop-color="#b7efff"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffbd1" stop-opacity=".96"/><stop offset=".32" stop-color="#fff5b2" stop-opacity=".43"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="tent" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f7f9fb"/><stop offset="1" stop-color="#cbd5df"/></linearGradient>
+ <linearGradient id="tentSide" x2="1" y2="0"><stop stop-color="#f5f7fa"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c3d0d8"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#8de41b"/><stop offset=".35" stop-color="#38bf19"/><stop offset="1" stop-color="#087a27"/></linearGradient>
+ <linearGradient id="green2" x2="0" y2="1"><stop stop-color="#b7f73e"/><stop offset="1" stop-color="#32b90d"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff4ad"/><stop offset=".5" stop-color="#e5a900"/><stop offset="1" stop-color="#a96c00"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset="1" stop-color="#fff" stop-opacity=".83"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+ <g id="cloud" fill="#fff"><ellipse cx="0" cy="22" rx="50" ry="23"/><circle cx="-28" cy="9" r="25"/><circle cx="0" cy="-6" r="34"/><circle cx="31" cy="7" r="26"/><ellipse cx="30" cy="22" rx="49" ry="22"/></g>
+ <g id="leaf"><path d="M0 0 C18 -31 52 -35 70 -18 C52 10 22 18 0 0Z" fill="#75d91d"/><path d="M2 0 Q35 -10 66 -19" fill="none" stroke="#d7ff8a" stroke-width="2"/></g>
+</defs>
+<rect width="720" height="1600" fill="url(#sky)"/>
+<circle cx="360" cy="580" r="410" fill="url(#sun)"/>
+<path d="M-100 370 Q80 100 350 82 Q600 62 820 220" fill="none" stroke="#80d9ff" stroke-opacity=".45" stroke-width="28"/>
+<path d="M-55 430 Q110 140 360 135 Q610 135 780 310" fill="none" stroke="#d4f7ff" stroke-opacity=".32" stroke-width="4"/>
+<g opacity=".95"><use href="#cloud" transform="translate(72 285) scale(1.2)"/><use href="#cloud" transform="translate(625 220) scale(.94)"/><use href="#cloud" transform="translate(45 1050) scale(.8)"/><use href="#cloud" transform="translate(680 1100) scale(.9)"/></g>
+<g fill="none" stroke="#e8fbff" stroke-width="3" opacity=".45"><path d="M115 625 C130 390 270 310 360 315 C470 315 592 405 605 625"/><path d="M145 630 C164 425 286 350 360 353 C455 354 565 426 577 630"/></g>
+<!-- rear tents -->
+<g filter="url(#shadow)">
+ <g transform="translate(183 505)"><path d="M-103 197 L0 0 L104 197Z" fill="url(#tentSide)"/><path d="M0 0 L0 195 L-48 197 L-15 145Z" fill="#0a3b16"/><path d="M0 0 L102 197 L0 195Z" fill="#fff"/><path d="M-103 197 L-3 182 L0 0" fill="none" stroke="#dbe4e9" stroke-width="3"/><path d="M0 -12 L0 5" stroke="#bc870b" stroke-width="5"/><path d="M0 -23 Q-12 -12 0 -7 Q12 -12 0 -23Z" fill="url(#gold)"/></g>
+ <g transform="translate(537 505)"><path d="M-103 197 L0 0 L104 197Z" fill="url(#tentSide)"/><path d="M0 0 L0 195 L-48 197 L-15 145Z" fill="#0a3b16"/><path d="M0 0 L102 197 L0 195Z" fill="#fff"/><path d="M-103 197 L-3 182 L0 0" fill="none" stroke="#dbe4e9" stroke-width="3"/><path d="M0 -12 L0 5" stroke="#bc870b" stroke-width="5"/><path d="M0 -23 Q-12 -12 0 -7 Q12 -12 0 -23Z" fill="url(#gold)"/></g>
+</g>
+<!-- main tent -->
+<g transform="translate(360 440)" filter="url(#shadow)">
+ <path d="M-150 275 L0 0 L151 275Z" fill="url(#tentSide)"/>
+ <path d="M0 0 L0 274 L-72 275 L-22 178Z" fill="#064314"/>
+ <path d="M0 0 L150 275 L0 274Z" fill="url(#tent)"/>
+ <path d="M-150 275 L-4 250 L0 0" fill="none" stroke="#d5dfe5" stroke-width="4"/>
+ <path d="M-5 0 L0 -25 L5 0" fill="#fff"/>
+ <path d="M0 -34 L0 -5" stroke="#b98712" stroke-width="6"/>
+ <path d="M0 -52 Q-17 -36 0 -25 Q17 -36 0 -52Z" fill="url(#gold)"/>
+ <path d="M-150 275 Q-66 232 0 247 Q73 232 151 275" fill="none" stroke="#d9e2e7" stroke-width="3"/>
+ <path d="M-72 275 L0 0 L-21 175Z" fill="#fff" opacity=".55"/>
+</g>
+<!-- island hill -->
+<path d="M14 794 Q160 695 272 730 Q360 690 456 722 Q575 688 706 793 Q578 824 360 822 Q146 827 14 794Z" fill="url(#green)"/>
+<path d="M24 784 Q190 723 310 746 Q490 701 696 787" fill="none" stroke="#c1ff55" stroke-width="10" stroke-linecap="round"/>
+<g stroke="#5bd31b" stroke-width="4" stroke-linecap="round"><path d="M60 770l-7-19m18 20 7-18M120 754l-3-18m17 17 9-18M597 754l-2-18m16 20 11-18M660 776l7-17"/></g>
+<!-- brand title and golden curves -->
+<path d="M75 925 Q360 770 645 925" fill="none" stroke="#fff" stroke-opacity=".56" stroke-width="5"/>
+<path d="M110 1070 Q360 1140 610 1070" fill="none" stroke="#ffefab" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M105 1062 Q360 1132 615 1062" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+<g filter="url(#shadow)">
+ <text x="360" y="1017" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Sans Arabic, Noto Naskh Arabic, Arial, sans-serif" font-size="126" font-weight="900" fill="#fff" stroke="#fff" stroke-width="17" paint-order="stroke">الخيام</text>
+ <text x="360" y="1007" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Sans Arabic, Noto Naskh Arabic, Arial, sans-serif" font-size="126" font-weight="900" fill="#087c26">الخيام</text>
+</g>
+<path d="M235 882 Q360 820 485 882" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+<!-- greeting card -->
+<g filter="url(#shadow)">
+ <rect x="74" y="1154" width="572" height="178" rx="34" fill="url(#glass)" stroke="#fff" stroke-width="4"/>
+ <path d="M108 1175 Q360 1159 612 1175" fill="none" stroke="#d8f4ff" stroke-width="3"/>
+ <text x="360" y="1230" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Sans Arabic, Noto Naskh Arabic, Arial, sans-serif" font-size="37" font-weight="800" fill="#075b24">مرحباً بكم في عالم الخيام</text>
+ <text x="360" y="1290" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Sans Arabic, Noto Naskh Arabic, Arial, sans-serif" font-size="28" font-weight="650" fill="#126a30">تواصل .. شارك .. كن دائماً معاً</text>
+ <path d="M130 1297 H188 M532 1297 H590" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+</g>
+<!-- sweeping light trails -->
+<path d="M-80 1410 C130 1320 90 1370 240 1372 S535 1336 790 1437" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="12" filter="url(#glow)"/>
+<path d="M-80 1410 C130 1320 90 1370 240 1372 S535 1336 790 1437" fill="none" stroke="#fff9c8" stroke-width="3" stroke-linecap="round"/>
+<!-- distant rolling green fields -->
+<path d="M0 1438 Q168 1344 332 1427 Q493 1495 720 1389 V1600 H0Z" fill="url(#green2)"/>
+<path d="M0 1500 Q195 1572 390 1477 Q560 1383 720 1432 V1600 H0Z" fill="url(#green)"/>
+<path d="M-25 1540 Q206 1541 375 1485 Q550 1425 744 1458" fill="none" stroke="#fff2b4" stroke-width="15" stroke-linecap="round"/>
+<path d="M-20 1555 Q205 1558 380 1502 Q555 1445 740 1478" fill="none" stroke="#d2a23d" stroke-width="3" opacity=".7"/>
+<g opacity=".9"><use href="#leaf" transform="translate(64 1112) rotate(25) scale(.56)"/><use href="#leaf" transform="translate(605 1100) rotate(-24) scale(.5)"/><use href="#leaf" transform="translate(132 1368) rotate(12) scale(.42)"/><use href="#leaf" transform="translate(580 1394) rotate(-20) scale(.44)"/></g>
+<g fill="#fff" opacity=".9"><circle cx="122" cy="1085" r="3"/><circle cx="598" cy="1069" r="3"/><circle cx="542" cy="1390" r="3"/><circle cx="190" cy="1405" r="2.5"/></g>
+</svg>
