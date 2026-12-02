@@ -367,16 +367,9 @@ jobs:
               print("Verified existing Alkhiyam splash artwork:", len(data), "bytes.")
           PY
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
-          if ! git diff --cached --quiet; then
-            git commit -m "Extract Alkhiyam app source into repository root"
-            branch_name="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
-            git push origin "HEAD:$branch_name"
-          else
-            echo "Source files are already present at the repository root."
-          fi
+          # Extracted app files are build inputs in this runner.
+          # Avoid pushing from a build job: parallel runs can race on the branch ref.
+          echo "Application source extracted and verified for this isolated APK build."
 
 
       - name: Validate the uploaded Arabic, English and French original posters
@@ -1095,6 +1088,30 @@ jobs:
           console.log("Runtime startup passed with incomplete legacy storage: feed, safe state migration, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
+
+      - name: Validate refined header, notification badge, and internal-page visibility
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("www/index.html").read_text(encoding="utf-8")
+          workflow = Path(".github/workflows/build-apk.yml").read_text(encoding="utf-8")
+          checks = {
+              "right-aligned Arabic brand title": "right:14px!important" in source and "text-align:right!important" in source,
+              "original header photograph without blue tint": 'background-image:url("assets/alkhiyam-header.webp")!important;' in source,
+              "gradual grass fade": "rgba(0,0,0,.16) 96%,transparent 100%" in source,
+              "centered notification number": "place-items:center!important" in source and "font-variant-numeric:tabular-nums!important" in source,
+              "badge smaller than its bell icon": "min-width:19px!important;height:19px!important" in source and "width:24px!important;height:24px!important" in source,
+              "internal screens hide the top bar": "body.topbar-hidden #brandbar" in source and "S.tab!=='home'" in source,
+              "build runner does not push commits": "push origin" not in workflow,
+          }
+          for label, ok in checks.items():
+              print(("PASS" if ok else "FAIL") + ": " + label)
+          failures = [label for label, ok in checks.items() if not ok]
+          if failures:
+              raise SystemExit("Header verification failed: " + ", ".join(failures))
+          PY
 
       - name: Install dependencies
         run: npm install

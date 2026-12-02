@@ -1718,6 +1718,82 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
  #brandbar .brand-actions button{width:34px!important;height:35px!important}
 }
 
+
+/* Final El KhiyaM header polish: original artwork colors, right-aligned title, soft grass fade. */
+#brandbar{
+ position:relative!important;height:174px!important;min-height:174px!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ background:transparent!important;box-shadow:none!important;
+ transition:height .22s ease,min-height .22s ease,opacity .18s ease!important;
+}
+#brandbar::before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+ background-image:url("assets/alkhiyam-header.webp")!important;
+ background-repeat:no-repeat!important;background-size:cover!important;background-position:center 48%!important;
+ transform:none!important;
+ clip-path:polygon(0 0,100% 0,100% 100%,86% 98%,70% 96%,50% 94%,30% 96%,14% 98%,0 100%)!important;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 57%,rgba(0,0,0,.94) 67%,rgba(0,0,0,.76) 78%,rgba(0,0,0,.44) 88%,rgba(0,0,0,.16) 96%,transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 57%,rgba(0,0,0,.94) 67%,rgba(0,0,0,.76) 78%,rgba(0,0,0,.44) 88%,rgba(0,0,0,.16) 96%,transparent 100%)!important;
+ pointer-events:none!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar>.brand-name{
+ position:absolute!important;z-index:2!important;top:17px!important;
+ right:14px!important;left:auto!important;transform:none!important;
+ display:block!important;width:max-content!important;max-width:calc(100% - 142px)!important;
+ padding:0!important;margin:0!important;direction:rtl!important;
+ text-align:right!important;white-space:nowrap!important;
+ text-shadow:0 2px 7px rgba(0,45,29,.50)!important;
+}
+#brandbar .brand-name strong{
+ display:block!important;color:#fff!important;
+ font-family:"Lalezar","IBM Plex Sans Arabic",Tahoma,sans-serif!important;
+ font-size:30px!important;line-height:1.22!important;font-weight:800!important;
+ letter-spacing:0!important;white-space:nowrap!important;
+ text-shadow:0 2px 7px rgba(0,45,29,.56)!important;
+}
+#brandbar .brand-actions{
+ position:absolute!important;z-index:3!important;top:7px!important;
+ left:8px!important;right:auto!important;display:flex!important;
+ align-items:center!important;gap:4px!important;margin:0!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#brandbar .brand-actions button{
+ position:relative!important;display:grid!important;place-items:center!important;
+ width:42px!important;height:42px!important;padding:0!important;
+ color:#fff!important;background:transparent!important;border:0!important;
+ border-radius:50%!important;box-shadow:none!important;outline-offset:2px!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#brandbar .brand-actions button .ic{
+ width:24px!important;height:24px!important;color:#fff!important;stroke:#fff!important;
+}
+#brandbar .brand-actions button:active{background:rgba(255,255,255,.16)!important;transform:scale(.94)}
+#top-unread:not([hidden]){
+ position:absolute!important;top:-3px!important;right:-3px!important;inset-inline-end:-3px!important;
+ display:grid!important;place-items:center!important;min-width:19px!important;
+ height:19px!important;padding:0 4px!important;box-sizing:border-box!important;
+ border:2px solid rgba(255,255,255,.95)!important;border-radius:999px!important;
+ background:#e32636!important;color:#fff!important;font-family:Tahoma,Arial,sans-serif!important;
+ font-size:10px!important;font-weight:800!important;line-height:1!important;
+ font-variant-numeric:tabular-nums!important;text-align:center!important;
+ white-space:nowrap!important;z-index:5!important;box-shadow:0 1px 4px rgba(0,0,0,.28)!important;
+}
+body.topbar-hidden #brandbar{
+ height:0!important;min-height:0!important;max-height:0!important;
+ padding:0!important;margin:0!important;opacity:0!important;
+ visibility:hidden!important;pointer-events:none!important;
+}
+@media(max-width:380px){
+ #brandbar{height:168px!important;min-height:168px!important}
+ #brandbar>.brand-name{top:15px!important;right:12px!important;max-width:calc(100% - 130px)!important}
+ #brandbar .brand-name strong{font-size:27px!important}
+ #brandbar .brand-actions{top:6px!important;left:5px!important;gap:2px!important}
+ #brandbar .brand-actions button{width:38px!important;height:38px!important}
+ #brandbar .brand-actions button .ic{width:23px!important;height:23px!important}
+ #top-unread:not([hidden]){top:-3px!important;right:-3px!important;inset-inline-end:-3px!important}
+}
+
 </style>
 </head>
 <body>
@@ -3462,7 +3538,7 @@ function openStory(s){
 
 function draw(){
  syncAppLanguage();
- if(document.body&&document.body.classList)document.body.classList.toggle('profile-focus',S.tab==='profile');
+ if(document.body&&document.body.classList){document.body.classList.toggle('profile-focus',S.tab==='profile');document.body.classList.toggle('topbar-hidden',S.tab!=='home');}
  nav();
  const views={home,friends,chat,notifs,profile,search,menu,saved,groups,pages,events,marketplace,reels,preferences,settings,photos,memories,professional,feeds,live,storyArchive};
  const render=views[S.tab]||home;const outlet=$('#v');if(!outlet)return;
