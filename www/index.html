@@ -1536,8 +1536,8 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
 </style>
 </head>
 <body>
-<div id="launch-splash" aria-hidden="true">
- <img src="assets/alkhiyam-launch.webp" alt="">
+<div id="launch-splash" role="button" tabindex="0" aria-label="اضغط للدخول إلى تطبيق الخيام">
+ <img src="assets/alkhiyam-welcome.svg" alt="الخيام — اضغط للدخول" decoding="async" fetchpriority="high">
  <div id="launch-locale" hidden>
   <div id="launch-locale-title">El KhiyaM</div>
   <div class="launch-locale-divider"><i></i></div>
@@ -1779,7 +1779,7 @@ function syncAppLanguage(){
  if(title)title.textContent=APP_LANG==='ar'?'الخيام':'El KhiyaM';
  const splash=document.querySelector('#launch-splash img');
  if(splash){
-  const splashAsset=APP_LANG==='fr'?'alkhiyam-welcome-fr.svg':APP_LANG==='en'?'alkhiyam-welcome-en.svg':'alkhiyam-launch.webp';
+  const splashAsset=APP_LANG==='fr'?'alkhiyam-welcome-fr.svg':APP_LANG==='en'?'alkhiyam-welcome-en.svg':'alkhiyam-welcome.svg';
   const nextSrc='assets/'+splashAsset;
   if(!splash.getAttribute('src')||!splash.getAttribute('src').endsWith('/'+splashAsset))splash.src=nextSrc;
  }
@@ -3765,7 +3765,13 @@ function bind(){
 syncAppLanguage();theme();draw();
 window.addEventListener('languagechange',()=>{if(S.language==='auto'){syncAppLanguage();draw()}});
 const launchScreen=$('#launch-splash');
-if(launchScreen)window.setTimeout(()=>{launchScreen.classList.add('is-hiding');window.setTimeout(()=>launchScreen.remove(),420)},4500);
+if(launchScreen){
+ let launchDismissed=false;
+ const enterApp=()=>{if(launchDismissed)return;launchDismissed=true;launchScreen.classList.add('is-hiding');window.setTimeout(()=>launchScreen.remove(),420)};
+ launchScreen.addEventListener('click',enterApp,{passive:true});
+ launchScreen.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();enterApp()}});
+ window.setTimeout(enterApp,4500);
+}
 hideNativeSplashNow();
 installAppBackHandler();
 const legacyComposerAction=$('#fab');if(legacyComposerAction){legacyComposerAction.style.display='none';legacyComposerAction.onclick=()=>setComposer(true)}
