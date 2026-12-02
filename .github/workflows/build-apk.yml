@@ -119,33 +119,35 @@ jobs:
               if not Path(wanted).is_file():
                   raise SystemExit(f"ERROR: Extraction did not create required path: {wanted}")
 
-          # Rebuild the official launcher image from small text chunks committed to Git.
+          # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
+          official_icon = Path("assets/alkhiyam-icon.webp")
+          icon_bytes = official_icon.read_bytes() if official_icon.is_file() else b""
           source_dir = Path("assets/icon-source-v2")
           source_parts = sorted(source_dir.glob("part-*.b64")) if source_dir.is_dir() else []
-          if source_parts:
+          if not icon_bytes and source_parts:
               encoded_icon = "".join(part.read_text(encoding="ascii").strip() for part in source_parts)
               try:
                   icon_bytes = base64.b64decode(encoded_icon, validate=True)
               except Exception as exc:
                   raise SystemExit(f"ERROR: Official app icon source could not be decoded: {exc}")
+          if icon_bytes:
               is_png = icon_bytes[:8] == b"\x89PNG\r\n\x1a\n"
               is_webp = icon_bytes[:4] == b"RIFF" and icon_bytes[8:12] == b"WEBP"
               if not (is_png or is_webp):
-                  raise SystemExit("ERROR: Official app icon source must be PNG or WebP.") 
+                  raise SystemExit("ERROR: Official app icon source must be PNG or WebP.")
               from PIL import Image
               try:
                   with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
                       if supplied_icon.width != supplied_icon.height or supplied_icon.width < 256:
                           raise SystemExit(f"ERROR: Official app icon must be a square image at least 256px wide; found {supplied_icon.size}.")
-                      launcher_icon = supplied_icon.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
-                      launcher_icon.save("assets/icon-only.png", format="PNG", optimize=True)
+                      supplied_icon.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS).save("assets/icon-only.png", format="PNG", optimize=True)
               except SystemExit:
                   raise
               except Exception as exc:
                   raise SystemExit(f"ERROR: Official app icon failed image validation: {exc}")
               Path("assets/icon-foreground.png").write_bytes(Path("assets/icon-only.png").read_bytes())
               Image.new("RGB", (1024, 1024), (8, 123, 234)).save("assets/icon-background.png", format="PNG", optimize=True)
-              print("Installed and verified the user's official Alkhiyam image as the 1024x1024 launcher icon and adaptive foreground.")
+              print("Installed the current official El KhiyaM square image as the 1024x1024 Android launcher icon.")
           config = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           expected = {
               "appId": "com.alkhiyam.app",
@@ -423,24 +425,37 @@ jobs:
               'id="brand-title"' not in html or
               '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
-          header_svg = Path("www/assets/alkhiyam-header.svg").read_text(encoding="utf-8")
-          if ('url("assets/alkhiyam-header.svg")' not in html or
-              '<image width="1600" height="900"' not in header_svg or
-              'href="data:image/webp;base64,' not in header_svg or
+          if ('url("assets/alkhiyam-header.webp")' not in html or
               "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: The approved wide tent artwork must be embedded in the header, with the old green ridge removed.")
+              raise SystemExit("ERROR: The approved wide tent photograph must be used in the header with no decorative ridge overlay.")
+          header_art = Path("www/assets/alkhiyam-header.webp")
+          if not header_art.is_file():
+              raise SystemExit("ERROR: The approved wide banner image is missing.")
+          with Image.open(header_art) as image:
+              if image.format != "WEBP" or image.width < 720 or image.height < 400 or image.width / image.height < 1.5:
+                  raise SystemExit(f"ERROR: Header artwork must be a wide high-resolution WebP; found {image.format} {image.size}.")
           if ('id="launch-splash"' not in html or
-              'assets/alkhiyam-launch.webp' not in html or
+              'assets/alkhiyam-welcome-ar.webp' not in html or
+              "APP_LANG==='fr'?'alkhiyam-welcome-fr.webp'" not in html or
+              "APP_LANG==='en'?'alkhiyam-welcome-en.webp'" not in html or
+              "launchScreen.addEventListener('click',enterApp" not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
               "4500" not in html):
-              raise SystemExit("ERROR: The user-supplied Alkhiyam portrait image must display for 4.5 seconds.")
+              raise SystemExit("ERROR: Three language-specific welcome posters must be selectable, tappable, and auto-dismiss after 4.5 seconds.")
           from PIL import Image
-          launch_art = Path("www/assets/alkhiyam-launch.webp")
-          if not launch_art.is_file():
-              raise SystemExit("ERROR: The approved Alkhiyam launch image is missing from the web bundle.")
-          with Image.open(launch_art) as image:
-              if image.format != "WEBP" or image.width < 640 or image.height < 1300:
-                  raise SystemExit(f"ERROR: The launch artwork must be a high-resolution portrait WebP; found {image.format} {image.size}.")
+          for language in ("ar", "en", "fr"):
+              welcome = Path(f"www/assets/alkhiyam-welcome-{language}.webp")
+              if not welcome.is_file():
+                  raise SystemExit(f"ERROR: The approved {language} welcome poster is missing.")
+              with Image.open(welcome) as image:
+                  if image.format != "WEBP" or image.width < 400 or image.height < 850 or image.height / image.width < 1.8:
+                      raise SystemExit(f"ERROR: The {language} welcome poster must be a clear portrait WebP; found {image.format} {image.size}.")
+          icon_art = Path("assets/alkhiyam-icon.webp")
+          if not icon_art.is_file():
+              raise SystemExit("ERROR: The official square Arabic app icon source is missing.")
+          with Image.open(icon_art) as image:
+              if image.format != "WEBP" or image.size != (512, 512):
+                  raise SystemExit(f"ERROR: Official app icon must be a 512x512 WebP; found {image.format} {image.size}.")
           import xml.etree.ElementTree as ET
           palms = Path("www/assets/alkhiyam-palms.svg")
           if not palms.is_file():
