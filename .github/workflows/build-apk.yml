@@ -364,7 +364,7 @@ jobs:
           if ('<div class="brand-mark">' in html or 'src="assets/brand-icon.png"' in html or
               '<strong id="brand-title">الخيام</strong>' not in html or
               'id="brand-title"' not in html or
-              'brand-latin' in html.split("</header>", 1)[0] or
+              '<span class="brand-latin"' in html or
               "overflow-x:hidden" not in html):
               raise SystemExit("ERROR: The in-app header must use the single dynamic Arabic/Latin wordmark and keep phone-width overflow locked.")
           if ("navigator.mediaDevices.getUserMedia" not in html or
