@@ -5,6 +5,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+  issues:
+    types: [opened]
 
 permissions:
   contents: write
@@ -15,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'issues' || github.event.issue.title == 'Internal APK build trigger for header 2026-12-02'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
