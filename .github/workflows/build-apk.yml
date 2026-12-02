@@ -119,6 +119,40 @@ jobs:
               if not Path(wanted).is_file():
                   raise SystemExit(f"ERROR: Extraction did not create required path: {wanted}")
 
+          # Import the user's approved five-image identity pack (uploaded once at repository root).
+          brand_pack = Path("alkhiyam-brand-pack.zip")
+          required_brand_paths = {
+              "www/assets/alkhiyam-header.webp",
+              "assets/alkhiyam-icon.webp",
+              "www/assets/alkhiyam-welcome-ar.webp",
+              "www/assets/alkhiyam-welcome-en.webp",
+              "www/assets/alkhiyam-welcome-fr.webp",
+          }
+          if brand_pack.is_file():
+              found_brand_paths = set()
+              with ZipFile(brand_pack) as zf:
+                  for info in zf.infolist():
+                      if info.is_dir():
+                          continue
+                      raw = info.filename.replace("\\\\", "/")
+                      parts = tuple(p for p in PurePosixPath(raw).parts if p not in ("", "."))
+                      if not parts or raw.startswith("/") or ".." in parts:
+                          raise SystemExit(f"ERROR: Unsafe brand-pack entry: {info.filename}")
+                      relative = PurePosixPath(*parts).as_posix()
+                      if relative not in required_brand_paths and relative not in ("ASSET-MAP.json", "README.txt"):
+                          raise SystemExit(f"ERROR: Unexpected file in brand pack: {relative}")
+                      if relative in required_brand_paths:
+                          destination = Path(relative)
+                          destination.parent.mkdir(parents=True, exist_ok=True)
+                          destination.write_bytes(zf.read(info))
+                          found_brand_paths.add(relative)
+              missing_brand_paths = required_brand_paths - found_brand_paths
+              if missing_brand_paths:
+                  raise SystemExit("ERROR: Brand pack is incomplete: " + ", ".join(sorted(missing_brand_paths)))
+              print("Installed all five approved brand images from alkhiyam-brand-pack.zip.")
+          else:
+              print("Brand pack not uploaded yet; image validation will require the upload before APK publication.")
+
           # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
           official_icon = Path("assets/alkhiyam-icon.webp")
           icon_bytes = official_icon.read_bytes() if official_icon.is_file() else b""
@@ -340,6 +374,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          from PIL import Image
           import re
 
           html = Path("www/index.html").read_text(encoding="utf-8")
@@ -363,6 +398,10 @@ jobs:
           print("Verified the view dispatcher invokes a render function instead of printing its source.")
           if '<header id="brandbar">' not in html:
               raise SystemExit("ERROR: The tent-inspired brand header is missing.")
+          if ('#v .acts .like-action, #v .acts>button[data-a="cm"]{color:var(--tx)!important}' not in html or
+              '#v .acts .like-action .like-symbol svg' not in html or
+              'stroke:currentColor!important' not in html):
+              raise SystemExit("ERROR: Like and comment action icons must inherit the same readable text color.")
           if ('<div class="brand-mark">' in html or 'src="assets/brand-icon.png"' in html or
               '<strong id="brand-title">الخيام</strong>' not in html or
               'id="brand-title"' not in html or
