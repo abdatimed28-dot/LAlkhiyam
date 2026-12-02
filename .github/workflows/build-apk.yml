@@ -3,7 +3,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, header-build]
   workflow_dispatch:
   issues:
     types: [opened]
