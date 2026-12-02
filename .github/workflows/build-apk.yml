@@ -155,7 +155,7 @@ jobs:
           required_brand_paths = {
               "www/assets/alkhiyam-header.webp",
               "assets/alkhiyam-icon.webp",
-              "www/assets/alkhiyam-welcome-ar.webp",
+              "www/assets/alkhiyam-welcome-ar.png",
               "www/assets/alkhiyam-welcome-en.webp",
               "www/assets/alkhiyam-welcome-fr.webp",
           }
@@ -391,7 +391,7 @@ jobs:
               "fr": Path("www/assets/alkhiyam-welcome-fr.svg"),
           }
           for language, source in sources.items():
-              target = Path(f"www/assets/alkhiyam-welcome-{language}.webp")
+              target = Path(f"www/assets/alkhiyam-welcome-{language}.png")
               if not source.is_file():
                   raise SystemExit(f"ERROR: Missing localized vector welcome artwork: {source}")
               if not target.is_file():
@@ -435,6 +435,74 @@ jobs:
               if image.format != "WEBP" or image.size != (720, 1536):
                   raise SystemExit(f"ERROR: Launch image must be 720x1536 WebP, found {image.format} {image.size}.")
           print("Reconstructed the user's exact launch image:", len(data), "bytes, 720x1536, SHA-256", digest)
+          PY
+
+      - name: Install the four original user images without recompressing the welcome posters
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+
+          poster_sources = {
+              "ar": ("file_00000000d1548243932cad9461eebcfc.png", (858, 1832)),
+              "en": ("file_00000000c35c824384e92418fa77182e.png", (858, 1832)),
+              "fr": ("file_00000000f3808243a7c8f1eece17c3dc.png", (858, 1833)),
+          }
+          for language, (source_name, expected_size) in poster_sources.items():
+              source = Path(source_name)
+              target = Path(f"www/assets/alkhiyam-welcome-{language}.png")
+              if not source.is_file():
+                  raise SystemExit(f"ERROR: Missing uploaded source image: {source}")
+              with Image.open(source) as image:
+                  if image.format != "PNG" or image.size != expected_size:
+                      raise SystemExit(f"ERROR: Uploaded {language} poster must remain {expected_size} PNG; found {image.format} {image.size}.")
+              data = source.read_bytes()
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              if target.read_bytes() != data:
+                  raise SystemExit(f"ERROR: {language} welcome poster changed while copying.")
+              print(f"Installed the exact original {language} poster:", target, len(data), "bytes", expected_size)
+
+          icon_source = Path("ocr_screenshot_1796189297.PNG")
+          icon_archive = Path("assets/alkhiyam-icon-source.png")
+          if not icon_source.is_file():
+              raise SystemExit("ERROR: Uploaded application icon image is missing.")
+          with Image.open(icon_source) as source:
+              if source.format != "PNG" or source.size != (720, 813):
+                  raise SystemExit(f"ERROR: Uploaded app icon must be 720x813 PNG; found {source.format} {source.size}.")
+              source_data = icon_source.read_bytes()
+              icon_archive.parent.mkdir(parents=True, exist_ok=True)
+              icon_archive.write_bytes(source_data)
+              # Only the launcher copy is cropped; the complete original PNG is retained above.
+              square = ImageOps.fit(source.convert("RGBA"), (1024, 1024),
+                                    method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
+              square.save("assets/icon-only.png", format="PNG", optimize=True)
+              square.save("assets/icon-foreground.png", format="PNG", optimize=True)
+              square.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(
+                  "assets/alkhiyam-icon.webp", format="WEBP", quality=96, method=6)
+          Image.new("RGB", (1024, 1024), (8, 123, 234)).save(
+              "assets/icon-background.png", format="PNG", optimize=True)
+
+          # Keep the native Android splash artwork consistent with the new launcher icon.
+          with Image.open("assets/icon-only.png") as icon:
+              mark = icon.convert("RGBA").resize((1120, 1120), Image.Resampling.LANCZOS)
+          native_splash = Image.new("RGBA", (2732, 2732), (8, 120, 245, 255))
+          native_splash.alpha_composite(mark, ((2732 - 1120) // 2, (2732 - 1120) // 2))
+          draw = ImageDraw.Draw(native_splash)
+          cx, cy = 1366, 2090
+          draw.arc((cx - 76, cy - 76, cx + 76, cy + 76), start=35, end=315,
+                   fill=(255, 255, 255, 235), width=22)
+          draw.ellipse((cx + 54, cy - 68, cx + 94, cy - 28), fill=(255, 255, 255, 255))
+          native_splash.convert("RGB").save("assets/splash.png", format="PNG", optimize=True)
+
+          with Image.open("assets/icon-only.png") as icon:
+              if icon.format != "PNG" or icon.size != (1024, 1024):
+                  raise SystemExit("ERROR: New launcher icon crop must be a 1024x1024 PNG.")
+          with Image.open("assets/alkhiyam-icon.webp") as icon:
+              if icon.format != "WEBP" or icon.size != (512, 512):
+                  raise SystemExit("ERROR: New launcher icon preview must be a 512x512 WebP.")
+          print("Installed original 720x813 icon source unchanged; generated 1024px Android launcher artwork.")
           PY
 
       - name: Validate inline application JavaScript
@@ -544,21 +612,30 @@ jobs:
               if image.format != "WEBP" or image.width < 720 or image.height < 400 or image.width / image.height < 1.5:
                   raise SystemExit(f"ERROR: Header artwork must be a wide high-resolution WebP; found {image.format} {image.size}.")
           if ('id="launch-splash"' not in html or
-              'assets/alkhiyam-welcome-ar.webp' not in html or
-              "APP_LANG==='fr'?'alkhiyam-welcome-fr.webp'" not in html or
-              "APP_LANG==='en'?'alkhiyam-welcome-en.webp'" not in html or
+              'assets/alkhiyam-welcome-ar.png' not in html or
+              "APP_LANG==='fr'?'alkhiyam-welcome-fr.png'" not in html or
+              "APP_LANG==='en'?'alkhiyam-welcome-en.png'" not in html or
               "launchScreen.addEventListener('click',enterApp" not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
               "4500" not in html):
               raise SystemExit("ERROR: Three language-specific welcome posters must be selectable, tappable, and auto-dismiss after 4.5 seconds.")
           from PIL import Image
-          for language in ("ar", "en", "fr"):
-              welcome = Path(f"www/assets/alkhiyam-welcome-{language}.webp")
-              if not welcome.is_file():
-                  raise SystemExit(f"ERROR: The approved {language} welcome poster is missing.")
+          original_posters = {
+              "ar": ("file_00000000d1548243932cad9461eebcfc.png", (858, 1832)),
+              "en": ("file_00000000c35c824384e92418fa77182e.png", (858, 1832)),
+              "fr": ("file_00000000f3808243a7c8f1eece17c3dc.png", (858, 1833)),
+          }
+          for language, (original_name, expected_size) in original_posters.items():
+              welcome = Path(f"www/assets/alkhiyam-welcome-{language}.png")
+              original = Path(original_name)
+              if not welcome.is_file() or not original.is_file():
+                  raise SystemExit(f"ERROR: The original {language} welcome PNG is missing.")
+              if welcome.read_bytes() != original.read_bytes():
+                  raise SystemExit(f"ERROR: The {language} welcome PNG was recompressed or changed from the uploaded original.")
               with Image.open(welcome) as image:
-                  if image.format != "WEBP" or image.width < 400 or image.height < 850 or image.height / image.width < 1.8:
-                      raise SystemExit(f"ERROR: The {language} welcome poster must be a clear portrait WebP; found {image.format} {image.size}.")
+                  if image.format != "PNG" or image.size != expected_size:
+                      raise SystemExit(f"ERROR: The {language} welcome poster must preserve its original PNG dimensions {expected_size}; found {image.format} {image.size}.")
+              print(f"Verified the exact original {language} welcome PNG:", welcome.stat().st_size, "bytes", expected_size)
           icon_art = Path("assets/alkhiyam-icon.webp")
           if not icon_art.is_file():
               raise SystemExit("ERROR: The official square Arabic app icon source is missing.")
