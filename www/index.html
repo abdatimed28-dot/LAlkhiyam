@@ -1292,6 +1292,39 @@ button:disabled{opacity:.48;cursor:not-allowed}
 #v .market-image-placeholder{width:118px;min-height:122px;flex:0 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--hv);color:var(--mu);border-radius:13px;font-size:10px}
 #v .market-saved-placeholder{width:72px;min-height:72px;flex-basis:72px}
 @media(max-width:380px){#v .market-image-placeholder{width:88px;min-height:92px;flex-basis:88px}}
+
+/* Polished Facebook-style reaction strip, compact profile actions and animated welcome screen */
+#v .post-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;min-height:35px;padding:6px 1px 7px}
+#v .post-reaction-summary{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:26px;padding:2px 3px;border:0;border-radius:9px;background:transparent;color:var(--mu);font:inherit;cursor:pointer}
+#v .post-reaction-summary:active{background:var(--hv);transform:scale(.98)}
+#v .post-reaction-count{font-size:12px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums}
+#v .post-reaction-icons{display:inline-flex;align-items:center;direction:rtl;padding-inline-start:2px}
+#v .post-reaction-badge{display:grid;place-items:center;flex:0 0 19px;width:19px;height:19px;margin-inline-start:-5px;overflow:hidden;border:1.5px solid var(--solid);border-radius:50%;background:var(--solid);box-shadow:0 1px 2px #0002}
+#v .post-reaction-badge svg{display:block;width:13px;height:13px}
+#v .post-reaction-badge .reaction-like-svg{color:#1877f2}
+#v .post-stat-meta{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--mu)}
+#v .acts{display:flex;align-items:center;gap:5px;margin-top:5px;padding-top:5px;border-top:1px solid var(--bd)}
+#v .acts .rw{flex:1 1 0;min-width:0}
+#v .acts>button{flex:1 1 0;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 3px!important;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+#v .like-action{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:6px 3px;border-radius:10px;color:var(--mu);font-size:11.5px;font-weight:600;white-space:nowrap}
+#v .like-action.on{color:var(--pr)}
+#v .like-symbol svg{display:block;width:17px;height:17px}
+#v .like-label{font-size:11.5px;line-height:1.2}
+@media(max-width:360px){
+ #v .acts{gap:2px}
+ #v .acts>button,#v .like-action{font-size:10.5px;gap:3px}
+ #v .like-symbol svg{width:16px;height:16px}
+ #v .post-stat-meta{max-width:55%;font-size:9.5px}
+}
+#v .profile-buttons:has(#profile-edit-open){flex-wrap:nowrap!important;align-items:center;gap:8px!important;justify-content:stretch!important}
+#v .profile-buttons:has(#profile-edit-open)>.profile-edit-main{flex:1 1 auto!important;min-width:0!important;max-width:none!important;min-height:38px;padding:7px 10px!important;white-space:nowrap;font-size:11.5px!important}
+#v .profile-buttons:has(#profile-edit-open)>.profile-more{flex:0 0 36px!important;width:36px;height:36px}
+#v .profile-buttons:has(#profile-edit-open)>.profile-more>button{display:grid;place-items:center;width:36px!important;height:36px!important;padding:0!important;border-radius:11px;font-size:15px!important;letter-spacing:1px;line-height:1}
+#launch-splash img{transform-origin:center center;animation:alkhiyam-welcome-enter 4.5s cubic-bezier(.2,.75,.25,1) both}
+#launch-splash::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#ffffff0c 0%,transparent 27%,transparent 76%,#06391b0c 100%)}
+@keyframes alkhiyam-welcome-enter{0%{opacity:.82;transform:scale(1.035)}65%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#launch-splash img{animation:none;transform:none}}
+
 </style>
 </head>
 <body>
@@ -1714,9 +1747,9 @@ function post(p){
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
- '<div class="post-stats"><div class="post-reaction-breakdown">'+entries.map(([kind,count])=>'<button type="button" class="post-reaction-kind" data-a="reaction-details" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+' '+count+'"><span>'+reactionIcon(kind,16)+'</span><b>'+count+'</b></button>').join('')+'</div><span class="post-stat-meta">'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
- '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="أعجبني" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol">'+reactionIcon('أعجبني',18)+'</span></button><button type="button" class="post-reaction-total" data-a="reaction-details" data-r="all" aria-label="عرض جميع التفاعلات" title="عرض التفاعلات">'+t+'</button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'"><span>'+reactionIcon(r,22)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
- '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button><button type="button" data-a="sv" class="'+(sv?'on':'')+'" aria-label="حفظ">'+ic('bm',18,sv)+'</button></div>'+
+ '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><b class="post-reaction-count">'+t+'</b><span class="post-reaction-icons" aria-hidden="true">'+entries.slice(0,3).map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14)+'</span>').join('')+'</span></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta">'+comments.length+' تعليق · '+p.sh+' مشاركة</span></div>'+
+ '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="أعجبني" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol">'+reactionIcon('أعجبني',18)+'</span><span class="like-label">أعجبني</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'"><span>'+reactionIcon(r,22)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
+ '<button type="button" data-a="cm">'+ic('chat',18)+'تعليق</button><button type="button" data-a="sh">'+ic('share',18)+'مشاركة</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',17)+'<span>صوت</span></button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
