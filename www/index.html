@@ -1284,6 +1284,14 @@ button:disabled{opacity:.48;cursor:not-allowed}
 }
 @media(prefers-reduced-motion:reduce){#v article.post-card,#v .market-item{scroll-behavior:auto}}
 
+
+/* Focused loading and honest marketplace media placeholders */
+#v .post-load-more{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 12px;margin:6px 10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:16px}
+#v .post-load-more .btn{min-height:44px;min-width:min(100%,230px);padding:8px 22px;border-radius:13px;background:var(--pr);color:#fff;font-weight:700;box-shadow:none}
+#v .post-load-more small{font-size:11px;color:var(--mu)}
+#v .market-image-placeholder{width:118px;min-height:122px;flex:0 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--hv);color:var(--mu);border-radius:13px;font-size:10px}
+#v .market-saved-placeholder{width:72px;min-height:72px;flex-basis:72px}
+@media(max-width:380px){#v .market-image-placeholder{width:88px;min-height:92px;flex-basis:88px}}
 </style>
 </head>
 <body>
@@ -1833,7 +1841,7 @@ function menu(){
 function saved(){
  const posts=S.posts.filter(p=>S.saved.some(id=>String(id)===String(p.id))).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  const products=MARKET_ITEMS.concat(S.myListings).filter(x=>S.savedMarket.some(id=>String(id)===String(x.id)));
- return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${paginatedPosts(posts,'saved','<div class="c mu">لم تحفظ منشورات بعد.</div>')}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item"><img src="${esc(safeSrc(x.img))}" alt=""><div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
+ return `<div class="c"><h3>المحفوظات</h3><p class="mu">المنشورات والمنتجات التي حفظتها للعودة إليها.</p></div><h3 style="margin:12px 16px">المنشورات</h3>${paginatedPosts(posts,'saved','<div class="c mu">لم تحفظ منشورات بعد.</div>')}<h3 style="margin:12px 16px">السوق</h3><div class="market-list">${products.map(x=>`<div class="market-item">${safeImageSrc(x.img)?'<img src="'+esc(safeImageSrc(x.img))+'" alt="">':'<div class="market-image-placeholder market-saved-placeholder" aria-label="لا توجد صورة للسلعة">'+ic('image',22)+'</div>'}<div style="flex:1"><b>${esc(x.n)}</b><div class="price">${esc(x.price)}</div><small>${esc(x.where)}</small></div></div>`).join('')||'<p class="mu">لا توجد منتجات محفوظة.</p>'}</div>`;
 }
 function groups(){
  const items=GROUPS.concat(S.myGroups||[]);
@@ -1878,11 +1886,12 @@ function marketplace(){
   const sellerName=mine?S.me.n:U(sellerId).n;
   const category=marketCategoryKey(x.category||'أخرى');
   const saved=(S.savedMarket||[]).some(value=>String(value)===id);
-  const photoSrc=safeSrc(x.img)||safeSrc(DEMO_PHOTOS.market);
+  const photoSrc=safeImageSrc(x.img);
+  const photoMarkup=photoSrc?'<img src="'+esc(photoSrc)+'" alt="'+esc(x.n||'صورة المنتج')+'" loading="lazy">':'<div class="market-image-placeholder" role="img" aria-label="لا توجد صورة مرفقة للسلعة">'+ic('image',30)+'<span>لا توجد صورة</span></div>';
   const location=String(x.where||'الموقع غير محدد');
   const description=String(x.description||'');
   return '<article class="market-item" data-market-item="'+esc(id)+'" data-market-category="'+esc(category)+'">'+
-   '<img src="'+esc(photoSrc)+'" alt="'+esc(x.n||'صورة المنتج')+'" loading="lazy">'+
+   photoMarkup+
    '<div class="market-item-body">'+
     '<h3>'+esc(x.n||'إعلان دون عنوان')+'</h3>'+
     '<div class="price">'+esc(x.price||'السعر عند التواصل')+'</div>'+
@@ -1909,6 +1918,7 @@ function marketplace(){
 }
 function openMarketListingForm(){
  if($('#market-listing-modal'))return;
+ const previousFocus=document.activeElement;
  const overlay=document.createElement('div');
  overlay.id='market-listing-modal';
  overlay.className='market-modal-backdrop';
@@ -1932,13 +1942,33 @@ function openMarketListingForm(){
  const form=overlay.querySelector('#market-listing-form');
  const error=overlay.querySelector('#market-form-error');
  const submit=form.querySelector('[type="submit"]');
+ const resetPhotoChoice=()=>{
+  chosenFile=null;
+  if(previewUrl){try{URL.revokeObjectURL(previewUrl)}catch(problem){}previewUrl=''}
+  const preview=form.querySelector('#market-photo-preview');
+  if(preview){preview.removeAttribute('src');preview.style.display='none'}
+  const pickLabel=form.querySelector('.market-photo-pick');
+  if(pickLabel)pickLabel.textContent='＋ اختيار صورة';
+ };
  const close=()=>{
-  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  if(previewUrl){try{URL.revokeObjectURL(previewUrl)}catch(problem){}previewUrl=''}
+  chosenFile=null;
   overlay.remove();
   document.removeEventListener('keydown',onKey);
   if(window._activeOverlayClose===close)window._activeOverlayClose=null;
+  if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function'){try{previousFocus.focus()}catch(problem){}}
  };
- const onKey=event=>{if(event.key==='Escape')close()};
+ const onKey=event=>{
+  if(event.key==='Escape'){event.preventDefault();close();return}
+  if(event.key==='Tab'){
+   const focusable=[...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node=>!node.hidden);
+   if(!focusable.length){event.preventDefault();return}
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(!overlay.contains(document.activeElement)){event.preventDefault();first.focus()}
+   else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+  }
+ };
  window._activeOverlayClose=close;
  document.addEventListener('keydown',onKey);
  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
@@ -1947,8 +1977,8 @@ function openMarketListingForm(){
  photoInput.addEventListener('change',()=>{
   const file=photoInput.files&&photoInput.files[0];
   if(!file)return;
-  if(!file.type.startsWith('image/')){error.textContent='اختر ملف صورة صالحاً.';error.style.display='block';photoInput.value='';return}
-  if(file.size>8*1024*1024){error.textContent='حجم الصورة كبير. اختر صورة أقل من 8 ميغابايت.';error.style.display='block';photoInput.value='';return}
+  if(!file.type.startsWith('image/')){resetPhotoChoice();error.textContent='اختر ملف صورة صالحاً.';error.style.display='block';photoInput.value='';return}
+  if(file.size>8*1024*1024){resetPhotoChoice();error.textContent='حجم الصورة كبير. اختر صورة أقل من 8 ميغابايت.';error.style.display='block';photoInput.value='';return}
   chosenFile=file;
   error.style.display='none';
   const preview=form.querySelector('#market-photo-preview');
@@ -1992,7 +2022,7 @@ function openMarketListingForm(){
   const description=form.querySelector('#market-description').value.trim();
   if(name.length<2||!Number.isSafeInteger(priceNumber)||priceNumber<=0||!location){error.textContent='أكمل اسم السلعة والسعر الصحيح والموقع أولاً.';error.style.display='block';return}
   submit.disabled=true;submit.textContent='جارٍ تجهيز الإعلان...';error.style.display='none';
-  let imageData=DEMO_PHOTOS.market;
+  let imageData='';
   try{
    if(chosenFile)imageData=await compressPhoto(chosenFile);
   }catch(problem){
