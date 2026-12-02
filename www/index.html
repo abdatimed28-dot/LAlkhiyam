@@ -1699,7 +1699,7 @@ function syncAppLanguage(){
  const localeTitle=typeof document.getElementById==='function'?document.getElementById('launch-locale-title'):null;
  const localeSubtitle=typeof document.getElementById==='function'?document.getElementById('launch-locale-subtitle'):null;
  const localeTagline=typeof document.getElementById==='function'?document.getElementById('launch-locale-tagline'):null;
- if(localeLayer)localeLayer.hidden=APP_LANG==='ar';
+ if(localeLayer)localeLayer.hidden=true; // The selected splash artwork already contains its localized greeting.
  if(localeTitle)localeTitle.textContent='El KhiyaM';
  if(localeSubtitle)localeSubtitle.textContent=APP_LANG==='fr'?'Bienvenue sous les Tentes':'Welcome under the Tents';
  if(localeTagline)localeTagline.textContent=APP_LANG==='fr'?'Connecter ... Innover ... Investir':'Connect ... Innovate ... Invest';
