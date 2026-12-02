@@ -411,9 +411,23 @@ jobs:
               raise SystemExit("ERROR: Notification, marketplace bookmark, and navigation history regressions detected.")
           if "writing-mode:horizontal-tb!important" not in html or "overflow-wrap:break-word" not in html:
               raise SystemExit("ERROR: Arabic text must remain horizontal and wrap safely on phone widths.")
-          if ("rgba(33,189,233,0)" not in html or "mask-image:linear-gradient(to bottom" not in html or
-              "#000 57%,rgba(0,0,0,.92) 84%,transparent 100%" not in html):
-              raise SystemExit("ERROR: The brand header must retain the richer green lower edge while fading out smoothly.")
+          if ("function detectPhoneLanguage()" not in html or
+              "function syncAppLanguage()" not in html or
+              "function applyTranslations(root=document)" not in html or
+              'id="app-language"' not in html or
+              'id="launch-locale"' not in html or
+              "APP_LANG==='ar'?'rtl':'ltr'" not in html or
+              "Bienvenue sous les Tentes" not in html or
+              "Welcome under the Tents" not in html or
+              'id="brand-title"' not in html or
+              "brand-latin" in html):
+              raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
+          header_svg = Path("www/assets/alkhiyam-header.svg").read_text(encoding="utf-8")
+          if ('url("assets/alkhiyam-header.svg")' not in html or
+              "id=\\"datePalm\\"" not in header_svg or
+              header_svg.count('href="#datePalm"') != 4 or
+              "#brandbar::after{display:none!important" not in html):
+              raise SystemExit("ERROR: The header must show four palm trees around the tents, with the old green ridge removed.")
           if ('id="launch-splash"' not in html or
               'assets/alkhiyam-launch.webp' not in html or
               "launchScreen.classList.add('is-hiding')" not in html or
@@ -626,6 +640,11 @@ jobs:
               reactionPresentation.includes('class="post-reaction-total"') ||
               !reactionPresentation.includes('class="like-label">أعجبني</span>')) {
             throw new Error("Post reactions must render as a compact total with at most three overlapping badges and a labeled Like action.");
+          }
+          const localeProbe = vm.runInContext('(()=>{const original=S.language;S.language="auto";navigator.language="fr-FR";syncAppLanguage();const frDir=document.documentElement.dir;const frTitle=document.title;APP_LANG="fr";const frLabel=translateLabel("الرئيسية");APP_LANG="en";const enLabel=translateLabel("الرئيسية");S.language="ar";syncAppLanguage();const arDir=document.documentElement.dir;S.language=original;syncAppLanguage();return {fr:frLabel,en:enLabel,frDir,frTitle,arDir}})()', context);
+          if (localeProbe.fr !== "Accueil" || localeProbe.en !== "Home" ||
+              localeProbe.frDir !== "ltr" || localeProbe.frTitle !== "El KhiyaM" || localeProbe.arDir !== "rtl") {
+            throw new Error("Automatic phone-language detection and Arabic/French/English direction and labels must switch correctly.");
           }
           const selectedReactionProbe = vm.runInContext('(()=>{const p=S.posts.find(p=>p.id===10);return p?post({...p,my:"أضحكني",rx:{"أضحكني":1,"أعجبني":2}}):""})()', context);
           if (!selectedReactionProbe.includes('class="like-label">أضحكني</span>') ||
