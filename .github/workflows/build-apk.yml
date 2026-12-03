@@ -185,7 +185,7 @@ jobs:
               print("Brand ZIP not present; using the official icon source and the checked-in Arabic/French/English vector welcome artwork.")
 
           # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
-          official_icon = Path("assets/alkhiyam-icon.webp")
+          official_icon = Path("assets/icon-only.png")
           icon_bytes = official_icon.read_bytes() if official_icon.is_file() else b""
           source_dir = Path("assets/icon-source-v2")
           source_parts = sorted(source_dir.glob("part-*.b64")) if source_dir.is_dir() else []
@@ -206,8 +206,11 @@ jobs:
                       if supplied_icon.width != supplied_icon.height or supplied_icon.width < 256:
                           raise SystemExit(f"ERROR: Official app icon must be a square image at least 256px wide; found {supplied_icon.size}.")
                       official_icon.parent.mkdir(parents=True, exist_ok=True)
-                      supplied_icon.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(official_icon, format="WEBP", quality=95, method=6)
-                      supplied_icon.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS).save("assets/icon-only.png", format="PNG", optimize=True)
+                      if supplied_icon.size != (1024, 1024):
+                          raise SystemExit(f"ERROR: Preserve the original launcher icon at 1024x1024; found {supplied_icon.size}.")
+                      supplied_icon.convert("RGB").save("assets/icon-only.png", format="PNG", optimize=True)
+                      supplied_icon.convert("RGB").save("assets/icon-foreground.png", format="PNG", optimize=True)
+                      supplied_icon.convert("RGB").save("assets/alkhiyam-icon.webp", format="WEBP", quality=96, method=6)
               except SystemExit:
                   raise
               except Exception as exc:
@@ -461,10 +464,10 @@ jobs:
           from io import BytesIO
 
           # Use the exact icon image stored at the repository path populated from the user's uploaded pack.
-          icon_source = Path("assets/alkhiyam-icon.webp")
-          icon_archive = Path("assets/alkhiyam-icon-original.webp")
+          icon_source = Path("assets/icon-only.png")
+          icon_archive = Path("assets/alkhiyam-icon-original.png")
           if not icon_source.is_file():
-              raise SystemExit("ERROR: The official Mauritanian tent icon is missing at assets/alkhiyam-icon.webp.")
+              raise SystemExit("ERROR: The original high-resolution 1024px launcher icon is missing at assets/icon-only.png.")
           source_data = icon_source.read_bytes()
           icon_archive.parent.mkdir(parents=True, exist_ok=True)
           icon_archive.write_bytes(source_data)
@@ -476,7 +479,7 @@ jobs:
                                     method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
               square.save("assets/icon-only.png", format="PNG", optimize=True)
               square.save("assets/icon-foreground.png", format="PNG", optimize=True)
-              square.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(
+              square.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS).save(
                   "assets/alkhiyam-icon.webp", format="WEBP", quality=96, method=6)
           Image.new("RGB", (1024, 1024), (8, 123, 234)).save(
               "assets/icon-background.png", format="PNG", optimize=True)
@@ -671,8 +674,10 @@ jobs:
               '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
           if ('url("assets/alkhiyam-header.png")' not in html or
+              'class="home-hero-banner"' not in html or
+              'class="home-hero-cloud"' not in html or
               "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: The user's original PNG header image must be used in the header with no decorative ridge overlay.")
+              raise SystemExit("ERROR: Keep the original header artwork in its own banner below the toolbar and show the additional cloud without touching the toolbar.")
           header_art = Path("www/assets/alkhiyam-header.png")
           original_header = Path("file_0000000082ac8243acc0b89145e8ae27.png")
           if not header_art.is_file() or not original_header.is_file():
@@ -712,8 +717,8 @@ jobs:
           if not icon_art.is_file():
               raise SystemExit("ERROR: The official square Arabic app icon source is missing.")
           with Image.open(icon_art) as image:
-              if image.format != "WEBP" or image.size != (512, 512):
-                  raise SystemExit(f"ERROR: Official app icon must be a 512x512 WebP; found {image.format} {image.size}.")
+              if image.format != "WEBP" or image.size != (1024, 1024):
+                  raise SystemExit(f"ERROR: Official app icon must be a 1024x1024 WebP; found {image.format} {image.size}.")
           import xml.etree.ElementTree as ET
           palms = Path("www/assets/alkhiyam-palms.svg")
           if not palms.is_file():
