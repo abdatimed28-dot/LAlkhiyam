@@ -596,15 +596,19 @@ jobs:
               'id="brand-title"' not in html or
               '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
-          if ('url("assets/alkhiyam-header.webp")' not in html or
+          if ('url("assets/alkhiyam-header.png")' not in html or
               "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: The approved wide tent photograph must be used in the header with no decorative ridge overlay.")
-          header_art = Path("www/assets/alkhiyam-header.webp")
-          if not header_art.is_file():
-              raise SystemExit("ERROR: The approved wide banner image is missing.")
+              raise SystemExit("ERROR: The user's original PNG header image must be used in the header with no decorative ridge overlay.")
+          header_art = Path("www/assets/alkhiyam-header.png")
+          original_header = Path("file_0000000082ac8243acc0b89145e8ae27.png")
+          if not header_art.is_file() or not original_header.is_file():
+              raise SystemExit("ERROR: The original uploaded PNG header image or its app copy is missing.")
+          if header_art.read_bytes() != original_header.read_bytes():
+              raise SystemExit("ERROR: The app header image differs from the user's original upload; do not recompress or alter it.")
           with Image.open(header_art) as image:
-              if image.format != "WEBP" or image.width < 720 or image.height < 400 or image.width / image.height < 1.5:
-                  raise SystemExit(f"ERROR: Header artwork must be a wide high-resolution WebP; found {image.format} {image.size}.")
+              if image.format != "PNG":
+                  raise SystemExit(f"ERROR: Header artwork must remain the original PNG; found {image.format}.")
+              print("Verified byte-identical original PNG header:", image.size, header_art.stat().st_size, "bytes.")
           if ('id="launch-splash"' not in html or
               'assets/alkhiyam-welcome-ar.png' not in html or
               "APP_LANG==='fr'?'alkhiyam-welcome-fr.png':APP_LANG==='en'?'alkhiyam-welcome-en.png':'alkhiyam-welcome-ar.png'" not in html or
