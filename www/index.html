@@ -646,7 +646,7 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  const authorName=String(U(comment.u).n||'مستخدم');
  const replyTarget=parentComment?String(U(parentComment.u).n||'مستخدم'):String(comment.replyToName||'');
  const mention=depth>0&&replyTarget?'<span class="comment-mention">@'+esc(replyTarget)+'</span> ':'';
- const voice=comment.audio?'<audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio>':'';
+ const voice=comment.audio?'<div class="voice-comment-bubble"><div class="voice-wave" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--wave:'+(3+((i*7+Math.floor(i/3)*5)%13))+'px"></i>').join('')+'</div><audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio></div>':'';
  const primaryActions='<div class="comment-actions"><time class="comment-time">'+shortCommentAge(comment)+'</time><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="'+(liked?'on':'')+'">'+(liked?'أعجبني':'أعجبني')+(likes?' · '+likes:'')+'</button><button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>';
  const extraActions=(mine?'<div class="comment-extra-actions"><button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button></div>':'<div class="comment-extra-actions"><button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button></div>')+
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
@@ -1058,17 +1058,45 @@ function reels(){
   {id:'3',u:6,t:'أجواء الملاعب',img:DEMO_PHOTOS.stadium},
   {id:'4',u:5,t:'استراحة قهوة',img:DEMO_PHOTOS.cafe}
  ];
- const items=demos.concat((S.myReels||[]).map(item=>({id:String(item.id),u:0,t:item.t||'مقطعك',video:item.video,createdAt:item.createdAt,local:true})));
+ const items=demos.concat((S.myReels||[]).map(item=>({
+  id:String(item.id),u:0,t:item.t||'مقطعك',video:item.video,createdAt:item.createdAt,local:true
+ })));
  window._currentReelItems=items;
  const cards=items.map((item,index)=>{
-  const id=String(item.id),liked=S.likedReels.includes(id),defaultLikes=item.local?0:(index+1)*12;
-  const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts,id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
+  const id=String(item.id);
+  const liked=(S.likedReels||[]).includes(id);
+  const following=(S.following||[]).includes(Number(item.u));
+  const defaultLikes=item.local?0:(index+1)*12;
+  const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts||{},id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
   const comments=(S.reelComments&&S.reelComments[id]||[]).length;
-  const media=item.video?'<video controls playsinline preload="metadata" src="'+esc(safeSrc(item.video))+'"></video>':'<img src="'+esc(safeSrc(item.img))+'" alt="">';
-  return '<article class="reel-card" data-reel="'+esc(id)+'">'+media+'<div class="reel-copy"><b>'+esc(item.local?S.me.n:U(item.u).n)+'</b><p>'+esc(item.t)+'</p><small>'+(item.local?'مقطع محفوظ على هذا الهاتف':'محتوى تجريبي')+'</small></div><div class="reel-actions"><button type="button" data-reel-like="'+esc(id)+'" class="'+(liked?'on':'')+'" aria-label="إعجاب"><span>♥ '+count+'</span></button><button type="button" data-reel-comment="'+esc(id)+'">تعليق '+comments+'</button><button type="button" data-reel-share="'+esc(id)+'">مشاركة</button></div></article>';
+  const name=item.local?S.me.n:U(item.u).n;
+  const media=item.video
+   ?'<video class="reel-media" data-reel-video playsinline webkit-playsinline preload="metadata" loop muted src="'+esc(safeSrc(item.video))+'"></video>'
+   :'<img class="reel-media" src="'+esc(safeSrc(item.img))+'" alt="'+esc(item.t)+'" loading="'+(index>1?'lazy':'eager')+'">';
+  const followMarkup=item.local?'':'<button type="button" class="reel-follow '+(following?'following':'')+'" data-reel-follow="'+Number(item.u)+'">'+(following?'تتابعه':'＋ متابعة')+'</button>';
+  return '<article class="reel-card immersive-reel" data-reel="'+esc(id)+'" data-reel-index="'+index+'">'+
+   media+'<div class="reel-vignette"></div>'+
+   '<div class="reel-creator">'+
+    '<button type="button" class="reel-avatar" data-profile-open="'+(item.local?0:Number(item.u))+'" aria-label="فتح ملف '+esc(name)+'">'+av(item.local?0:Number(item.u))+'</button>'+
+    '<div class="reel-creator-copy"><b>'+esc(name)+'</b><small>'+(item.local?'مقطعك على هذا الهاتف':'من مجتمع الخيام')+'</small></div>'+followMarkup+
+    '<p class="reel-caption">'+esc(item.t||'')+'</p>'+
+   '</div>'+
+   '<div class="reel-action-rail">'+
+    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span>♥ '+count+'</span><small>إعجاب</small></button>'+
+    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span>◯ '+comments+'</span><small>تعليق</small></button>'+
+    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span>↗</span><small>مشاركة</small></button>'+
+    (item.video?'<button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span>◖</span><small>الصوت</small></button>':'')+
+   '</div>'+
+   '<div class="reel-progress" aria-hidden="true"><i></i></div>'+
+  '</article>';
  }).join('');
- return '<div class="feed-title"><b>مقاطع واكتشاف</b><span>مقاطع نموذجية ومقاطعك المحفوظة على الهاتف</span></div><div class="demo-note">تستطيع إضافة فيديو قصير وحفظه محلياً على هذا الجهاز. لا يظهر للأعضاء الآخرين قبل وجود حسابات وخادم وسائط.</div><div class="reel-upload"><button class="btn" id="pick-reel">'+ic('video',18)+'إضافة مقطع من الهاتف</button><input id="reel-file" type="file" accept="video/*" hidden></div><div class="reel-list">'+cards+'</div>';
+ return '<section class="reels-page" aria-label="مقاطع الخيام">'+
+  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">‹</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">＋</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
+  '<div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div>'+
+  '<div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div>'+
+ '</section>';
 }
+
 function preferences(){
  return `<div class="c"><h3>خوارزمية الخيام</h3><p class="mu">أخبر الخيام بما تريد رؤيته أكثر، وما تفضّل أن يقل ظهوره. هذه التفضيلات تحفظ على هذا الجهاز وتؤثر في ترتيب عينة الخلاصة.</p><div class="form-row"><input id="interest-input" placeholder="مثلاً: التقنية، الرياضة، أخبار موريتانيا"><button class="btn" id="add-interest">إضافة</button></div><h3>أهتم به</h3><div>${S.interests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-interest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تضف اهتمامات بعد.</p>'}</div><h3 style="margin-top:15px">لا أريد رؤية الكثير منه</h3><div>${S.notInterests.map((x,i)=>`<span class="interest-chip">${esc(x)} <button data-notinterest-del="${i}">×</button></span>`).join('')||'<p class="mu">لم تحدد مواضيع مستبعدة.</p>'}</div><div class="form-row"><input id="notinterest-input" placeholder="موضوع تريد تقليل ظهوره"><button class="btn g" id="add-notinterest">تقليل</button></div></div><div class="c"><h3>طريقة ترتيب الخلاصة</h3><button class="btn g" data-feed="latest">الأحدث أولاً</button> <button class="btn g" data-feed="suggested">مقترح لك</button> <button class="btn g" data-feed="friends">الأصدقاء فقط</button></div>`;
 }
@@ -1520,7 +1548,7 @@ function openStory(s){
     if(file.size>15*1024*1024){toast('الصورة كبيرة جداً؛ اختر صورة أقل من 15 ميغابايت');return}
     const img=await compressPhoto(file,1080,.76);
     if(!img){toast('تعذر قراءة الصورة أو ضغطها؛ اختر صورة أصغر أو بصيغة مدعومة');return}
-    commit({img,text:'',time:'الآن'});return;
+    const caption=await appPrompt('أضف عبارة تظهر على القصة (اختياري):','',{title:'نص القصة',maxLength:180});if(caption===null)return;commit({img,text:String(caption||'').trim().slice(0,180),time:'الآن'});return;
    }
    if(file.type.startsWith('video/')){
     if(file.size>400000){toast('الفيديو كبير على مساحة الحفظ المحلية؛ اختر مقطعاً أقصر من 400 كيلوبايت');return}
@@ -1555,7 +1583,7 @@ function openStory(s){
   return !!(item&&(item.video||item.type==='video'))||/\.(mp4|webm|ogg)(?:$|[?#])/i.test(src);
  }
  function storyDuration(item){
-  return isVideoItem(item)?15000:6500;
+  return isVideoItem(item)?15000:5000;
  }
  function close(){
   if(closed)return;
@@ -1782,6 +1810,7 @@ function draw(){
  theme();
  applyTranslations(document);
  try{bind()}catch(error){console.error('Alkhiyam control binding failed:',error);toast('بعض أزرار الصفحة لم تعمل؛ أعد فتح القسم من القائمة')}
+ if(document.body&&document.body.classList){if(S.tab==='reels'){document.body.classList.add('reels-active')}else{document.body.classList.remove('reels-active')}}if(S.tab==='reels'){installReelPlayback()}else if(window._reelObserver){window._reelObserver.disconnect();window._reelObserver=null}
  window._pop=null;if(S.tab==='chat'){const c=$('#cb');if(c)c.scrollTop=c.scrollHeight}
 }
 const find=e=>S.posts.find(p=>p.id==e.closest('[data-p]').dataset.p);
@@ -1903,14 +1932,14 @@ async function recordVoiceComment(button,p){
   const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
   const chunks=[];
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const session={postId:p.id,recorder,button,stream,timer:null};
+  const session={postId:p.id,recorder,button,stream,timer:null,uiTimer:null,startedAt:Date.now()};
   window._voiceSession=session;
   button.classList.add('recording');
-  button.innerHTML=ic('mic',18)+'<span>إيقاف</span>';
+  button.innerHTML=ic('mic',18)+'<i class="voice-live-dot"></i><span class="voice-timer">00:00</span>';session.uiTimer=setInterval(()=>{const elapsed=Math.floor((Date.now()-session.startedAt)/1000);const clock=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');const label=button.querySelector('.voice-timer');if(label)label.textContent=clock},1000);
   toast('يتم التسجيل الآن… اضغط إيقاف عند الانتهاء');
-  recorder.onerror=()=>{stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');button.innerHTML=ic('mic',17)+'<span>صوت</span>';window._voiceSession=null;toast('تعذر تسجيل الصوت')};
+  recorder.onerror=()=>{if(session.uiTimer)clearInterval(session.uiTimer);stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');button.innerHTML=ic('mic',17)+'<span>صوت</span>';window._voiceSession=null;toast('تعذر تسجيل الصوت')};
   recorder.onstop=()=>{
-   if(session.timer)clearTimeout(session.timer);
+   if(session.timer)clearTimeout(session.timer);if(session.uiTimer)clearInterval(session.uiTimer);
    stream.getTracks().forEach(t=>t.stop());
    button.classList.remove('recording');
    button.innerHTML=ic('mic',17)+'<span>صوت</span>';
@@ -2277,6 +2306,247 @@ function bind(){
  const backupOpen=$('#backup-import-open'),backupFile=$('#backup-import-file');if(backupOpen&&backupFile){backupOpen.onclick=()=>backupFile.click();backupFile.onchange=()=>{const file=backupFile.files&&backupFile.files[0];if(file)importLocalBackup(file);backupFile.value=''}}
  const logout=$('#logout');if(logout)logout.onclick=()=>{S.tab='home';window._pageStack=['home'];draw();toast('لا توجد جلسة حساب لتسجيل الخروج منها في هذه النسخة')};
 }
+
+
+/* Feature layer: mobile-first search, notifications, market details and share actions. */
+function closeFeatureLayer(){
+ const active=window._activeOverlayClose;
+ if(active&&active._featureLayer){window._activeOverlayClose=null;try{active()}catch(error){}}
+ else{const layer=document.getElementById('alkhiyam-feature-layer');if(layer)layer.remove()}
+}
+function showFeatureLayer(inner,extraClass){
+ closeFeatureLayer();
+ const layer=document.createElement('div');
+ layer.id='alkhiyam-feature-layer';
+ layer.className='feature-overlay '+(extraClass||'');
+ layer.innerHTML='<div class="feature-backdrop" data-feature-close></div><section class="feature-sheet" role="dialog" aria-modal="true">'+inner+'</section>';
+ document.body.append(layer);
+ let escapeHandler=null;
+ const close=()=>{layer.remove();if(escapeHandler)document.removeEventListener('keydown',escapeHandler);if(window._activeOverlayClose===close)window._activeOverlayClose=null};
+ window._activeOverlayClose=close;
+ close._featureLayer=true;
+ layer.addEventListener('click',event=>{if(event.target.closest('[data-feature-close]'))close()});
+ const closeButton=layer.querySelector('[data-feature-close-button]');
+ if(closeButton)closeButton.onclick=close;
+ escapeHandler=event=>{if(event.key==='Escape')close()};
+ document.addEventListener('keydown',escapeHandler);
+ return layer;
+}
+function renderInstantSearch(layer,query){
+ const q=String(query||'').trim().toLocaleLowerCase();
+ const match=value=>!q||String(value||'').toLocaleLowerCase().includes(q);
+ const posts=(S.posts||[]).filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&match(p.t)).slice(0,6);
+ const people=(FR||[]).filter(p=>!S.blockedUsers.includes(Number(p.id))&&match(p.n)).slice(0,6);
+ const products=(MARKET_ITEMS||[]).concat(S.myListings||[]).filter(p=>match(p.n)||match(p.category)||match(p.where)).slice(0,6);
+ const section=(title,rows,empty)=>'<section class="instant-search-section"><h3>'+title+'</h3>'+(rows||empty)+'</section>';
+ const peopleHtml=people.map(p=>'<button type="button" class="instant-result" data-search-user="'+Number(p.id)+'">'+av(p.id)+'<span><b>'+esc(p.n)+'</b><small>شخص</small></span></button>').join('');
+ const postsHtml=posts.map(p=>'<button type="button" class="instant-result" data-search-post="'+esc(p.id)+'">'+(p.img?'<img src="'+esc(safeImageSrc(p.img))+'" alt="">':'<span class="instant-result-icon">✎</span>')+'<span><b>'+esc(String(p.t||'').slice(0,90))+'</b><small>منشور · '+esc(U(p.u).n)+'</small></span></button>').join('');
+ const marketHtml=products.map(p=>'<button type="button" class="instant-result" data-search-product="'+esc(p.id)+'">'+(p.img?'<img src="'+esc(safeImageSrc(p.img))+'" alt="">':'<span class="instant-result-icon">▦</span>')+'<span><b>'+esc(p.n)+'</b><small>'+esc(p.price||'السوق')+'</small></span></button>').join('');
+ layer.querySelector('.instant-search-results').innerHTML=
+  section('الأشخاص',peopleHtml,'<p class="feature-empty">لا توجد أسماء مطابقة.</p>')+
+  section('المنشورات',postsHtml,'<p class="feature-empty">لا توجد منشورات مطابقة.</p>')+
+  section('السوق',marketHtml,'<p class="feature-empty">لا توجد إعلانات مطابقة.</p>');
+}
+function openInstantSearch(){
+ const layer=showFeatureLayer('<div class="feature-head"><div><b>البحث في الخيام</b><small>الأشخاص والمنشورات وإعلانات السوق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="instant-search-field"><span>⌕</span><input id="instant-search-input" type="search" placeholder="ابحث في الخيام..." autocomplete="off"></div><div class="instant-search-results"></div>','feature-search-overlay');
+ const input=layer.querySelector('#instant-search-input');
+ renderInstantSearch(layer,'');
+ input.addEventListener('input',()=>renderInstantSearch(layer,input.value));
+ input.focus();
+}
+function openNotificationsPanel(){
+ const unread=(S.notifs||[]).filter(item=>!item.r).length;
+ (S.notifs||[]).forEach(item=>item.r=true);
+ save({rollback:false});
+ nav();
+ const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span>'+esc(item.t||'إشعار من الخيام')+'</span></div>').join('');
+ showFeatureLayer('<div class="feature-head"><div><b>الإشعارات</b><small>'+(unread?'تمت قراءة '+unread+' إشعارات جديدة':'كل الإشعارات مقروءة')+'</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="feature-notifications">'+(rows||'<p class="feature-empty">لا توجد إشعارات حالياً.</p>')+'</div>','feature-notifications-overlay');
+}
+function findMarketItem(id){
+ return (MARKET_ITEMS||[]).concat(S.myListings||[]).find(item=>String(item.id)===String(id));
+}
+function openMarketDetails(id){
+ const item=findMarketItem(id);if(!item)return;
+ const sellerId=Number(item.seller)||0;
+ const seller=sellerId===0?S.me:U(sellerId);
+ const photoSrc=safeImageSrc(item.img);
+ const saved=(S.savedMarket||[]).some(value=>String(value)===String(item.id));
+ const layer=showFeatureLayer(
+  '<div class="feature-head"><div><b>تفاصيل الإعلان</b><small>السوق المحلي في الخيام</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div>'+
+  (photoSrc?'<img class="market-detail-image" src="'+esc(photoSrc)+'" alt="'+esc(item.n)+'">':'')+
+  '<div class="market-detail-body"><h2>'+esc(item.n||'إعلان')+'</h2><strong class="market-detail-price">'+esc(item.price||'السعر عند التواصل')+'</strong><p class="market-detail-location">⌖ '+esc(item.where||'الموقع غير محدد')+'</p>'+
+  '<p class="market-detail-description">'+esc(item.description||'لم يضف البائع وصفاً إضافياً لهذا الإعلان.')+'</p>'+
+  '<div class="market-detail-seller">'+av(sellerId)+'<span><b>'+esc(seller.n||'البائع')+'</b><small>ملف البائع</small></span><button type="button" data-market-seller-profile="'+sellerId+'">عرض الملف</button></div>'+
+  '<div class="market-detail-actions"><button type="button" class="btn g" data-market-detail-save="'+esc(item.id)+'">'+(saved?'✓ تم الحفظ':'حفظ الإعلان')+'</button>'+(sellerId!==0?'<button type="button" class="btn" data-market-detail-message="'+sellerId+'">مراسلة البائع</button>':'')+'</div></div>',
+  'feature-market-overlay'
+ );
+ layer.dataset.marketId=String(item.id);
+}
+function openSellerChat(sellerId){
+ const id=Number(sellerId)||1;
+ if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}
+ S.chat=id;S.chatOpen=true;markChatRead(id);save({rollback:false});
+ window._sellerReplyActiveId=id;
+ go('chat',{openThread:true});
+ window.setTimeout(()=>{const input=document.getElementById('mi');if(input){input.value='السلام عليكم، هل هذا المنتج ما زال متوفراً؟';input.focus();input.setSelectionRange(input.value.length,input.value.length)}},40);
+}
+function openShareSheet(payload){
+ const p=payload||{};
+ const friendOptions=(FR||[]).map(f=>'<option value="'+Number(f.id)+'">'+esc(f.n)+'</option>').join('');
+ const layer=showFeatureLayer(
+  '<div class="feature-head"><div><b>مشاركة</b><small>اختر كيف تريد مشاركة هذا المحتوى</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div>'+
+  '<div class="share-preview">'+esc(String(p.t||'منشور من الخيام').slice(0,220))+'</div>'+
+  '<button type="button" class="share-choice" data-share-timeline>◉ <span><b>مشاركة الآن في يومياتي</b><small>نشر نسخة على صفحتك في هذا الجهاز</small></span></button>'+
+  '<div class="share-message-form"><label for="share-friend">إرسال في رسالة</label><select id="share-friend">'+friendOptions+'</select><button type="button" class="btn" data-share-message>إرسال</button></div>',
+  'feature-share-overlay'
+ );
+ layer._sharePayload=p;
+}
+function saveMarketItem(id){
+ const was=(S.savedMarket||[]).some(value=>String(value)===String(id));
+ const before=(S.savedMarket||[]).slice();
+ S.savedMarket=was?S.savedMarket.filter(value=>String(value)!==String(id)):S.savedMarket.concat([String(id)]);
+ if(!persistOrRollback(()=>{S.savedMarket=before},'تعذر حفظ الإعلان.'))return false;
+ toast(was?'أُزيل الإعلان من المحفوظات':'تم حفظ الإعلان');
+ return !was;
+}
+function openReelComments(id){
+ const item=(window._currentReelItems||[]).find(value=>String(value.id)===String(id));
+ if(!item)return;
+ const comments=(S.reelComments&&S.reelComments[String(id)]||[]);
+ const rows=comments.map(comment=>'<div class="reel-comment-row">'+av(comment.u)+'<span><b>'+esc(U(comment.u).n)+'</b><small>'+esc(comment.t)+'</small></span></div>').join('');
+ const layer=showFeatureLayer('<div class="feature-head"><div><b>التعليقات</b><small>'+comments.length+' تعليق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="reel-comments-list">'+(rows||'<p class="feature-empty">لا توجد تعليقات بعد. كن أول من يعلّق.</p>')+'</div><form class="reel-comment-form"><input id="reel-comment-input" maxlength="500" placeholder="اكتب تعليقاً..." autocomplete="off"><button type="submit" class="btn">إرسال</button></form>','feature-reel-comments');
+ const form=layer.querySelector('.reel-comment-form');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const input=layer.querySelector('#reel-comment-input'),textValue=String(input.value||'').trim();
+  if(!textValue)return;
+  S.reelComments[String(id)]=S.reelComments[String(id)]||[];
+  if(S.reelComments[String(id)].length>=300){toast('وصل المقطع إلى الحد الأقصى للتعليقات.');return}
+  const comment={id:String(Date.now()),u:0,t:textValue.slice(0,500),createdAt:Date.now()};
+  S.reelComments[String(id)].push(comment);
+  if(!save()){S.reelComments[String(id)].pop();toast('تعذر حفظ التعليق محلياً');return}
+  openReelComments(id);
+ };
+}
+function setReelMuted(id,muted){
+ const card=Array.from(document.querySelectorAll('.reel-card')).find(node=>String(node.dataset.reel)===String(id));
+ if(!card)return;
+ const video=card.querySelector('video[data-reel-video]');
+ if(video){video.muted=!!muted;video.volume=muted?0:1}
+ const button=card.querySelector('[data-reel-mute]');
+ if(button){button.classList.toggle('on',!muted);button.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');button.querySelector('span').textContent=muted?'◖':'♪';button.querySelector('small').textContent=muted?'الصوت':'كتم'}
+}
+function installReelPlayback(){
+ if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.querySelectorAll!=='function')return;
+ const feed=document.getElementById('reels-feed');
+ if(!feed)return;
+ if(window._reelObserver)window._reelObserver.disconnect();
+ const videos=feed.querySelectorAll('video[data-reel-video]');
+ if(typeof IntersectionObserver!=='function'){videos.forEach(video=>video.play().catch(()=>{}));return}
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   const video=entry.target;
+   if(entry.isIntersecting&&entry.intersectionRatio>=.72){
+    video.play().catch(()=>{});
+   }else{
+    try{video.pause()}catch(error){}
+   }
+  });
+ },{root:feed,threshold:[0,.25,.72,1]});
+ videos.forEach(video=>{
+  observer.observe(video);
+  video.addEventListener('timeupdate',()=>{
+   const line=video.closest('.reel-card')?.querySelector('.reel-progress i');
+   if(line&&video.duration>0)line.style.width=(Math.max(0,Math.min(1,video.currentTime/video.duration))*100)+'%';
+  });
+  video.addEventListener('ended',()=>{
+   const card=video.closest('.reel-card'),next=card&&card.nextElementSibling;
+   if(next&&next.classList.contains('reel-card'))next.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ });
+ window._reelObserver=observer;
+}
+function handleFeatureClick(event){
+ const target=event.target;
+ const topButton=target.closest('#brandbar button[data-t]');
+ if(topButton){
+  const tab=topButton.dataset.t;
+  if(tab==='search'){event.preventDefault();event.stopImmediatePropagation();openInstantSearch();return}
+  if(tab==='notifs'){event.preventDefault();event.stopImmediatePropagation();openNotificationsPanel();return}
+ }
+ const close=target.closest('[data-feature-close-button]');
+ if(close){event.preventDefault();event.stopImmediatePropagation();closeFeatureLayer();return}
+ const marketSeller=target.closest('[data-seller]');
+ if(marketSeller){event.preventDefault();event.stopImmediatePropagation();openSellerChat(marketSeller.dataset.seller);return}
+ const marketCard=target.closest('[data-market-item]');
+ if(marketCard&&!target.closest('button,input,a,select,textarea')){
+  event.preventDefault();event.stopImmediatePropagation();openMarketDetails(marketCard.dataset.marketItem);return;
+ }
+ const detailSave=target.closest('[data-market-detail-save]');
+ if(detailSave){event.preventDefault();event.stopImmediatePropagation();const didSave=saveMarketItem(detailSave.dataset.marketDetailSave);detailSave.textContent=didSave?'✓ تم الحفظ':'حفظ الإعلان';return}
+ const detailMessage=target.closest('[data-market-detail-message]');
+ if(detailMessage){event.preventDefault();event.stopImmediatePropagation();closeFeatureLayer();openSellerChat(detailMessage.dataset.marketDetailMessage);return}
+ const profileFromMarket=target.closest('[data-market-seller-profile]');
+ if(profileFromMarket){event.preventDefault();event.stopImmediatePropagation();closeFeatureLayer();openUserProfile(profileFromMarket.dataset.marketSellerProfile);return}
+ const detailClose=target.closest('[data-feature-close]');
+ if(detailClose){event.preventDefault();event.stopImmediatePropagation();closeFeatureLayer();return}
+ const reelExit=target.closest('[data-reels-exit]');
+ if(reelExit){event.preventDefault();event.stopImmediatePropagation();go('home',{root:true});return}
+ const reelComments=target.closest('[data-reel-open-comments]');
+ if(reelComments){event.preventDefault();event.stopImmediatePropagation();openReelComments(reelComments.dataset.reelOpenComments);return}
+ const reelMute=target.closest('[data-reel-mute]');
+ if(reelMute){event.preventDefault();event.stopImmediatePropagation();const id=reelMute.dataset.reelMute;const card=document.querySelector('.reel-card[data-reel="'+CSS.escape(String(id))+'"]');const video=card&&card.querySelector('video[data-reel-video]');if(video)setReelMuted(id,!video.muted);return}
+ const reelFollow=target.closest('[data-reel-follow]');
+ if(reelFollow){event.preventDefault();event.stopImmediatePropagation();const id=Number(reelFollow.dataset.reelFollow);S.following=Array.isArray(S.following)?S.following:[];const on=S.following.includes(id);S.following=on?S.following.filter(x=>x!==id):S.following.concat([id]);if(save())draw();return}
+ const share=target.closest('article.post-card [data-a="sh"]');
+ if(share){event.preventDefault();event.stopImmediatePropagation();const p=find(share);if(p)openShareSheet(p);return}
+ const reelShare=target.closest('[data-reel-share]');
+ if(reelShare){event.preventDefault();event.stopImmediatePropagation();const item=(window._currentReelItems||[]).find(value=>String(value.id)===String(reelShare.dataset.reelShare));if(item)openShareSheet({t:item.t,img:item.img,video:item.video,u:item.u});return}
+ const shareTimeline=target.closest('[data-share-timeline]');
+ if(shareTimeline){
+  event.preventDefault();event.stopImmediatePropagation();
+  const layer=document.getElementById('alkhiyam-feature-layer'),payload=layer&&layer._sharePayload||{};
+  const entry={id:S.nid++,u:0,t:String(payload.t||'').slice(0,2000),i:0,img:payload.img||'',imgs:payload.img?[payload.img]:[],media:payload.video?[{type:'video',src:payload.video}]:[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام'};
+  S.posts.unshift(entry);
+  if(!save()){S.posts.shift();S.nid--;toast('تعذر حفظ المشاركة محلياً');return}
+  closeFeatureLayer();go('home',{root:true});toast('تمت المشاركة على يومياتك في هذا الهاتف');return;
+ }
+ const shareMessage=target.closest('[data-share-message]');
+ if(shareMessage){
+  event.preventDefault();event.stopImmediatePropagation();
+  if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}
+  const layer=document.getElementById('alkhiyam-feature-layer'),payload=layer&&layer._sharePayload||{},select=layer&&layer.querySelector('#share-friend');
+  const id=Number(select&&select.value)||1;
+  S.chats[id]=Array.isArray(S.chats[id])?S.chats[id]:[];
+  const message={id:String(Date.now()),f:0,t:'مشاركة من الخيام: '+String(payload.t||'').slice(0,500),ts:Date.now()};
+  S.chats[id].push(message);
+  if(!save()){S.chats[id].pop();toast('تعذر حفظ الرسالة محلياً');return}
+  closeFeatureLayer();S.chat=id;S.chatOpen=true;go('chat',{openThread:true});toast('حُفظت المشاركة في المحادثة على هذا الهاتف');return;
+ }
+ const searchUser=target.closest('[data-search-user]');
+ if(searchUser){event.preventDefault();event.stopImmediatePropagation();const id=Number(searchUser.dataset.searchUser);closeFeatureLayer();openUserProfile(id);return}
+ const searchProduct=target.closest('[data-search-product]');
+ if(searchProduct){event.preventDefault();event.stopImmediatePropagation();const id=searchProduct.dataset.searchProduct;closeFeatureLayer();openMarketDetails(id);return}
+ const searchPost=target.closest('[data-search-post]');
+ if(searchPost){event.preventDefault();event.stopImmediatePropagation();const id=searchPost.dataset.searchPost;closeFeatureLayer();go('home',{root:true});window.setTimeout(()=>{const card=Array.from(document.querySelectorAll('article.post-card')).find(node=>String(node.dataset.p)===String(id));if(card)card.scrollIntoView({behavior:'smooth',block:'start'})},160);return}
+}
+document.addEventListener('click',handleFeatureClick,true);
+document.addEventListener('click',event=>{
+ if(event.target.closest('#ms')&&window._sellerReplyActiveId){
+  const sellerId=Number(window._sellerReplyActiveId);
+  window.setTimeout(()=>{
+   const messages=S.chats&&S.chats[sellerId];
+   const last=Array.isArray(messages)?messages[messages.length-1]:null;
+   if(!last||last.f||last.simulatedReply)return;
+   last.simulatedReply=true;
+   messages.push({id:String(Date.now()),f:1,t:'مرحباً! هذا رد تجريبي من البائع في نسخة الخيام المحلية. يمكنك متابعة المحادثة هنا.',ts:Date.now(),simulated:true});
+   if(save()&&S.tab==='chat'&&S.chatOpen&&Number(S.chat)===sellerId)draw();
+  },900);
+ }
+},true);
+window.addEventListener('load',()=>{if(S.tab==='reels')installReelPlayback()});
+
 syncAppLanguage();theme();draw();
 window.addEventListener('languagechange',()=>{if(S.language==='auto'){syncAppLanguage();draw()}});
 const launchScreen=$('#launch-splash');
