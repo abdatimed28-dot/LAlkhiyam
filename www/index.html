@@ -1857,7 +1857,7 @@ body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:(?:image|video|audio)\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
-const safeImageSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:image\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
+const safeImageSrc=value=>{const src=String(value||'').trim();return /^(assets\/avatars\/[a-z0-9_-]+\.webp|https?:\/\/|blob:|data:image\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
 const safeVideoSrc=value=>{const src=String(value||'').trim();return /^(https?:\/\/|blob:|data:video\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,)/i.test(src)?src:''};
 const storyIsActive=item=>!item||!Number(item.createdAt)||Date.now()-Number(item.createdAt)<86400000;
 const postMatchesPreferences=post=>{const body=String(post&&post.t||'').toLocaleLowerCase();return !(S.notInterests||[]).some(term=>String(term||'').trim()&&body.includes(String(term).toLocaleLowerCase()))};
@@ -1865,7 +1865,7 @@ const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
 const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const KEY='tweymirett_v2';
-const FR=[{id:1,n:'ليلى الصباغ'},{id:2,n:'خالد المنصور'},{id:3,n:'سارة عبدالله'},{id:4,n:'يوسف الحربي'},{id:5,n:'نورة القحطاني'},{id:6,n:'عمر الشامي'}];
+const FR=[{id:1,n:'محمد الأمين ولد أحمد'},{id:2,n:'مريم بنت سيدي'},{id:3,n:'المختار ولد بونا'},{id:4,n:'خديجة منت محمد'},{id:5,n:'يحيى ولد المختار'},{id:6,n:'آمنة منت محمود'}];
 const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
 const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
@@ -2081,11 +2081,11 @@ function syncAppLanguage(){
 
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
- notifs:[{t:'ليلى الصباغ أعجبها منشورك',r:0},{t:'خالد المنصور بدأ متابعتك',r:0}],
- posts:[{id:1,u:1,t:'صباح الخير يا أصدقاء! زرعت اليوم أول شجرة في حديقتي #طبيعة',i:1,rx:{'أحببته':5,'أعجبني':3},my:null,c:[{u:2,t:'ما شاء الله، مبروك!'}],sh:2,ts:'منذ ساعتين'},
-  {id:2,u:2,t:'من جرّب القهوة العربية بالهيل هنا؟',i:0,rx:{'أضحكني':1,'أعجبني':6},my:null,c:[],sh:0,ts:'منذ 5 ساعات'},
-  {id:3,u:4,t:'وصفة اليوم: كبسة دجاج بالمنزل #مطبخ',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'أرسل لي الوصفة'}],sh:1,ts:'أمس'}],
- chats:{1:[{f:0,t:'أهلاً! كيف حالك؟'}],2:[{f:0,t:'مرحباً بك في الخيام'}]},nid:10};
+ notifs:[{t:'مريم بنت سيدي أعجبتها مشاركتك',r:0},{t:'محمد الأمين ولد أحمد بدأ متابعتك',r:0}],
+ posts:[{id:1,u:1,t:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',i:1,rx:{'أحببته':5,'أعجبني':3},my:null,c:[{u:2,t:'صباح النور، حيّاك الله!'}],sh:2,ts:'منذ ساعتين'},
+  {id:2,u:2,t:'من لديه طريقة مميزة لتحضير أتاي موريتاني على أصوله؟ ☕',i:0,rx:{'أضحكني':1,'أعجبني':6},my:null,c:[],sh:0,ts:'منذ 5 ساعات'},
+  {id:3,u:4,t:'طبق الثيبودين اليوم 😍 ما سرّ النكهة التي تحبونها؟ #المطبخ_الموريتاني',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'صحة وعافية!'}],sh:1,ts:'أمس'}],
+ chats:{1:[{f:0,t:'السلام عليكم، شخبارك؟'}],2:[{f:0,t:'مرحباً بك في الخيام، حيّاك الله!'}]},nid:10};
 // Recover safely from older or incomplete saved sessions before the first render.
 if(!S.me||typeof S.me!=='object'||Array.isArray(S.me))S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
 if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='أنا';else S.me.n=S.me.n.trim().slice(0,60);
@@ -2191,7 +2191,7 @@ const DEMO_PHOTOS={
  market:'https://static-cms.routard.com/web-routard/uploads/xlarge_mauritanie-nouakchott-marche-5.1594821_3670c3b07b.jpg',
  food:'https://fkcydzchtwtckedmrxrs.supabase.co/storage/v1/object/public/recipe-photos/mauritanie/thieboudiene-mauritanien.jpg',
  oasis:'https://i.f1g.fr/media/cms/704x469_crop/2022/01/17/84a03a17444a6270896c02dc045f393fcc89168d47dcc4f04222a126da4c077d.jpg',
- friends:'https://images.squarespace-cdn.com/content/v1/5de64509046bfb2883158be7/1674130529589-DW7WDZ6H9GN5PUX5727K/2022-10-05-Spotify%2BAfrica%2BNigeria_SHOT09-PICNIC_2435_RT-3.jpg',
+ friends:'assets/avatars/mauritanian-community-grid.webp',
  stadium:'https://wallpapers.com/images/hd/football-stadium-background-gp338h3qhojykewx.jpg',
  cafe:'https://img.salehere.co.th/p/1200x0/2024/08/14/twu8oeg49pjh.jpg'
 };
@@ -2250,6 +2250,28 @@ if(!S.demoSeeded){
  );
  S.demoSeeded=true;
 }
+/* Update untouched built-in sample posts for the Mauritanian demo community. */
+const MAURITANIAN_DEMO_REFRESH={
+ 1:{old:'صباح الخير يا أصدقاء! زرعت اليوم أول شجرة في حديقتي #طبيعة',text:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',image:DEMO_PHOTOS.cafe},
+ 2:{old:'من جرّب القهوة العربية بالهيل هنا؟',text:'من لديه طريقة مميزة لتحضير أتاي موريتاني على أصوله؟ ☕',image:DEMO_PHOTOS.friends},
+ 3:{old:'وصفة اليوم: كبسة دجاج بالمنزل #مطبخ',text:'طبق الثيبودين اليوم 😍 ما سرّ النكهة التي تحبونها؟ #المطبخ_الموريتاني',image:DEMO_PHOTOS.food},
+ 101:{old:'صباح الخير من قلب نواكشوط 🇲🇷 السوق اليوم مليء بالحركة والألوان. من مرّ من هنا؟ #نواكشوط',image:DEMO_PHOTOS.market},
+ 102:{old:'هذا طبق اليوم: ثيبودين موريتاني 😍 ما الأكلة التي لا تملّون منها؟ #المطبخ_الموريتاني',image:DEMO_PHOTOS.food},
+ 103:{old:'هدوء الصحراء وجمال النخيل في آدرار. موريتانيا لا تشبه مكاناً آخر 💚 #سياحة',image:DEMO_PHOTOS.oasis},
+ 104:{old:'لا شيء أجمل من جلسة صداقة وضحك في الهواء الطلق ☀️',image:DEMO_PHOTOS.friends},
+ 105:{old:'من يتابع المباراة الليلة؟ ⚽ توقعاتكم للنتيجة؟',image:DEMO_PHOTOS.stadium},
+ 106:{old:'لحظة هدوء وقهوة قبل بداية يوم جديد ☕',image:DEMO_PHOTOS.cafe}
+};
+S.posts.forEach(post=>{
+ const sample=MAURITANIAN_DEMO_REFRESH[Number(post.id)];
+ if(sample&&post.t===sample.old){
+  if(sample.text)post.t=sample.text;
+  if(sample.image)post.img=sample.image;
+ }
+});
+S.notifs.forEach(item=>{
+ if(typeof item.t==='string')item.t=item.t.replaceAll('ليلى الصباغ','مريم بنت سيدي').replaceAll('خالد المنصور','محمد الأمين ولد أحمد');
+});
 if(!S.nid||S.nid<200)S.nid=200;
 
 for(const key of ['myListings','myGroups','myPages','myEvents'])S[key]=Array.isArray(S[key])?S[key].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
@@ -2310,7 +2332,7 @@ function importLocalBackup(file){
 }
 const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
-const PIC={0:'https://randomuser.me/api/portraits/men/32.jpg',1:'https://randomuser.me/api/portraits/women/44.jpg',2:'https://randomuser.me/api/portraits/men/65.jpg',3:'https://randomuser.me/api/portraits/women/68.jpg',4:'https://randomuser.me/api/portraits/men/75.jpg',5:'https://randomuser.me/api/portraits/women/75.jpg',6:'https://randomuser.me/api/portraits/men/83.jpg'};
+const PIC={0:'assets/avatars/avatar-mohamed.webp',1:'assets/avatars/avatar-mohamed.webp',2:'assets/avatars/avatar-mariam.webp',3:'assets/avatars/avatar-el_mokhtar.webp',4:'assets/avatars/avatar-khadija.webp',5:'assets/avatars/avatar-yahia.webp',6:'assets/avatars/avatar-amina.webp'};
 const photo=id=>PIC[id]||PIC[0];
 const av=(id,x='')=>{const friendAvatar=id!==0&&S.friendProfiles&&S.friendProfiles[id]&&S.friendProfiles[id].avatar;const src=id===0&&S.me.avatar?S.me.avatar:friendAvatar||photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
 const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
