@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0878f5">
 <title>الخيام Lekhyam</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;900&display=swap">
 <style>
 :root{--bg:#eaf6ff;--card:#ffffffe8;--solid:#fff;--tx:#0a120c;--mu:#56705c;--pr:#168a1f;--pr2:#e5484d;--bl:#1677ff;--bd:#d6e9d9;--hv:#eef7ef;--g:linear-gradient(120deg,#46c700,#12a150 42%,#0e9fb5 72%,#1677ff);--ov:#f2faffc2;--ink:#070b08;--hl:#ffffffcc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08140c;--card:#102316e8;--solid:#102316;--tx:#e6f5e8;--mu:#97b79d;--pr:#5fd35f;--pr2:#ff6b70;--bl:#5aa2ff;--bd:#1f3a26;--hv:#173022;--ov:#07140ad0;--ink:#f4fbf5;--hl:#ffffff14}}
@@ -1720,40 +1720,82 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
 
 
 
-/* FINAL HEADER FIX — show the actual tents, palms and grass in the uploaded artwork.
-   Keep the original PNG untouched; use a taller, proportional background crop. */
-#brandbar{
-  height:210px!important;
-  min-height:210px!important;
-  padding:12px 12px 38px!important;
-  overflow:hidden!important;
-  position:sticky!important;
-  background:#0878f5!important;
-  border-radius:0 0 22px 22px!important;
-  isolation:isolate!important;
-}
-#brandbar::before{
-  content:""!important;
-  position:absolute!important;
-  inset:0!important;
-  z-index:0!important;
-  background-image:url("assets/alkhiyam-header.png")!important;
-  background-repeat:no-repeat!important;
-  background-size:100% auto!important;
-  background-position:center 58%!important;
-  transform:none!important;
-  clip-path:none!important;
-  mask-image:none!important;
-  -webkit-mask-image:none!important;
-  opacity:1!important;
-  pointer-events:none!important;
-}
-#brandbar::after{display:none!important;content:none!important}
-#brandbar>.brand-name{top:20px!important;z-index:2!important}
-#brandbar .brand-actions{top:7px!important;z-index:3!important}
-@media(max-width:380px){
-  #brandbar{height:210px!important;min-height:210px!important;padding:12px 9px 36px!important}
-}
+/* FINAL HEADER REFINEMENT — lower the green edge with a clean fade and move the Arabic brand to the free side. */
+ #brandbar{
+   height:224px!important;
+   min-height:224px!important;
+   padding:12px 12px 38px!important;
+   overflow:hidden!important;
+   position:sticky!important;
+   background:var(--bg)!important;
+   border-radius:0 0 22px 22px!important;
+   isolation:isolate!important;
+ }
+ #brandbar::before{
+   content:""!important;
+   position:absolute!important;
+   inset:0!important;
+   z-index:0!important;
+   background-image:url("assets/alkhiyam-header.png")!important;
+   background-repeat:no-repeat!important;
+   background-size:100% auto!important;
+   background-position:center 58%!important;
+   transform:none!important;
+   clip-path:none!important;
+   mask-image:linear-gradient(to bottom,#000 0%,#000 80%,rgba(0,0,0,.92) 86%,rgba(0,0,0,.62) 93%,transparent 100%)!important;
+   -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 80%,rgba(0,0,0,.92) 86%,rgba(0,0,0,.62) 93%,transparent 100%)!important;
+   opacity:1!important;
+   pointer-events:none!important;
+ }
+ #brandbar::after{display:none!important;content:none!important}
+ #brandbar>.brand-name{
+   position:absolute!important;
+   top:32px!important;
+   right:15px!important;
+   left:auto!important;
+   z-index:2!important;
+   display:block!important;
+   width:max-content!important;
+   max-width:calc(100% - 128px)!important;
+   margin:0!important;
+   padding:0!important;
+   transform:none!important;
+   text-align:right!important;
+   white-space:nowrap!important;
+   text-shadow:0 1px 5px rgba(0,54,100,.24)!important;
+ }
+ html[lang="ar"] #brandbar .brand-name strong{
+   display:block!important;
+   color:#fff!important;
+   font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif!important;
+   font-size:29px!important;
+   line-height:1.25!important;
+   font-weight:900!important;
+   letter-spacing:0!important;
+   white-space:nowrap!important;
+   text-shadow:0 1px 5px rgba(0,54,100,.24)!important;
+ }
+ html[lang="fr"] #brandbar .brand-name strong,
+ html[lang="en"] #brandbar .brand-name strong{
+   font-family:"Manrope",Arial,sans-serif!important;
+   font-size:25px!important;
+   font-weight:800!important;
+   letter-spacing:-.55px!important;
+ }
+ #brandbar .brand-name span{display:none!important}
+ #brandbar .brand-actions{
+   top:7px!important;
+   left:9px!important;
+   right:auto!important;
+   z-index:3!important;
+ }
+ @media(max-width:380px){
+   #brandbar{height:224px!important;min-height:224px!important;padding:12px 9px 36px!important}
+   #brandbar>.brand-name{top:29px!important;right:10px!important;max-width:calc(100% - 118px)!important}
+   html[lang="ar"] #brandbar .brand-name strong{font-size:25px!important}
+   #brandbar .brand-actions{top:6px!important;left:6px!important}
+ }
+
 </style>
 </head>
 <body>
