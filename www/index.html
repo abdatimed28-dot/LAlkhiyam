@@ -3274,8 +3274,8 @@ function go(t,options={}){
  if(window._pageStack.length>24)window._pageStack=window._pageStack.slice(-24);
  if(t==='chat'&&!options.openThread)S.chatOpen=false;
  S.tab=t;
- 
- save({rollback:false});draw();
+ // Navigation is transient UI state. Do not JSON-serialize the complete media-heavy app state on every route change.
+ draw();
  const view=$('#v');if(view&&view.animate)view.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
  window.scrollTo({top:0,behavior:'auto'});
 }
@@ -3348,7 +3348,7 @@ function post(p){
   const type=typeof item==='string'?'image':(item&&item.type)||'image';
   const raw=typeof item==='string'?item:(item&&item.src)||'';
   const src=type==='video'?safeVideoSrc(raw):safeImageSrc(raw);
-  return type==='video'?'<video src="'+esc(src)+'" controls playsinline preload="metadata" aria-label="فيديو المنشور"></video>':'<img src="'+esc(src)+'" loading="lazy" alt="صورة منشور">';
+  return type==='video'?'<video src="'+esc(src)+'" controls playsinline preload="none" aria-label="فيديو المنشور"></video>':'<img src="'+esc(src)+'" loading="lazy" decoding="async" alt="صورة منشور">';
  }).join('')+'</div>':'';
  const audience=p.audience||'عام';
  const audienceIcon=audience==='أنا فقط'?'lock':audience==='الأصدقاء'?'users':'globe';
