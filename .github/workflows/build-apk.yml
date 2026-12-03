@@ -458,17 +458,20 @@ jobs:
                   raise SystemExit(f"ERROR: {language} welcome poster changed while copying.")
               print(f"Installed the exact original {language} poster:", target, len(data), "bytes", expected_size)
 
-          icon_source = Path("assets/alkhiyam-official-icon-source.webp")
+          from io import BytesIO
+
+          # Use the exact icon image stored at the repository path populated from the user's uploaded pack.
+          icon_source = Path("assets/alkhiyam-icon.webp")
           icon_archive = Path("assets/alkhiyam-icon-original.webp")
           if not icon_source.is_file():
-              raise SystemExit("ERROR: Uploaded application icon image is missing.")
-          with Image.open(icon_source) as source:
+              raise SystemExit("ERROR: The official Mauritanian tent icon is missing at assets/alkhiyam-icon.webp.")
+          source_data = icon_source.read_bytes()
+          icon_archive.parent.mkdir(parents=True, exist_ok=True)
+          icon_archive.write_bytes(source_data)
+          with Image.open(BytesIO(source_data)) as source:
               if source.format not in ("PNG", "WEBP") or source.width != source.height or source.width < 256:
                   raise SystemExit(f"ERROR: Uploaded app icon must be a square PNG or WebP at least 256px; found {source.format} {source.size}.")
-              source_data = icon_source.read_bytes()
-              icon_archive.parent.mkdir(parents=True, exist_ok=True)
-              icon_archive.write_bytes(source_data)
-              # Only the launcher copy is cropped; the complete original PNG is retained above.
+              # Crop only the launcher copy; preserve the source image separately without recompression.
               square = ImageOps.fit(source.convert("RGBA"), (1024, 1024),
                                     method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
               square.save("assets/icon-only.png", format="PNG", optimize=True)
@@ -503,12 +506,12 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          from pathlib import Path
+          from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
           from PIL import Image
           from io import BytesIO
 
-          archive = Path("assets/mauritanian-demo-avatars.zip")
+          archive = Path("alkhiyam-mauritanian-assets.zip")
           target = Path("www/assets/avatars")
           expected = {
               "avatar-mohamed.webp",
@@ -519,27 +522,34 @@ jobs:
               "avatar-amina.webp",
           }
           if not archive.is_file():
-              raise SystemExit("ERROR: Mauritanian demo avatar pack is missing.")
+              raise SystemExit("ERROR: The uploaded alkhiyam-mauritanian-assets.zip is missing from the repository root.")
           target.mkdir(parents=True, exist_ok=True)
           written = set()
+          allowed_icon = "assets/alkhiyam-icon.webp"
           with ZipFile(archive) as zf:
               for info in zf.infolist():
                   if info.is_dir():
                       continue
-                  name = info.filename
-                  if name not in expected or "/" in name or "\\" in name:
-                      raise SystemExit(f"ERROR: Unexpected file in demo avatar pack: {name}")
+                  name = PurePosixPath(info.filename.replace(chr(92), "/")).as_posix()
+                  if name == allowed_icon:
+                      continue
+                  prefix = "www/assets/avatars/"
+                  if not name.startswith(prefix) or name.count("/") != 3:
+                      raise SystemExit(f"ERROR: Unexpected file in Mauritanian identity pack: {name}")
+                  filename = name.rsplit("/", 1)[-1]
+                  if filename not in expected or filename in written:
+                      raise SystemExit(f"ERROR: Unexpected or duplicate demo portrait: {name}")
                   data = zf.read(info)
                   with Image.open(BytesIO(data)) as image:
                       if image.format != "WEBP" or image.width < 128 or image.height < 128:
-                          raise SystemExit(f"ERROR: Invalid demo avatar image: {name}")
+                          raise SystemExit(f"ERROR: Invalid Mauritanian demo portrait: {filename}")
                       image.verify()
-                  (target / name).write_bytes(data)
-                  written.add(name)
+                  (target / filename).write_bytes(data)
+                  written.add(filename)
           missing = expected - written
           if missing:
               raise SystemExit(f"ERROR: Missing Mauritanian demo portraits: {sorted(missing)}")
-          print(f"Installed {len(written)} local Mauritanian demo portrait assets.")
+          print(f"Installed and verified {len(written)} local Mauritanian demo portraits.")
           PY
 
       - name: Validate inline application JavaScript
