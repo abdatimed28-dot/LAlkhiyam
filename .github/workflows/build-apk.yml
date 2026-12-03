@@ -577,6 +577,10 @@ jobs:
           navigation = html[go_start:go_end]
           if "save(" in navigation:
               raise SystemExit("ERROR: Navigation must not synchronously serialize the full media-heavy state on every route change.")
+          if "window._searchRenderTimer" not in html or "},110)" not in html:
+              raise SystemExit("ERROR: Live search must debounce full-feed rendering while preserving the caret.")
+          if "bottomNav.onclick=e=>" not in html:
+              raise SystemExit("ERROR: Permanent bottom navigation should use one delegated click handler.")
           nav_start = html.index("function nav()")
           nav_end = html.index("function postAge", nav_start)
           bottom_nav = html[nav_start:nav_end]
