@@ -1819,6 +1819,47 @@ body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
 }
 #brandbar::after{display:none!important;content:none!important}
 
+
+/* Reference-matched hero: let the real grass extend below the tents and fade into the composer area. */
+#brandbar{
+ height:clamp(260px,74vw,294px)!important;
+ min-height:clamp(260px,74vw,294px)!important;
+ padding:12px 12px 18px!important;
+ border-radius:0!important;
+ overflow:hidden!important;
+ background:var(--bg)!important;
+}
+#brandbar::before{
+ background-size:100% auto!important;
+ background-position:center 58%!important;
+ mask-image:linear-gradient(to bottom,
+   #000 0%,
+   #000 76%,
+   rgba(0,0,0,.96) 80%,
+   rgba(0,0,0,.80) 86%,
+   rgba(0,0,0,.52) 91%,
+   rgba(0,0,0,.22) 97%,
+   transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(to bottom,
+   #000 0%,
+   #000 76%,
+   rgba(0,0,0,.96) 80%,
+   rgba(0,0,0,.80) 86%,
+   rgba(0,0,0,.52) 91%,
+   rgba(0,0,0,.22) 97%,
+   transparent 100%)!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+.composer-launch,.composer-launch.c{
+ position:relative!important;
+ z-index:1!important;
+ background:var(--solid)!important;
+ background-color:var(--solid)!important;
+}
+@media(max-width:380px){
+ #brandbar{height:clamp(260px,74vw,282px)!important;min-height:clamp(260px,74vw,282px)!important}
+}
+
 </style>
 </head>
 <body>
