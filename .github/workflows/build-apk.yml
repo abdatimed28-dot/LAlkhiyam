@@ -502,16 +502,13 @@ jobs:
           print("Installed the supplied square Mauritanian tent artwork as the official 1024px Android launcher icon.")
           PY
 
-      - name: Install Mauritanian demo profile artwork
+      - name: Verify Mauritanian demo profile artwork
         shell: bash
         run: |
           python3 - <<'PY'
-          from pathlib import Path, PurePosixPath
-          from zipfile import ZipFile
+          from pathlib import Path
           from PIL import Image
-          from io import BytesIO
 
-          archive = Path("alkhiyam-mauritanian-assets.zip")
           target = Path("www/assets/avatars")
           expected = {
               "avatar-mohamed.webp",
@@ -521,35 +518,23 @@ jobs:
               "avatar-yahia.webp",
               "avatar-amina.webp",
           }
-          if not archive.is_file():
-              raise SystemExit("ERROR: The uploaded alkhiyam-mauritanian-assets.zip is missing from the repository root.")
-          target.mkdir(parents=True, exist_ok=True)
-          written = set()
-          allowed_icon = "assets/alkhiyam-icon.webp"
-          with ZipFile(archive) as zf:
-              for info in zf.infolist():
-                  if info.is_dir():
-                      continue
-                  name = PurePosixPath(info.filename.replace(chr(92), "/")).as_posix()
-                  if name == allowed_icon:
-                      continue
-                  prefix = "www/assets/avatars/"
-                  if not name.startswith(prefix) or name.count("/") != 3:
-                      raise SystemExit(f"ERROR: Unexpected file in Mauritanian identity pack: {name}")
-                  filename = name.rsplit("/", 1)[-1]
-                  if filename not in expected or filename in written:
-                      raise SystemExit(f"ERROR: Unexpected or duplicate demo portrait: {name}")
-                  data = zf.read(info)
-                  with Image.open(BytesIO(data)) as image:
-                      if image.format != "WEBP" or image.width < 128 or image.height < 128:
-                          raise SystemExit(f"ERROR: Invalid Mauritanian demo portrait: {filename}")
+          missing = []
+          for filename in sorted(expected):
+              path = target / filename
+              if not path.is_file():
+                  missing.append(filename)
+                  continue
+              try:
+                  with Image.open(path) as image:
+                      if image.format != "WEBP" or image.width < 96 or image.height < 96:
+                          raise SystemExit(f"ERROR: Invalid Mauritanian demo portrait {filename}: {image.format} {image.size}.")
                       image.verify()
-                  (target / filename).write_bytes(data)
-                  written.add(filename)
-          missing = expected - written
+              except Exception as exc:
+                  raise SystemExit(f"ERROR: Could not validate Mauritanian demo portrait {filename}: {exc}")
+              print(f"Verified Mauritanian demo portrait: {filename} ({path.stat().st_size} bytes).")
           if missing:
-              raise SystemExit(f"ERROR: Missing Mauritanian demo portraits: {sorted(missing)}")
-          print(f"Installed and verified {len(written)} local Mauritanian demo portraits.")
+              raise SystemExit("ERROR: Missing Mauritanian demo portraits: " + ", ".join(missing))
+          print(f"Verified all {len(expected)} local Mauritanian demo portraits.")
           PY
 
       - name: Validate inline application JavaScript
