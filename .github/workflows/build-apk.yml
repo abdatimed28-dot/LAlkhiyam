@@ -565,6 +565,20 @@ jobs:
           if "innerHTML={home," in dispatcher and "}[S.tab]||home()" in dispatcher:
               raise SystemExit("ERROR: draw() contains a function-reference rendering regression.")
           print("Verified the view dispatcher invokes a render function instead of printing its source.")
+          go_start = html.index("function go(")
+          go_end = html.index("function openUserProfile", go_start)
+          navigation = html[go_start:go_end]
+          if "save(" in navigation:
+              raise SystemExit("ERROR: Navigation must not synchronously serialize the full media-heavy state on every route change.")
+          nav_start = html.index("function nav()")
+          nav_end = html.index("function postAge", nav_start)
+          bottom_nav = html[nav_start:nav_end]
+          if 'data-t="chat"' in bottom_nav or 'data-t="chat" aria-label="الرسائل"' not in html:
+              raise SystemExit("ERROR: Messages must be in the upper toolbar only, not in the bottom navigation.")
+          if 'preload="none"' not in html or 'decoding="async"' not in html:
+              raise SystemExit("ERROR: Feed videos must not preload before play and post images must decode asynchronously.")
+          if '#v article.post-card>.post-grid' not in html or 'width:100vw!important' not in html:
+              raise SystemExit("ERROR: Feed media must remain edge-to-edge across the phone viewport.")
           if '<header id="brandbar">' not in html:
               raise SystemExit("ERROR: The tent-inspired brand header is missing.")
           if ('#v .acts .like-action,' not in html or
