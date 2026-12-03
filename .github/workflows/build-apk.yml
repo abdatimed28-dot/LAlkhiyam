@@ -1188,12 +1188,38 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
+      - name: Add Maven Central mirrors to Android build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("android")
+          gradle_files = list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts"))
+          changed = []
+          mirrors = (
+              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n"
+              "maven { url 'https://repo1.maven.org/maven2/' }\\n"
+          )
+          for path in gradle_files:
+              source = path.read_text(encoding="utf-8")
+              count = source.count("mavenCentral()")
+              if not count:
+                  continue
+              source = source.replace("mavenCentral()", mirrors + "mavenCentral()")
+              path.write_text(source, encoding="utf-8")
+              changed.append((str(path), count))
+          if not changed:
+              raise SystemExit("ERROR: No Maven Central repositories were found in the generated Android Gradle files.")
+          for path, count in changed:
+              print(f"Added Maven Central mirror fallback before {count} repository declaration(s) in {path}.")
+          PY
+
       - name: Build debug APK
         working-directory: android
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon --max-workers=2 assembleDebug
 
       - name: Verify launcher icon in final APK package
         shell: bash
