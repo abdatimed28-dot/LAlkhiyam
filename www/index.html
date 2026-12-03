@@ -2196,28 +2196,28 @@ const DEMO_PHOTOS={
  cafe:'https://img.salehere.co.th/p/1200x0/2024/08/14/twu8oeg49pjh.jpg'
 };
 const STORY_MEDIA={
- 1:[{img:DEMO_PHOTOS.market,text:'صباح الحركة في نواكشوط'}],
- 2:[{img:DEMO_PHOTOS.food,text:'غداء اليوم على الطريقة الموريتانية'}],
- 3:[{img:DEMO_PHOTOS.friends,text:'لحظات جميلة مع الأصدقاء'}],
- 4:[{img:DEMO_PHOTOS.oasis,text:'مناظر من آدرار'}],
- 5:[{img:DEMO_PHOTOS.cafe,text:'استراحة قهوة'}],
- 6:[{img:DEMO_PHOTOS.stadium,text:'ليلة كروية حماسية'}]
+ 1:[{img:'assets/avatars/avatar-mohamed.webp',text:'صباح الخير من نواكشوط'}],
+ 2:[{img:'assets/avatars/avatar-mariam.webp',text:'أهلاً بكم من نواكشوط'}],
+ 3:[{img:'assets/avatars/avatar-el_mokhtar.webp',text:'تحية لأهل الخيام'}],
+ 4:[{img:'assets/avatars/avatar-khadija.webp',text:'يوم جميل في موريتانيا'}],
+ 5:[{img:'assets/avatars/avatar-yahia.webp',text:'من آدرار الجميلة'}],
+ 6:[{img:'assets/avatars/avatar-amina.webp',text:'مساء الخير'}]
 };
 const GROUPS=[
- {id:1,n:'مجتمع الخيام',desc:'مساحة عامة للتعارف وتبادل الأفكار',members:'12.4 ألف',img:DEMO_PHOTOS.friends},
- {id:2,n:'موريتانيا اليوم',desc:'أخبار ونقاشات من مختلف المدن',members:'8.2 ألف',img:DEMO_PHOTOS.market},
- {id:3,n:'المطبخ الموريتاني',desc:'وصفات وتجارب ونصائح الطبخ',members:'5.7 ألف',img:DEMO_PHOTOS.food},
- {id:4,n:'رحلات الصحراء',desc:'الطبيعة والسياحة والرحلات',members:'3.1 ألف',img:DEMO_PHOTOS.oasis}
+ {id:1,n:'مجتمع الخيام',desc:'مساحة عامة للتعارف وتبادل الأفكار',members:'12.4 ألف',img:'assets/avatars/avatar-mohamed.webp'},
+ {id:2,n:'موريتانيا اليوم',desc:'أخبار ونقاشات من مختلف المدن',members:'8.2 ألف',img:'assets/avatars/avatar-el_mokhtar.webp'},
+ {id:3,n:'المطبخ الموريتاني',desc:'وصفات وتجارب ونصائح الطبخ',members:'5.7 ألف',img:'assets/avatars/avatar-mariam.webp'},
+ {id:4,n:'رحلات الصحراء',desc:'الطبيعة والسياحة والرحلات',members:'3.1 ألف',img:'assets/avatars/avatar-yahia.webp'}
 ];
 const PAGES=[
- {id:1,n:'دليل نواكشوط',cat:'خدمات محلية',img:DEMO_PHOTOS.market,followers:'18 ألف'},
- {id:2,n:'مذاقات موريتانية',cat:'طعام وطبخ',img:DEMO_PHOTOS.food,followers:'9.6 ألف'},
- {id:3,n:'عدسة الصحراء',cat:'تصوير وسياحة',img:DEMO_PHOTOS.oasis,followers:'7.2 ألف'}
+ {id:1,n:'دليل نواكشوط',cat:'خدمات محلية',img:'assets/avatars/avatar-amina.webp',followers:'18 ألف'},
+ {id:2,n:'مذاقات موريتانية',cat:'طعام وطبخ',img:'assets/avatars/avatar-khadija.webp',followers:'9.6 ألف'},
+ {id:3,n:'عدسة الصحراء',cat:'تصوير وسياحة',img:'assets/avatars/avatar-el_mokhtar.webp',followers:'7.2 ألف'}
 ];
 const EVENTS=[
- {id:1,n:'لقاء مجتمع الخيام',where:'نواكشوط',when:'الجمعة القادمة · 17:00',img:DEMO_PHOTOS.friends},
- {id:2,n:'مهرجان المطبخ المحلي',where:'فضاء ثقافي · نواكشوط',when:'السبت · 18:30',img:DEMO_PHOTOS.food},
- {id:3,n:'جولة تصوير في الصحراء',where:'آدرار',when:'22 ديسمبر · 08:00',img:DEMO_PHOTOS.oasis}
+ {id:1,n:'لقاء مجتمع الخيام',where:'نواكشوط',when:'الجمعة القادمة · 17:00',img:'assets/avatars/avatar-mohamed.webp'},
+ {id:2,n:'مهرجان المطبخ المحلي',where:'فضاء ثقافي · نواكشوط',when:'السبت · 18:30',img:'assets/avatars/avatar-mariam.webp'},
+ {id:3,n:'جولة تصوير في الصحراء',where:'آدرار',when:'22 ديسمبر · 08:00',img:'assets/avatars/avatar-yahia.webp'}
 ];
 const MARKET_ITEMS=[
  {id:1,n:'هاتف ذكي بحالة ممتازة',price:'18,000 أوقية جديدة',where:'تفرغ زينة · نواكشوط',img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=720&q=80',category:'إلكترونيات',seller:2},
@@ -2334,7 +2334,7 @@ const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'assets/avatars/avatar-mohamed.webp',1:'assets/avatars/avatar-mohamed.webp',2:'assets/avatars/avatar-mariam.webp',3:'assets/avatars/avatar-el_mokhtar.webp',4:'assets/avatars/avatar-khadija.webp',5:'assets/avatars/avatar-yahia.webp',6:'assets/avatars/avatar-amina.webp'};
 const photo=id=>PIC[id]||PIC[0];
-const av=(id,x='')=>{const friendAvatar=id!==0&&S.friendProfiles&&S.friendProfiles[id]&&S.friendProfiles[id].avatar;const src=id===0&&S.me.avatar?S.me.avatar:friendAvatar||photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
+const av=(id,x='')=>{const src=id===0&&S.me.avatar?S.me.avatar:photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
 const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 const reactionEntries=p=>REX.map(kind=>[kind,Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0))]).filter(([,count])=>count>0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=translateLabel(m);document.body.append(d);setTimeout(()=>d.remove(),2400)}
