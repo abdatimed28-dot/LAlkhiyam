@@ -1009,8 +1009,8 @@ jobs:
           if (!feed.includes('id="composer-open"') || !feed.includes('id="compose-layer"')) {
             throw new Error("Tap-to-open post composer is missing.");
           }
-          if ((nav.match(/data-t=/g) || []).length !== 6 || !nav.includes('data-t="profile"')) {
-            throw new Error("Bottom navigation must include six tabs with a direct profile entry.");
+          if ((nav.match(/data-t=/g) || []).length !== 5 || !nav.includes('data-t="profile"') || nav.includes('data-t="chat"')) {
+            throw new Error("Bottom navigation must include five tabs, keep a direct profile entry, and leave Messages in the top bar.");
           }
           if (!elements.get("#fab").onclick) {
             throw new Error("Main action button was not initialized.");
@@ -1131,7 +1131,7 @@ jobs:
           if (!context.__exited) {
             throw new Error("Double-back on Home did not call the native exit handler.");
           }
-          console.log("Runtime startup passed with incomplete legacy storage: feed, safe state migration, profile, menu, nested back stack, double-back exit, six bottom tabs, and composer.");
+          console.log("Runtime startup passed with incomplete legacy storage: feed, safe state migration, profile, menu, nested back stack, double-back exit, five bottom tabs with Messages in the top bar, and composer.");
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
 
