@@ -563,7 +563,7 @@ jobs:
           css = css_path.read_text(encoding="utf-8")
           if not css.strip():
               raise SystemExit("ERROR: The external app.css stylesheet is empty.")
-          html = index_html + "\\n" + css
+          html = index_html.replace("</html>", chr(10) + css + chr(10) + "</html>")
           start = html.index("function draw()")
           end = html.index("const find=", start)
           dispatcher = html[start:end]
