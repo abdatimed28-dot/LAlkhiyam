@@ -1718,6 +1718,42 @@ html[dir="ltr"] #v .reaction-details-sheet,html[dir="ltr"] #v .reaction-details-
  #brandbar .brand-actions button{width:34px!important;height:35px!important}
 }
 
+
+
+/* FINAL HEADER FIX — show the actual tents, palms and grass in the uploaded artwork.
+   Keep the original PNG untouched; use a taller, proportional background crop. */
+#brandbar{
+  height:210px!important;
+  min-height:210px!important;
+  padding:12px 12px 38px!important;
+  overflow:hidden!important;
+  position:sticky!important;
+  background:#0878f5!important;
+  border-radius:0 0 22px 22px!important;
+  isolation:isolate!important;
+}
+#brandbar::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  background-image:url("assets/alkhiyam-header.png")!important;
+  background-repeat:no-repeat!important;
+  background-size:100% auto!important;
+  background-position:center 58%!important;
+  transform:none!important;
+  clip-path:none!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+#brandbar>.brand-name{top:20px!important;z-index:2!important}
+#brandbar .brand-actions{top:7px!important;z-index:3!important}
+@media(max-width:380px){
+  #brandbar{height:210px!important;min-height:210px!important;padding:12px 9px 36px!important}
+}
 </style>
 </head>
 <body>
