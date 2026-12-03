@@ -556,7 +556,14 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
-          html = Path("www/index.html").read_text(encoding="utf-8")
+          index_html = Path("www/index.html").read_text(encoding="utf-8")
+          css_path = Path("www/app.css")
+          if '<link rel="stylesheet" href="app.css">' not in index_html or not css_path.is_file():
+              raise SystemExit("ERROR: The app must load its cacheable external app.css stylesheet.")
+          css = css_path.read_text(encoding="utf-8")
+          if not css.strip():
+              raise SystemExit("ERROR: The external app.css stylesheet is empty.")
+          html = index_html + "\\n" + css
           start = html.index("function draw()")
           end = html.index("const find=", start)
           dispatcher = html[start:end]
