@@ -563,6 +563,17 @@ jobs:
           css = css_path.read_text(encoding="utf-8")
           if not css.strip():
               raise SystemExit("ERROR: The external app.css stylesheet is empty.")
+          if "data:image/jpeg;base64" in css:
+              raise SystemExit("ERROR: Large JPEG data URLs must remain external local assets, not be embedded in CSS.")
+          if '<style' in index_html.lower():
+              raise SystemExit("ERROR: App styling must stay in the cacheable external stylesheet.")
+          for asset_name in ("home-backdrop.jpg", "launch-backdrop.jpg"):
+              if not (Path("www/assets") / asset_name).is_file():
+                  raise SystemExit(f"ERROR: Missing extracted CSS background asset: {asset_name}.")
+          if ('onerror="this.outerHTML' in index_html or
+              'data-initial=' not in index_html or
+              "v.querySelectorAll('.av img')" not in index_html):
+              raise SystemExit("ERROR: Avatar image fallbacks must use safe DOM text, not inline JavaScript attributes.")
           html = index_html.replace("</html>", chr(10) + css + chr(10) + "</html>")
           start = html.index("function draw()")
           end = html.index("const find=", start)
