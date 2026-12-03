@@ -1196,10 +1196,10 @@ jobs:
           root = Path("android")
           gradle_files = list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts"))
           changed = []
-          mirrors = (
-              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n"
-              "maven { url 'https://repo1.maven.org/maven2/' }\\n"
-          )
+          mirrors = chr(10).join([
+              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }",
+              "maven { url 'https://repo1.maven.org/maven2/' }",
+          ]) + chr(10)
           for path in gradle_files:
               source = path.read_text(encoding="utf-8")
               count = source.count("mavenCentral()")
