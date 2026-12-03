@@ -499,6 +499,50 @@ jobs:
           print("Installed the supplied square Mauritanian tent artwork as the official 1024px Android launcher icon.")
           PY
 
+      - name: Install Mauritanian demo profile artwork
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from PIL import Image
+          from io import BytesIO
+
+          archive = Path("assets/mauritanian-demo-avatars.zip")
+          target = Path("www/assets/avatars")
+          expected = {
+              "avatar-mohamed.webp",
+              "avatar-mariam.webp",
+              "avatar-el_mokhtar.webp",
+              "avatar-khadija.webp",
+              "avatar-yahia.webp",
+              "avatar-amina.webp",
+              "mauritanian-community-grid.webp",
+          }
+          if not archive.is_file():
+              raise SystemExit("ERROR: Mauritanian demo avatar pack is missing.")
+          target.mkdir(parents=True, exist_ok=True)
+          written = set()
+          with ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  name = info.filename
+                  if name not in expected or "/" in name or "\\" in name:
+                      raise SystemExit(f"ERROR: Unexpected file in demo avatar pack: {name}")
+                  data = zf.read(info)
+                  with Image.open(BytesIO(data)) as image:
+                      if image.format != "WEBP" or image.width < 128 or image.height < 128:
+                          raise SystemExit(f"ERROR: Invalid demo avatar image: {name}")
+                      image.verify()
+                  (target / name).write_bytes(data)
+                  written.add(name)
+          missing = expected - written
+          if missing:
+              raise SystemExit(f"ERROR: Missing Mauritanian demo portraits: {sorted(missing)}")
+          print(f"Installed {len(written)} local Mauritanian demo portrait assets.")
+          PY
+
       - name: Validate inline application JavaScript
         shell: bash
         run: |
