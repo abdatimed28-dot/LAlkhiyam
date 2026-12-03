@@ -1809,6 +1809,24 @@ body.full-screen-page #brandbar{display:none!important}
 body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
 @media(max-width:380px){#brandbar>.brand-name{top:9px!important;right:12px!important;max-width:calc(100% - 122px)!important}#brandbar .brand-name strong{font-size:26px!important}#brandbar .brand-actions{top:10px!important;left:10px!important}#top-unread:not([hidden]){width:18px!important;min-width:18px!important;height:18px!important;font-size:10px!important}}
 
+
+/* Correct the bottom of the hero: continue the grass green below the artwork, then dissolve it into the page background. */
+#brandbar{
+ background:linear-gradient(to bottom,
+   var(--bg) 0%,
+   var(--bg) 62%,
+   #83d747 74%,
+   #53bf32 83%,
+   #43b42c 89%,
+   rgba(67,180,44,.72) 92%,
+   var(--bg) 100%)!important;
+}
+#brandbar::before{
+ mask-image:linear-gradient(to bottom,#000 0%,#000 76%,rgba(0,0,0,.94) 84%,rgba(0,0,0,.68) 92%,transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 76%,rgba(0,0,0,.94) 84%,rgba(0,0,0,.68) 92%,transparent 100%)!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+
 </style>
 </head>
 <body>
