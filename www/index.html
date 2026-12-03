@@ -1902,6 +1902,96 @@ body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
   background-color:#fff!important;
 }
 
+
+/* FINAL UI REPAIR — rectangular tent hero, messages shortcut, and aligned post stats */
+#brandbar{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#fff!important;overflow:visible!important;
+  box-sizing:border-box!important;isolation:isolate!important;
+}
+#brandbar::before{
+  inset:0 0 -110px 0!important;border-radius:0!important;
+  background-position:center bottom!important;background-size:100% auto!important;
+  background-repeat:no-repeat!important;
+  mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important;
+}
+#brandbar::after{
+  content:""!important;display:block!important;position:absolute!important;
+  inset:0 0 -110px 0!important;z-index:1!important;
+  border:0!important;border-radius:0!important;pointer-events:none!important;
+  background:linear-gradient(to bottom,
+    rgba(255,255,255,0) 0%,rgba(255,255,255,0) 59%,
+    rgba(255,255,255,.08) 69%,rgba(255,255,255,.30) 80%,
+    rgba(255,255,255,.68) 91%,#fff 100%)!important;
+}
+#brandbar>*{position:relative!important;z-index:2!important}
+#brandbar .brand-actions{gap:6px!important}
+#brandbar .brand-actions button{flex:0 0 auto!important;overflow:visible!important}
+#brandbar .brand-actions button .ic{width:21px!important;height:21px!important;color:#fff!important;stroke:#fff!important}
+#top-unread:not([hidden]),#top-message-unread:not([hidden]){
+  position:absolute!important;top:-5px!important;right:-5px!important;inset-inline-end:-5px!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:19px!important;min-width:19px!important;height:19px!important;padding:0!important;
+  border:1.5px solid #fff!important;border-radius:50%!important;
+  background:#e83232!important;color:#fff!important;
+  font-family:Arial,sans-serif!important;font-size:10px!important;font-weight:800!important;
+  line-height:1!important;text-align:center!important;white-space:nowrap!important;
+}
+#v .stories-section{background:#fff!important}
+@media(max-width:380px){
+  #brandbar .brand-actions{gap:4px!important}
+  #brandbar .brand-actions button{width:33px!important;height:35px!important}
+  #brandbar>.brand-name{max-width:calc(100% - 150px)!important}
+  #top-unread:not([hidden]),#top-message-unread:not([hidden]){
+    width:18px!important;min-width:18px!important;height:18px!important;font-size:9px!important;
+  }
+}
+/* Keep reaction icons inside the card and the summary copy on exactly one line. */
+#v .post-stats{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;width:100%!important;min-width:0!important;
+  min-height:40px!important;padding:7px 10px!important;
+  box-sizing:border-box!important;overflow:visible!important;
+}
+#v .post-reaction-summary{
+  display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:7px!important;margin:0!important;padding:3px 7px!important;
+  box-sizing:border-box!important;overflow:visible!important;
+  direction:rtl!important;white-space:nowrap!important;line-height:1.2!important;
+}
+#v .post-reaction-icons{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  padding:0 6px!important;min-width:0!important;overflow:visible!important;
+}
+#v .post-reaction-badge{flex:0 0 21px!important;width:21px!important;height:21px!important}
+#v .post-reaction-copy{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  overflow-wrap:normal!important;word-break:keep-all!important;
+  font-size:11px!important;line-height:1.25!important;text-align:start!important;
+}
+#v .post-reaction-count{display:none!important}
+#v .post-stat-meta{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;
+  justify-content:flex-end!important;flex-wrap:nowrap!important;gap:7px!important;
+  max-width:39%!important;min-width:0!important;padding:0!important;
+  white-space:nowrap!important;font-size:10px!important;line-height:1.2!important;
+}
+#v .post-stat-meta span{
+  flex:0 1 auto!important;min-width:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+@media(max-width:360px){
+  #v .post-stats{gap:4px!important;padding-inline:8px!important}
+  #v .post-reaction-summary{gap:5px!important;padding-inline:5px!important}
+  #v .post-reaction-icons{padding-inline:5px!important}
+  #v .post-stat-meta{max-width:38%!important;gap:5px!important;font-size:9.5px!important}
+  #v .post-reaction-copy{font-size:10.5px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1921,6 +2011,7 @@ body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
  <div class="brand-actions">
   <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   <button type="button" data-t="notifs" aria-label="الإشعارات"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="top-unread" hidden></b></button>
+  <button type="button" data-t="chat" aria-label="الرسائل"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg><b id="top-message-unread" hidden></b></button>
   <button type="button" data-t="menu" aria-label="المزيد"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  </div>
 </header>
@@ -2246,7 +2337,7 @@ if(!Array.isArray(S.reportedPosts))S.reportedPosts=[];
 if(!Array.isArray(S.storyArchive))S.storyArchive=[];
 if(!Array.isArray(S.me.storyHighlights))S.me.storyHighlights=[];
 if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object'||Array.isArray(S.me.profileVisibility))S.me.profileVisibility={};
-Object.keys(S.chats).forEach(id=>{if(!Array.isArray(S.chats[id])){S.chats[id]=[];return}S.chats[id]=S.chats[id].filter(message=>message&&typeof message==='object'&&!Array.isArray(message)).map(message=>({id:String(message.id||Date.now()),f:!!message.f,t:String(message.t||'').slice(0,4000),ts:message.ts||Date.now()}))});
+Object.keys(S.chats).forEach(id=>{if(!Array.isArray(S.chats[id])){S.chats[id]=[];return}S.chats[id]=S.chats[id].filter(message=>message&&typeof message==='object'&&!Array.isArray(message)).map(message=>({id:String(message.id||Date.now()),f:!!message.f,t:String(message.t||'').slice(0,4000),ts:message.ts||Date.now(),read:message.read===true}))});
 if(!Array.isArray(S.saved))S.saved=[];
 if(typeof S.me.avatar!=='string')S.me.avatar='';
 if(typeof S.me.cover!=='string')S.me.cover='';
@@ -2496,10 +2587,12 @@ function go(t,options={}){
 }
 function openUserProfile(id){go('profile',{profileId:Number(id)||0})}
 
-function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length;
+function chatUnreadCount(){return Object.values(S.chats||{}).reduce((total,messages)=>total+(Array.isArray(messages)?messages.filter(message=>message&&message.f&&!message.read).length:0),0)}
+function markChatRead(id){const messages=Array.isArray(S.chats&&S.chats[id])?S.chats[id]:[];let changed=false;messages.forEach(message=>{if(message&&message.f&&!message.read){message.read=true;changed=true}});return changed}
+function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length,chatUn=chatUnreadCount();
  $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['chat','chat','الرسائل',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
  $('#nv').querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})},{passive:false}));
- const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}
+ const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}const messageBadge=$('#top-message-unread');if(messageBadge){messageBadge.textContent=chatUn>9?'9+':String(chatUn);messageBadge.hidden=!chatUn}
 }
 function postAge(item){
  const stamp=Number(item&&item.createdAt);
@@ -2555,7 +2648,7 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
 function post(p){
  const mine=p.u===0,u=U(p.u),sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3);
  const firstReactionUser=REX.flatMap(kind=>Array.isArray(p.reactionUsers&&p.reactionUsers[kind])?p.reactionUsers[kind]:[]).find(user=>user&&String(user.name||'').trim());
- const reactorName=firstReactionUser?String(firstReactionUser.name||'').trim():'';
+ const reactorName=firstReactionUser?String(firstReactionUser.name||'').trim():'';const summaryName=p.my?'أنت':reactorName;
  const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
  const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
   const type=typeof item==='string'?'image':(item&&item.type)||'image';
@@ -2577,7 +2670,7 @@ function post(p){
  return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
- '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14)+'</span>').join('')+'</span><span class="post-reaction-copy">'+(reactorName?'<b>'+esc(reactorName)+'</b>'+(t>1?' و '+(t-1)+' من الأشخاص':''):'<b>'+t+'</b> تفاعلاً')+'</span><b class="post-reaction-count" aria-hidden="true">'+t+'</b></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta"><span>'+comments.length+' تعليق</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span></div>'+
+ '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14)+'</span>').join('')+'</span><span class="post-reaction-copy">'+(summaryName?'<b>'+esc(summaryName==='أنا'?'أنت':summaryName)+'</b>'+(t>1?' و '+String(t-1).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' آخرون':''):'<b>'+t+'</b> تفاعلاً')+'</span><b class="post-reaction-count" aria-hidden="true">'+t+'</b></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta"><span>'+comments.length+' تعليق</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span></div>'+
  '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+reactionIcon(p.my||'أعجبني',18)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span><span class="action-count">'+Math.max(0,Number(p.rx&&p.rx['أعجبني'])||0)+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,22)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm" aria-label="التعليقات">'+ic('chat',18)+'<span class="action-count">'+comments.length+'</span></button><button type="button" data-a="sh" aria-label="مشاركة المنشور">'+ic('share',18)+'</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
@@ -4060,9 +4153,9 @@ function bind(){
  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});if(!save()){draw();return}toast('تم إرسال طلب الصداقة')}draw()});
  v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);if(!save()){draw();return}draw();toast('تم إلغاء طلب الصداقة')});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.rm);if(!await appConfirm('هل تريد إزالة '+U(id).n+' من قائمة أصدقائك؟','إزالة',true))return;const previous=S.friends.slice();S.friends=S.friends.filter(x=>x!==id);if(!persistOrRollback(()=>{S.friends=previous},'تعذر حفظ إزالة الصديق.'))return;draw();toast('تمت إزالة الصديق')});
- v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatOpen=true;save({rollback:false});go('chat',{openThread:true})});
- v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatOpen=true;save({rollback:false});draw()});
- v.querySelectorAll('[data-thread-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.threadOpen);if(!Number.isSafeInteger(id)||id<=0)return;S.chat=id;S.chatOpen=true;save({rollback:false});draw()});
+ v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});go('chat',{openThread:true})});
+ v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
+ v.querySelectorAll('[data-thread-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.threadOpen);if(!Number.isSafeInteger(id)||id<=0)return;S.chat=id;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
  const chatBack=$('#v [data-chat-back]');if(chatBack)chatBack.onclick=()=>{S.chatOpen=false;save({rollback:false});draw()};
  v.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.join);S.joinedGroups.includes(id)?S.joinedGroups=S.joinedGroups.filter(x=>x!==id):S.joinedGroups.push(id);save();draw()});
  v.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.follow);S.followedPages.includes(id)?S.followedPages=S.followedPages.filter(x=>x!==id):S.followedPages.push(id);save();draw()});
