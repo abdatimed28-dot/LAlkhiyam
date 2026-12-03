@@ -522,7 +522,7 @@ const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'assets/avatars/avatar-mohamed.webp',1:'assets/avatars/avatar-mohamed.webp',2:'assets/avatars/avatar-mariam.webp',3:'assets/avatars/avatar-el_mokhtar.webp',4:'assets/avatars/avatar-khadija.webp',5:'assets/avatars/avatar-yahia.webp',6:'assets/avatars/avatar-amina.webp'};
 const photo=id=>PIC[id]||PIC[0];
-const av=(id,x='')=>{const src=id===0&&S.me.avatar?S.me.avatar:photo(id);return `<div class="av ${x}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" onerror="this.outerHTML='${esc(ini(U(id).n))}'"></div>`};
+const av=(id,x='')=>{const src=id===0&&S.me.avatar?S.me.avatar:photo(id);return `<div class="av ${x}" data-initial="${esc(ini(U(id).n))}"><img src="${esc(src)}" alt="صورة ${esc(U(id).n)}" loading="lazy" decoding="async"></div>`};
 const tot=p=>Object.values(p.rx||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 const reactionEntries=p=>REX.map(kind=>[kind,Math.max(0,Math.floor(Number(p.rx&&p.rx[kind])||0))]).filter(([,count])=>count>0);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=translateLabel(m);document.body.append(d);setTimeout(()=>d.remove(),2400)}
@@ -1988,6 +1988,7 @@ function installAppBackHandler(){
 }
 function bind(){
  const v=$('#v');
+ v.querySelectorAll('.av img').forEach(image=>{image.onerror=()=>{const avatar=image.closest('.av');if(!avatar||!image.isConnected)return;image.remove();avatar.textContent=avatar.dataset.initial||''}});
  v.querySelectorAll('[data-post-more]').forEach(button=>button.onclick=()=>{
   const key=String(button.dataset.postMore||'posts');
   window._postLimits=window._postLimits||{};
