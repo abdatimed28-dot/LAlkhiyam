@@ -458,13 +458,13 @@ jobs:
                   raise SystemExit(f"ERROR: {language} welcome poster changed while copying.")
               print(f"Installed the exact original {language} poster:", target, len(data), "bytes", expected_size)
 
-          icon_source = Path("ocr_screenshot_1796189297.PNG")
-          icon_archive = Path("assets/alkhiyam-icon-source.png")
+          icon_source = Path("assets/alkhiyam-official-icon-source.webp")
+          icon_archive = Path("assets/alkhiyam-icon-original.webp")
           if not icon_source.is_file():
               raise SystemExit("ERROR: Uploaded application icon image is missing.")
           with Image.open(icon_source) as source:
-              if source.format != "PNG" or source.size != (720, 813):
-                  raise SystemExit(f"ERROR: Uploaded app icon must be 720x813 PNG; found {source.format} {source.size}.")
+              if source.format not in ("PNG", "WEBP") or source.width != source.height or source.width < 256:
+                  raise SystemExit(f"ERROR: Uploaded app icon must be a square PNG or WebP at least 256px; found {source.format} {source.size}.")
               source_data = icon_source.read_bytes()
               icon_archive.parent.mkdir(parents=True, exist_ok=True)
               icon_archive.write_bytes(source_data)
@@ -496,7 +496,7 @@ jobs:
           with Image.open("assets/alkhiyam-icon.webp") as icon:
               if icon.format != "WEBP" or icon.size != (512, 512):
                   raise SystemExit("ERROR: New launcher icon preview must be a 512x512 WebP.")
-          print("Installed original 720x813 icon source unchanged; generated 1024px Android launcher artwork.")
+          print("Installed the supplied square Mauritanian tent artwork as the official 1024px Android launcher icon.")
           PY
 
       - name: Validate inline application JavaScript
