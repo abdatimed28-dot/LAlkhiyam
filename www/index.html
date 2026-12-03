@@ -604,8 +604,7 @@ function openUserProfile(id){go('profile',{profileId:Number(id)||0})}
 function chatUnreadCount(){return Object.values(S.chats||{}).reduce((total,messages)=>total+(Array.isArray(messages)?messages.filter(message=>message&&message.f&&!message.read).length:0),0)}
 function markChatRead(id){const messages=Array.isArray(S.chats&&S.chats[id])?S.chats[id]:[];let changed=false;messages.forEach(message=>{if(message&&message.f&&!message.read){message.read=true;changed=true}});return changed}
 function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length,chatUn=chatUnreadCount();
- $('#nv').innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');
- $('#nv').querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})},{passive:false}));
+ const bottomNav=$('#nv');if(bottomNav){bottomNav.innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['profile','user','حسابي',0]].map(([k,i,l,b])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(i,22)}<span>${l}</span>${b?`<b class="bd">${b}</b>`:''}</button>`).join('');bottomNav.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||!bottomNav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})}}
  const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}const messageBadge=$('#top-message-unread');if(messageBadge){messageBadge.textContent=chatUn>9?'9+':String(chatUn);messageBadge.hidden=!chatUn}
 }
 function postAge(item){
@@ -1942,12 +1941,12 @@ function handleAppBack(){
  if(S.tab==='live')stopLivePreview();
  if(window._activeOverlayClose){const close=window._activeOverlayClose;window._activeOverlayClose=null;try{close()}catch(e){}return}
  const composer=$('#compose-layer');if(composer&&composer.classList.contains('open')){setComposer(false);return}
- if(S.tab==='chat'&&S.chatOpen){S.chatOpen=false;save({rollback:false});draw();return}
+ if(S.tab==='chat'&&S.chatOpen){S.chatOpen=false;draw();return}
  if(window._pageStack&&window._pageStack.length>1){
-  window._pageStack.pop();S.tab=window._pageStack[window._pageStack.length-1]||'home';save({rollback:false});draw();window.scrollTo({top:0,behavior:'smooth'});return
+  window._pageStack.pop();S.tab=window._pageStack[window._pageStack.length-1]||'home';draw();window.scrollTo({top:0,behavior:'smooth'});return
  }
  if(S.tab!=='home'){
-  S.tab='home';window._pageStack=['home'];save({rollback:false});draw();window.scrollTo({top:0,behavior:'smooth'});return
+  S.tab='home';window._pageStack=['home'];draw();window.scrollTo({top:0,behavior:'smooth'});return
  }
  const now=Date.now();
  if(window._lastHomeBack&&now-window._lastHomeBack<1800){
@@ -2020,21 +2019,21 @@ function bind(){
 
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
  const languagePicker=$('#app-language');if(languagePicker)languagePicker.onchange=()=>{const next=LANGUAGE_OPTIONS.includes(languagePicker.value)?languagePicker.value:'auto';S.language=next;save({rollback:false});syncAppLanguage();draw();toast(APP_LANG==='fr'?'Langue mise à jour':APP_LANG==='en'?'Language updated':'تم تحديث لغة التطبيق')};
- const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}};
+ const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;if(window._searchRenderTimer)clearTimeout(window._searchRenderTimer);window._searchRenderTimer=setTimeout(()=>{draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}},110)};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t)});
  v.querySelectorAll('[data-notif-read]').forEach(b=>b.onclick=()=>markNotificationRead(b.dataset.notifRead));
  v.querySelectorAll('[data-notif-read-all]').forEach(b=>b.onclick=markAllNotificationsRead);
  v.querySelectorAll('[data-notif-delete]').forEach(b=>b.onclick=()=>deleteNotification(b.dataset.notifDelete));
  v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
- v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];save({rollback:false});draw()});
- v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;save({rollback:false});draw()});
+ v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];draw()});
+ v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;draw()});
  v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';save({rollback:false});if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
  v.querySelectorAll('[data-page-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.pageOpen);if(!S.followedPages.includes(id))S.followedPages.push(id);S.feedMode='pages';S.activePage=id;S.activeGroup=null;S.tab='feeds';save({rollback:false});if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
- v.querySelectorAll('[data-compose-to-group]').forEach(b=>b.onclick=()=>{S.feedMode='groups';S.activeGroup=Number(b.dataset.composeToGroup);S.activePage=null;S.tab='home';window._pageStack=['home'];save({rollback:false});draw();setComposer(true)});
- v.querySelectorAll('[data-compose-to-page]').forEach(b=>b.onclick=()=>{S.feedMode='pages';S.activePage=Number(b.dataset.composeToPage);S.activeGroup=null;S.tab='home';window._pageStack=['home'];save({rollback:false});draw();setComposer(true)});
- v.querySelectorAll('[data-clear-active-feed]').forEach(b=>b.onclick=()=>{S.activeGroup=null;S.activePage=null;S.feedMode='latest';save({rollback:false});draw()});
- v.querySelectorAll('[data-market-cat]').forEach(b=>b.onclick=()=>{S.marketCategory=b.dataset.marketCat;save({rollback:false});draw()});
- v.querySelectorAll('[data-profile-section]').forEach(b=>b.onclick=()=>{S.profileSection=b.dataset.profileSection;save({rollback:false});draw()});
+ v.querySelectorAll('[data-compose-to-group]').forEach(b=>b.onclick=()=>{S.feedMode='groups';S.activeGroup=Number(b.dataset.composeToGroup);S.activePage=null;S.tab='home';window._pageStack=['home'];draw();setComposer(true)});
+ v.querySelectorAll('[data-compose-to-page]').forEach(b=>b.onclick=()=>{S.feedMode='pages';S.activePage=Number(b.dataset.composeToPage);S.activeGroup=null;S.tab='home';window._pageStack=['home'];draw();setComposer(true)});
+ v.querySelectorAll('[data-clear-active-feed]').forEach(b=>b.onclick=()=>{S.activeGroup=null;S.activePage=null;S.feedMode='latest';draw()});
+ v.querySelectorAll('[data-market-cat]').forEach(b=>b.onclick=()=>{S.marketCategory=b.dataset.marketCat;draw()});
+ v.querySelectorAll('[data-profile-section]').forEach(b=>b.onclick=()=>{S.profileSection=b.dataset.profileSection;draw()});
  v.querySelectorAll('[data-photo-view]').forEach(b=>b.onclick=()=>openPhotoViewer(b.dataset.photoView));
  v.querySelectorAll('[data-gallery-photo-index]').forEach(button=>button.onclick=()=>{const item=(window._galleryPhotos||[])[Number(button.dataset.galleryPhotoIndex)];if(item)openPhotoViewer(item.src)});
  v.querySelectorAll('[data-profile-open]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openUserProfile(b.dataset.profileOpen)});
@@ -2170,7 +2169,7 @@ function bind(){
  v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});go('chat',{openThread:true})});
  v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
  v.querySelectorAll('[data-thread-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.threadOpen);if(!Number.isSafeInteger(id)||id<=0)return;S.chat=id;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
- const chatBack=$('#v [data-chat-back]');if(chatBack)chatBack.onclick=()=>{S.chatOpen=false;save({rollback:false});draw()};
+ const chatBack=$('#v [data-chat-back]');if(chatBack)chatBack.onclick=()=>{S.chatOpen=false;draw()};
  v.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.join);S.joinedGroups.includes(id)?S.joinedGroups=S.joinedGroups.filter(x=>x!==id):S.joinedGroups.push(id);save();draw()});
  v.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.follow);S.followedPages.includes(id)?S.followedPages=S.followedPages.filter(x=>x!==id):S.followedPages.push(id);save();draw()});
  v.querySelectorAll('[data-rsvp]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.rsvp);S.rsvps.includes(id)?S.rsvps=S.rsvps.filter(x=>x!==id):S.rsvps.push(id);save();draw()});
@@ -2196,8 +2195,8 @@ function bind(){
  const editProfileButton=$('#profile-edit-open');if(editProfileButton)editProfileButton.onclick=openProfileEditor;
  const editAboutButton=$('#profile-edit-open-about');if(editAboutButton)editAboutButton.onclick=openProfileEditor;
  const completeProfileButton=$('#profile-complete-open');if(completeProfileButton)completeProfileButton.onclick=openProfileEditor;
- const viewAs=$('#view-profile-public');if(viewAs)viewAs.onclick=()=>{S.previewProfile=true;S.profileViewId=0;save({rollback:false});draw();};
- const previewExit=$('#profile-preview-exit');if(previewExit)previewExit.onclick=()=>{S.previewProfile=false;save({rollback:false});draw();};
+ const viewAs=$('#view-profile-public');if(viewAs)viewAs.onclick=()=>{S.previewProfile=true;S.profileViewId=0;draw();};
+ const previewExit=$('#profile-preview-exit');if(previewExit)previewExit.onclick=()=>{S.previewProfile=false;draw();};
  v.querySelectorAll('[data-featured-photo]').forEach(button=>button.onclick=()=>{const src=(S.me.featuredPhotos||[])[Number(button.dataset.featuredPhoto)];if(src)openPhotoViewer(src)});
  v.querySelectorAll('[data-profile-photo-index]').forEach(button=>button.onclick=()=>{const src=profilePhotoSources(Number(S.profileViewId)||0)[Number(button.dataset.profilePhotoIndex)];if(src)openPhotoViewer(src)});
  v.querySelectorAll('[data-profile-follow]').forEach(button=>button.onclick=()=>{
