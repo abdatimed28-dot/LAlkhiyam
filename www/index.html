@@ -1860,6 +1860,48 @@ body.full-screen-page main#v{margin-top:0!important;padding-top:0!important}
  #brandbar{height:clamp(260px,74vw,282px)!important;min-height:clamp(260px,74vw,282px)!important}
 }
 
+
+/* FINAL HOME HERO FIX: carry the real tent-ground artwork behind the composer,
+   then dissolve it gently below the “What are you thinking?” row. */
+#brandbar{
+  position:relative!important;
+  z-index:25!important;
+  overflow:visible!important;
+}
+#brandbar::before{
+  inset:0 0 -110px 0!important;
+  background-position:center bottom!important;
+  background-size:100% auto!important;
+  mask-image:linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(100% - 44px),
+    rgba(0,0,0,.86) calc(100% - 32px),
+    rgba(0,0,0,.54) calc(100% - 20px),
+    rgba(0,0,0,.22) calc(100% - 8px),
+    transparent 100%)!important;
+  -webkit-mask-image:linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(100% - 44px),
+    rgba(0,0,0,.86) calc(100% - 32px),
+    rgba(0,0,0,.54) calc(100% - 20px),
+    rgba(0,0,0,.22) calc(100% - 8px),
+    transparent 100%)!important;
+}
+#brandbar::after{display:none!important;content:none!important}
+#v>.composer-launch{
+  position:relative!important;
+  z-index:26!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#v>.composer-launch .composer-trigger{background:transparent!important}
+#v>.composer-launch .composer-entry{
+  background:#fff!important;
+  background-color:#fff!important;
+}
+
 </style>
 </head>
 <body>
