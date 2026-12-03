@@ -517,7 +517,6 @@ jobs:
               "avatar-khadija.webp",
               "avatar-yahia.webp",
               "avatar-amina.webp",
-              "mauritanian-community-grid.webp",
           }
           if not archive.is_file():
               raise SystemExit("ERROR: Mauritanian demo avatar pack is missing.")
