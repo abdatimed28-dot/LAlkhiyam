@@ -500,8 +500,8 @@ jobs:
               if icon.format != "PNG" or icon.size != (1024, 1024):
                   raise SystemExit("ERROR: New launcher icon crop must be a 1024x1024 PNG.")
           with Image.open("assets/alkhiyam-icon.webp") as icon:
-              if icon.format != "WEBP" or icon.size != (512, 512):
-                  raise SystemExit("ERROR: New launcher icon preview must be a 512x512 WebP.")
+              if icon.format != "WEBP" or icon.size != (1024, 1024):
+                  raise SystemExit("ERROR: New launcher icon preview must be a 1024x1024 WebP.")
           print("Installed the supplied square Mauritanian tent artwork as the official 1024px Android launcher icon.")
           PY
 
