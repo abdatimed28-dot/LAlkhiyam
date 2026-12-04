@@ -37,35 +37,27 @@ jobs:
       - name: Install Pillow for launcher icon validation
         run: python3 -m pip install --user --disable-pip-version-check Pillow CairoSVG
 
-      - name: Install the user's new top header photograph
+      - name: Install the user's official top header PNG
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import base64
           import hashlib
           from PIL import Image
 
-          parts = sorted(Path("assets/user-header-parts").glob("part-*.b64"))
-          if len(parts) != 14:
-              raise SystemExit(f"ERROR: Expected 14 parts for the new top header image; found {len(parts)}.")
-          encoded = "".join(part.read_text(encoding="ascii").strip() for part in parts)
-          if len(encoded) != 39572:
-              raise SystemExit(f"ERROR: Top header image source length mismatch: {len(encoded)}.")
-          try:
-              data = base64.b64decode(encoded, validate=True)
-          except Exception as exc:
-              raise SystemExit(f"ERROR: Top header image reconstruction failed: {exc}")
-          digest = hashlib.sha256(data).hexdigest()
-          if len(data) != 29678 or digest != "35dacff48519824307cf27c5f9e54d9d84f302c707287e29aa24a0b7e8a9bec6":
-              raise SystemExit(f"ERROR: The reconstructed top header image does not match the user's upload: {len(data)} bytes, SHA-256 {digest}.")
-          target = Path("www/assets/alkhiyam-header.webp")
+          source = Path("file_00000000bad081f4bc32ed2cbbb55645.png")
+          if not source.is_file():
+              raise SystemExit("ERROR: The user's official top-header PNG is missing from the repository root.")
+          data = source.read_bytes()
+          target = Path("www/assets/alkhiyam-header.png")
           target.parent.mkdir(parents=True, exist_ok=True)
           target.write_bytes(data)
+          if target.read_bytes() != data:
+              raise SystemExit("ERROR: Header PNG changed while copying.")
           with Image.open(target) as image:
-              if image.format != "WEBP" or image.size != (720, 405):
-                  raise SystemExit(f"ERROR: The new header image must be 720x405 WebP; found {image.format} {image.size}.")
-          print("Installed the user's exact new top display image:", target, len(data), "bytes, SHA-256", digest)
+              if image.format != "PNG" or image.size != (1672, 941):
+                  raise SystemExit(f"ERROR: Header PNG must remain 1672x941; found {image.format} {image.size}.")
+          print("Installed byte-identical official header PNG:", target, len(data), "bytes, SHA-256", hashlib.sha256(data).hexdigest())
           PY
 
       - name: Extract app files from ZIP and place them at repository root
@@ -184,40 +176,29 @@ jobs:
           else:
               print("Brand ZIP not present; using the official icon source and the checked-in Arabic/French/English vector welcome artwork.")
 
-          # Prefer the current official Arabic square image; retain the old chunk source only as a fallback.
-          official_icon = Path("assets/icon-only.png")
-          icon_bytes = official_icon.read_bytes() if official_icon.is_file() else b""
-          source_dir = Path("assets/icon-source-v2")
-          source_parts = sorted(source_dir.glob("part-*.b64")) if source_dir.is_dir() else []
-          if not icon_bytes and source_parts:
-              encoded_icon = "".join(part.read_text(encoding="ascii").strip() for part in source_parts)
-              try:
-                  icon_bytes = base64.b64decode(encoded_icon, validate=True)
-              except Exception as exc:
-                  raise SystemExit(f"ERROR: Official app icon source could not be decoded: {exc}")
-          if icon_bytes:
-              is_png = icon_bytes[:8] == b"\x89PNG\r\n\x1a\n"
-              is_webp = icon_bytes[:4] == b"RIFF" and icon_bytes[8:12] == b"WEBP"
-              if not (is_png or is_webp):
-                  raise SystemExit("ERROR: Official app icon source must be PNG or WebP.")
-              from PIL import Image
-              try:
-                  with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
-                      if supplied_icon.width != supplied_icon.height or supplied_icon.width < 256:
-                          raise SystemExit(f"ERROR: Official app icon must be a square image at least 256px wide; found {supplied_icon.size}.")
-                      official_icon.parent.mkdir(parents=True, exist_ok=True)
-                      if supplied_icon.size != (1024, 1024):
-                          raise SystemExit(f"ERROR: Preserve the original launcher icon at 1024x1024; found {supplied_icon.size}.")
-                      supplied_icon.convert("RGB").save("assets/icon-only.png", format="PNG", optimize=True)
-                      supplied_icon.convert("RGB").save("assets/icon-foreground.png", format="PNG", optimize=True)
-                      supplied_icon.convert("RGB").save("assets/alkhiyam-icon.webp", format="WEBP", quality=96, method=6)
-              except SystemExit:
-                  raise
-              except Exception as exc:
-                  raise SystemExit(f"ERROR: Official app icon failed image validation: {exc}")
-              Path("assets/icon-foreground.png").write_bytes(Path("assets/icon-only.png").read_bytes())
-              Image.new("RGB", (1024, 1024), (8, 123, 234)).save("assets/icon-background.png", format="PNG", optimize=True)
-              print("Installed the current official El KhiyaM square image as the 1024x1024 Android launcher icon.")
+          # Use only the exact official icon image uploaded at the repository root.
+          official_icon = Path("assets/alkhiyam-official-icon.png")
+          if not official_icon.is_file():
+              raise SystemExit("ERROR: The user's official icon PNG is missing at assets/alkhiyam-official-icon.png.")
+          icon_bytes = official_icon.read_bytes()
+          if icon_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              raise SystemExit("ERROR: The official icon source is not a PNG.")
+          from PIL import Image
+          try:
+              with Image.open(io.BytesIO(icon_bytes)) as supplied_icon:
+                  if supplied_icon.format != "PNG" or supplied_icon.width != supplied_icon.height or supplied_icon.width < 1024:
+                      raise SystemExit(f"ERROR: Official icon must be a square PNG at least 1024px; found {supplied_icon.format} {supplied_icon.size}.")
+                  launcher_icon = supplied_icon.convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS)
+                  launcher_icon.save("assets/icon-only.png", format="PNG", optimize=True)
+                  launcher_icon.save("assets/icon-foreground.png", format="PNG", optimize=True)
+                  launcher_icon.save("assets/alkhiyam-icon.webp", format="WEBP", quality=96, method=6)
+          except SystemExit:
+              raise
+          except Exception as exc:
+              raise SystemExit(f"ERROR: Official icon image failed validation: {exc}")
+          Image.new("RGB", (1024, 1024), (8, 123, 234)).save("assets/icon-background.png", format="PNG", optimize=True)
+          print("Installed the user's exact 1254px official icon source and generated 1024px Android artwork.")
+
           config = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))
           expected = {
               "appId": "com.alkhiyam.app",
@@ -464,10 +445,10 @@ jobs:
           from io import BytesIO
 
           # Use the exact icon image stored at the repository path populated from the user's uploaded pack.
-          icon_source = Path("assets/icon-only.png")
+          icon_source = Path("assets/alkhiyam-official-icon.png")
           icon_archive = Path("assets/alkhiyam-icon-original.png")
           if not icon_source.is_file():
-              raise SystemExit("ERROR: The original high-resolution 1024px launcher icon is missing at assets/icon-only.png.")
+              raise SystemExit("ERROR: The user's original high-resolution icon is missing at assets/alkhiyam-official-icon.png.")
           source_data = icon_source.read_bytes()
           icon_archive.parent.mkdir(parents=True, exist_ok=True)
           icon_archive.write_bytes(source_data)
@@ -675,11 +656,11 @@ jobs:
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
           if ('url("assets/alkhiyam-header.png")' not in html or
               'class="home-hero-banner"' not in html or
-              'class="home-hero-cloud"' not in html or
+              'class="home-hero-cloud"' in html or
               "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: Keep the original header artwork in its own banner below the toolbar and show the additional cloud without touching the toolbar.")
+              raise SystemExit("ERROR: Use the newly uploaded header PNG as a separate banner below the toolbar, with no overlay cloud.")
           header_art = Path("www/assets/alkhiyam-header.png")
-          original_header = Path("file_0000000082ac8243acc0b89145e8ae27.png")
+          original_header = Path("file_00000000bad081f4bc32ed2cbbb55645.png")
           if not header_art.is_file() or not original_header.is_file():
               raise SystemExit("ERROR: The original uploaded PNG header image or its app copy is missing.")
           if header_art.read_bytes() != original_header.read_bytes():

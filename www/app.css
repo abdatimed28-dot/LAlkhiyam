@@ -2886,11 +2886,6 @@ body.reels-active #v{
   margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
   background:#078ff0 url("assets/alkhiyam-header.png") center center/cover no-repeat!important;
 }
-#v .home-hero-cloud{
-  position:absolute!important;z-index:2!important;top:10%!important;left:50%!important;display:block!important;
-  width:15%!important;max-width:120px!important;min-width:54px!important;height:auto!important;overflow:visible!important;
-  transform:translateX(-50%)!important;filter:drop-shadow(0 2px 3px rgba(12,76,142,.22))!important;pointer-events:none!important;
-}
 #v{background:#f3f8f4!important}
 #v>.composer-launch,#v>.composer-launch.c{
   position:relative!important;z-index:3!important;margin:10px 16px 0!important;padding:0!important;
