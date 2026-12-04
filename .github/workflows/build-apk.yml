@@ -452,6 +452,8 @@ jobs:
           source_data = icon_source.read_bytes()
           icon_archive.parent.mkdir(parents=True, exist_ok=True)
           icon_archive.write_bytes(source_data)
+          if icon_archive.read_bytes() != icon_source.read_bytes():
+              raise SystemExit("ERROR: The archived official icon source changed during copying.")
           with Image.open(BytesIO(source_data)) as source:
               if source.format not in ("PNG", "WEBP") or source.width != source.height or source.width < 256:
                   raise SystemExit(f"ERROR: Uploaded app icon must be a square PNG or WebP at least 256px; found {source.format} {source.size}.")
