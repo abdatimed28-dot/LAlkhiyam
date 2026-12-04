@@ -1463,9 +1463,9 @@ function profile(){
  else content=paginatedPosts(memberPosts,'profile:'+profileId+':'+active,'<div class="c profile-empty-state"><span>▤</span><b>لا توجد منشورات بعد</b><small>'+(isMine?'شارك أول منشور ليبدأ ملفك الشخصي في التكوّن.':'لم يشارك هذا العضو منشورات يمكن عرضها حالياً.')+'</small>'+(isMine?'<button type="button" class="btn" data-t="home">إنشاء منشور</button>':'')+'</div>');
  const coverSource=profileCover||'assets/alkhiyam-header.png';
  const coverMarkup='<img class="profile-camp-background" src="'+esc(safeImageSrc(coverSource))+'" alt="مشهد الخيمة" loading="eager" decoding="async">';
- const hostFigureMarkup='<div class="profile-host-figure" role="img" aria-label="صاحب الخيمة جالس في مجلسه"><div class="profile-host-chair"></div><div class="profile-host-robe"><span class="profile-host-embroidery"></span><span class="profile-host-sleeve left"></span><span class="profile-host-sleeve right"></span></div><div class="profile-host-face">'+av(profileId,'profile-host-face-photo')+avatarControls+'</div><span class="profile-host-caption">'+translateLabel('صاحب الخيمة')+'</span></div>';
  const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('camera',16)+'</button>':'';
  const coverEditControl=isMine?'<button type="button" id="cover-photo-edit" class="profile-cover-edit">'+ic('image',16)+(profileCover?'تغيير الغلاف':'إضافة صورة الغلاف')+'</button>':'';
+ const hostFigureMarkup='<div class="profile-host-figure" role="group" aria-label="صاحب الخيمة جالس في مجلسه"><div class="profile-host-chair"></div><div class="profile-host-robe"><span class="profile-host-embroidery"></span><span class="profile-host-sleeve left"></span><span class="profile-host-sleeve right"></span></div><div class="profile-host-face">'+av(profileId,'profile-host-face-photo')+avatarControls+'</div><span class="profile-host-caption">'+translateLabel('صاحب الخيمة')+'</span></div>';
  const isFriend=profileId!==0&&S.friends.includes(profileId);
  const isFollowing=profileId!==0&&S.following.includes(profileId);
  const hasSent=profileId!==0&&S.sentReqs.includes(profileId);
