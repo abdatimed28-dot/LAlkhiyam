@@ -1,0 +1,76 @@
+{
+  "assets": [
+    {
+      "file": "carpet.webp",
+      "source": "carpet.png",
+      "width": 531,
+      "height": 242,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "cushions.webp",
+      "source": "cushions.png",
+      "width": 425,
+      "height": 274,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "host-female.webp",
+      "source": "host-female.png",
+      "width": 226,
+      "height": 421,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "host-male.webp",
+      "source": "host-male.png",
+      "width": 290,
+      "height": 404,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "mabkhara.webp",
+      "source": "mabkhara.png",
+      "width": 368,
+      "height": 324,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "mattress-red.webp",
+      "source": "mattress-red.png",
+      "width": 575,
+      "height": 254,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "tea-set.webp",
+      "source": "tea-set.png",
+      "width": 1536,
+      "height": 1024,
+      "transparent": false,
+      "note": "White background retained"
+    },
+    {
+      "file": "tent-black.webp",
+      "source": "tent-black.png",
+      "width": 505,
+      "height": 389,
+      "transparent": true,
+      "note": ""
+    },
+    {
+      "file": "tent-white.webp",
+      "source": "tent-white.png",
+      "width": 520,
+      "height": 390,
+      "transparent": true,
+      "note": ""
+    }
+  ]
+}\n
