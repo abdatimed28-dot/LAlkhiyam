@@ -681,8 +681,8 @@ function post(p){
  const taggedNames=(p.taggedUsers||[]).filter(id=>!(Number(id)===0&&S.privacy.tagReview&&!p.tagApproved)).map(id=>U(id).n).filter(Boolean);
  const meta=postAge(p)+(p.demo?' · <span class="post-meta-demo">محتوى تجريبي</span>':'')+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>'+(p.location?' · '+ic('map-pin',13)+' <span class="post-meta-demo">'+esc(p.location)+'</span>':'')+(taggedNames.length?' · مع '+taggedNames.map(esc).join('، '):'');
  const ownerActions=mine?'<button type="button" data-a="edit">تعديل المنشور</button><button type="button" data-a="del">حذف المنشور</button>':'<button type="button" data-a="hide">إخفاء المنشور</button><button type="button" data-a="notinterested">لست مهتماً</button><button type="button" data-a="report">إبلاغ عن المنشور</button>';
- return '<article class="c post-card" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
- '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
+ return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
+ '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?'<div class="pimg">'+ic('leaf',54)+'</div>':'')+
  '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14)+'</span>').join('')+'</span><span class="post-reaction-copy">'+(summaryName?'<b>'+esc(summaryName==='أنا'?'أنت':summaryName)+'</b>'+(t>1?' و '+String(t-1).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' آخرون':''):'<b>'+t+'</b> تفاعلاً')+'</span><b class="post-reaction-count" aria-hidden="true">'+t+'</b></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta"><span>'+comments.length+' تعليق</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span></div>'+
  '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+reactionIcon(p.my||'أعجبني',18)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span><span class="action-count">'+Math.max(0,Number(p.rx&&p.rx['أعجبني'])||0)+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,22)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
@@ -883,7 +883,9 @@ function marketplace(){
  ];
  const allItems=MARKET_ITEMS.concat(Array.isArray(S.myListings)?S.myListings:[]).slice().sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
  const selected=marketCategoryKey(S.marketCategory);
- const items=allItems.filter(x=>selected==='الكل'||marketCategoryKey(x.category||'أخرى')===selected);
+ const savedOnly=!!window._marketSavedOnly;
+ const savedCount=allItems.filter(x=>(S.savedMarket||[]).some(value=>String(value)===String(x.id))).length;
+ const items=allItems.filter(x=>(selected==='الكل'||marketCategoryKey(x.category||'أخرى')===selected)&&(!savedOnly||(S.savedMarket||[]).some(value=>String(value)===String(x.id))));
  const categoryMarkup=categories.map(cat=>{
   const count=cat.key==='الكل'?allItems.length:allItems.filter(x=>marketCategoryKey(x.category||'أخرى')===cat.key).length;
   return '<button type="button" data-market-cat="'+esc(cat.key)+'" class="'+(selected===cat.key?'on':'')+'" aria-pressed="'+(selected===cat.key?'true':'false')+'"><span class="market-cat-icon">'+cat.icon+'</span><span>'+esc(cat.label)+'</span><small>'+count+'</small></button>';
@@ -918,10 +920,11 @@ function marketplace(){
   '<div class="market-heading"><div class="market-heading-copy"><h1>السوق</h1><p>اعثر على ما تحتاجه أو اعرض ما تريد بيعه في موريتانيا</p></div><button type="button" class="btn" id="sell-item">＋ إضافة إعلان</button></div>'+
   '<div class="market-search"><span aria-hidden="true">'+ic('search',19)+'</span><input id="market-q" type="search" value="'+esc(window._marketQ||'')+'" placeholder="ابحث عن هاتف، سيارة، عقار، أثاث..." aria-label="البحث في السوق"><button type="button" id="market-q-clear" aria-label="مسح البحث">×</button></div>'+
   '<div class="market-categories" role="group" aria-label="تصنيفات السوق">'+categoryMarkup+'</div>'+
+  '<div class="market-saved-filter-row"><button type="button" id="market-saved-filter" class="market-saved-toggle '+(savedOnly?'active':'')+'" aria-pressed="'+(savedOnly?'true':'false')+'">'+ic('bookmark',16)+' <span>'+(savedOnly?'عرض كل الإعلانات':'الإعلانات المحفوظة')+'</span><b>'+savedCount+'</b></button><small>'+(savedOnly?'تعرض الإعلانات التي حفظتها فقط':'يمكنك تصفية السوق حسب إعلاناتك المحفوظة')+'</small></div>'+
   '<div class="market-safety-note"><span aria-hidden="true">ⓘ</span><div><strong>تسوّق بوعي وأمان.</strong> افحص السلعة وقابل البائع في مكان مناسب قبل الدفع. بعض الإعلانات أمثلة توضيحية، وإعلاناتك ورسائلك في هذه النسخة محلية ولا تصل بعد إلى أجهزة مستخدمين آخرين.</div></div>'+
   '<div class="market-results-heading"><strong>الإعلانات</strong><span><b id="market-result-count">'+items.length+'</b> إعلان</span></div>'+
   '<div class="market-list" id="market-results">'+(cards||'')+'</div>'+
-  '<div class="market-empty" id="market-no-results" '+(items.length?'hidden':'')+'>'+(items.length?'لا توجد نتائج تطابق بحثك. جرّب كلمة أخرى أو غيّر التصنيف.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.')+'</div>'+
+  '<div class="market-empty" id="market-no-results" '+(items.length?'hidden':'')+'>'+(savedOnly?'لم تحفظ أي إعلان يطابق هذا التصنيف بعد.':'لا توجد إعلانات في هذا التصنيف حالياً. أضف أول إعلان ليظهر هنا.')+'</div>'+
  '</section>';
 }
 function openMarketListingForm(){
@@ -2064,6 +2067,7 @@ function bind(){
  v.querySelectorAll('[data-compose-to-page]').forEach(b=>b.onclick=()=>{S.feedMode='pages';S.activePage=Number(b.dataset.composeToPage);S.activeGroup=null;S.tab='home';window._pageStack=['home'];draw();setComposer(true)});
  v.querySelectorAll('[data-clear-active-feed]').forEach(b=>b.onclick=()=>{S.activeGroup=null;S.activePage=null;S.feedMode='latest';draw()});
  v.querySelectorAll('[data-market-cat]').forEach(b=>b.onclick=()=>{S.marketCategory=b.dataset.marketCat;draw()});
+ const savedMarketFilter=$('#market-saved-filter');if(savedMarketFilter)savedMarketFilter.onclick=()=>{window._marketSavedOnly=!window._marketSavedOnly;draw()};
  v.querySelectorAll('[data-profile-section]').forEach(b=>b.onclick=()=>{S.profileSection=b.dataset.profileSection;draw()});
  v.querySelectorAll('[data-photo-view]').forEach(b=>b.onclick=()=>openPhotoViewer(b.dataset.photoView));
  v.querySelectorAll('[data-gallery-photo-index]').forEach(button=>button.onclick=()=>{const item=(window._galleryPhotos||[])[Number(button.dataset.galleryPhotoIndex)];if(item)openPhotoViewer(item.src)});
@@ -2091,7 +2095,8 @@ function bind(){
   else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&await appConfirm('هل تريد حذف هذا التعليق نهائياً؟','حذف',true)){const oldComments=JSON.stringify(p.c),remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);if(!persistOrRollback(()=>{p.c=JSON.parse(oldComments)},'تعذر حفظ حذف التعليق؛ أُعيدت التعليقات.'))return;draw()}}
   else if(a==='comment-pin'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(p.u)===0){const oldPins=p.c.map(x=>!!x.pinned);p.c.forEach(x=>x.pinned=false);comment.pinned=!oldPins[p.c.indexOf(comment)];if(!persistOrRollback(()=>p.c.forEach((x,index)=>{x.pinned=oldPins[index]}),'تعذر حفظ تثبيت التعليق.'))return;draw()}}
   else if(a==='comment-report'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const reason=await appPrompt('سبب الإبلاغ عن التعليق:','تعليق مسيء أو غير مناسب',{multiline:true,maxLength:300,title:'الإبلاغ عن تعليق'});if(reason){S.reportedComments=S.reportedComments||[];const item={postId:p.id,commentId:comment.id,reason:reason.trim().slice(0,300),createdAt:Date.now()};S.reportedComments.push(item);if(persistOrRollback(()=>{S.reportedComments=S.reportedComments.filter(x=>x!==item)},'تعذر حفظ البلاغ.'))toast('تم تسجيل البلاغ محلياً')}}}
-  else if(a==='copy'){const text=p.t||'';if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(text);toast('تم نسخ نص المنشور')}catch(error){await appShowCopy(text)}}else await appShowCopy(text)}
+  else if(a==='copylink'){const link=String(window.location.href||'').split('#')[0]+'#post-'+encodeURIComponent(p.id);if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(link);toast('تم نسخ رابط المنشور داخل هذا التطبيق')}catch(error){await appShowCopy(link)}}else await appShowCopy(link)}
+   else if(a==='copy'){const text=p.t||'';if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(text);toast('تم نسخ نص المنشور')}catch(error){await appShowCopy(text)}}else await appShowCopy(text)}
    else if(a==='del'&&await appConfirm('هل تريد حذف هذا المنشور؟ لا يمكن التراجع بعد الحذف.','حذف',true)){S.posts=S.posts.filter(x=>x!==p);save();draw()}
  });
  // Keep the touch-and-hold reaction palette fixed inside the phone viewport.
@@ -2134,6 +2139,11 @@ function bind(){
    else button.setAttribute('aria-expanded','false');
   },true);
   button.addEventListener('contextmenu',event=>{event.preventDefault();openReactionMenu(button)});
+  button.addEventListener('mouseenter',()=>{if(window.matchMedia&&window.matchMedia('(hover: hover)').matches)openReactionMenu(button)});
+  button.addEventListener('mouseleave',()=>{const menu=button.closest('.rw')?.querySelector('.rx');window.setTimeout(()=>{if(!button.matches(':hover')&&!(menu&&menu.matches(':hover'))&&window._closeReactionMenu)window._closeReactionMenu()},160)});
+  const dock=button.closest('.rw')?.querySelector('.rx');
+  if(dock&&!dock.dataset.hoverCloseBound){dock.dataset.hoverCloseBound='true';dock.addEventListener('mouseleave',()=>{window.setTimeout(()=>{if(!dock.matches(':hover')&&window._closeReactionMenu)window._closeReactionMenu()},140)})}
+  button.addEventListener('focus',()=>{if(window.matchMedia&&window.matchMedia('(hover: hover)').matches)openReactionMenu(button)});
  });
  v.querySelectorAll('article[data-p]').forEach(a=>a.ondblclick=e=>{if(e.target.closest('button,input,.rx'))return;const p=find(a);if(p&&!p.my)react(p,'أحببته')});
  v.querySelectorAll('[data-ci]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.parentElement.querySelector('[data-a="send"]').click()});
@@ -2336,7 +2346,7 @@ function showFeatureLayer(inner,extraClass){
 function renderInstantSearch(layer,query){
  const q=String(query||'').trim().toLocaleLowerCase();
  const match=value=>!q||String(value||'').toLocaleLowerCase().includes(q);
- const posts=(S.posts||[]).filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&match(p.t)).slice(0,6);
+ const posts=(S.posts||[]).filter(p=>!S.hiddenPosts.includes(p.id)&&!S.blockedUsers.includes(Number(p.u))&&postMatchesPreferences(p)&&(Number(p.u)===0||canSeeProfileAudience(Number(p.u),p.audience||'عام',false))&&match(p.t)).slice(0,6);
  const people=(FR||[]).filter(p=>!S.blockedUsers.includes(Number(p.id))&&match(p.n)).slice(0,6);
  const products=(MARKET_ITEMS||[]).concat(S.myListings||[]).filter(p=>match(p.n)||match(p.category)||match(p.where)).slice(0,6);
  const section=(title,rows,empty)=>'<section class="instant-search-section"><h3>'+title+'</h3>'+(rows||empty)+'</section>';

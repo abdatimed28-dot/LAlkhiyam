@@ -2839,3 +2839,113 @@ body.reels-active #v{
  .reel-action{width:46px}
  .reel-caption{font-size:13px}
 }
+
+
+/* ===== Final mobile RTL repair: profile, feed metadata, comment input and Reels title ===== */
+#v .profile-cover-art{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+#v .profile-cover-art>.profile-cover-edit{
+  position:absolute!important;top:11px!important;bottom:auto!important;inset-inline-end:11px!important;
+  z-index:5!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;max-width:calc(100% - 24px)!important;padding:8px 11px!important;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:12px!important;
+  background:rgba(7,20,10,.82)!important;color:#fff!important;white-space:nowrap!important;
+}
+#v .profile-avatar-wrap{position:relative!important;z-index:4!important;margin-top:-46px!important}
+#v .profile-tabs{
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:stretch!important;
+  gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:0 12px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+  scrollbar-width:none!important;white-space:nowrap!important;
+}
+#v .profile-tabs::-webkit-scrollbar{display:none!important}
+#v .profile-tabs>[data-profile-section]{
+  flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;
+  padding:11px 13px!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;line-height:1.45!important;border-radius:10px 10px 0 0!important;
+}
+#v .reels-toolbar{direction:ltr!important}
+#v .reels-title{
+  direction:rtl!important;unicode-bidi:plaintext!important;text-align:center!important;
+  display:block!important;width:max-content!important;max-width:calc(100vw - 118px)!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+  hyphens:none!important;line-height:1.4!important;flex:0 0 auto!important;
+}
+#v article.post-card .post-meta-line{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  word-break:keep-all!important;overflow-wrap:normal!important;line-height:1.45!important;
+}
+#v article.post-card .post-meta-line>*{
+  flex:0 0 auto!important;white-space:nowrap!important;word-break:keep-all!important;
+}
+#v article.post-card .comment-composer{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  direction:rtl!important;gap:5px!important;
+  width:auto!important;max-width:calc(100% - 28px)!important;min-width:0!important;
+  margin:9px 14px 4px!important;padding:0!important;box-sizing:border-box!important;overflow:visible!important;
+}
+#v article.post-card .comment-composer input{
+  flex:1 1 0!important;width:1%!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;box-sizing:border-box!important;
+}
+#v article.post-card .comment-composer .voice-comment-action{
+  flex:0 0 auto!important;min-width:43px!important;padding-inline:7px!important;
+  white-space:nowrap!important;box-sizing:border-box!important;
+}
+#v article.post-card .comment-composer .send-comment{
+  position:relative!important;z-index:2!important;flex:0 0 auto!important;
+  min-width:54px!important;max-width:70px!important;margin:0!important;padding:8px 9px!important;
+  white-space:nowrap!important;box-sizing:border-box!important;overflow:visible!important;
+}
+@media(max-width:380px){
+  #v .profile-cover-art>.profile-cover-edit{top:8px!important;inset-inline-end:8px!important;padding:7px 9px!important;font-size:11px!important}
+  #v .profile-tabs{gap:5px!important;padding-inline:9px!important}
+  #v .profile-tabs>[data-profile-section]{padding:10px 11px!important;font-size:12px!important}
+  #v .reels-title{font-size:14px!important;max-width:calc(100vw - 108px)!important}
+  #v article.post-card .post-meta-line{font-size:10px!important}
+  #v article.post-card .comment-composer{max-width:calc(100% - 22px)!important;margin-inline:11px!important;gap:4px!important}
+  #v article.post-card .comment-composer .voice-comment-action{min-width:39px!important;padding-inline:5px!important}
+  #v article.post-card .comment-composer .send-comment{min-width:48px!important;padding-inline:7px!important}
+}
+@media(max-width:340px){
+  #v .profile-tabs>[data-profile-section]{padding-inline:9px!important;font-size:11px!important}
+  #v article.post-card .comment-composer{max-width:calc(100% - 18px)!important;margin-inline:9px!important}
+  #v article.post-card .comment-composer .voice-comment-action{min-width:35px!important}
+  #v article.post-card .comment-composer .send-comment{min-width:45px!important;padding-inline:6px!important}
+}
+
+/* Marketplace: a clear saved-items filter that remains comfortable in RTL on phones. */
+.market-saved-filter-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 14px 12px;padding:0;min-width:0;
+}
+.market-saved-filter-row>small{min-width:0;color:var(--mu);font-size:10px;line-height:1.5}
+.market-saved-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;min-height:38px;
+  padding:7px 12px;border:1px solid var(--bd);border-radius:12px;
+  background:var(--solid);color:var(--tx);font-size:12px;font-weight:700;
+}
+.market-saved-toggle b{
+  display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;
+  border-radius:20px;background:var(--hv);color:var(--mu);font-size:10px;
+}
+.market-saved-toggle.active{border-color:var(--pr);background:var(--prSoft,var(--hv));color:var(--pr)}
+.market-saved-toggle.active b{background:var(--pr);color:#fff}
+
+/* Notifications opens as a slide-down panel; it does not become a full-screen page. */
+.feature-notifications-overlay{
+  align-items:flex-start!important;justify-content:center!important;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0!important;
+}
+.feature-notifications-overlay .feature-sheet{
+  width:min(100%,560px)!important;max-height:min(72dvh,640px)!important;
+  border-radius:0 0 22px 22px!important;padding:15px!important;
+  animation:alkhiyam-notifications-drop .2s ease-out both;
+}
+.feature-notifications-overlay .feature-notifications{max-height:calc(72dvh - 90px)!important}
+@keyframes alkhiyam-notifications-drop{
+  from{opacity:0;transform:translateY(-18px)}
+  to{opacity:1;transform:translateY(0)}
+}
