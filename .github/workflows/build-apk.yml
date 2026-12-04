@@ -656,11 +656,19 @@ jobs:
               'id="brand-title"' not in html or
               '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
+          brand_name_rules = re.findall(r"#brandbar>\\.brand-name\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
+          brand_actions_rules = re.findall(r"#brandbar \\.brand-actions\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
+          brand_button_rules = re.findall(r"#brandbar \\.brand-actions button\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
+          floating_name = bool(brand_name_rules) and "position:absolute!important" in brand_name_rules[-1]
+          floating_actions = bool(brand_actions_rules) and "position:absolute!important" in brand_actions_rules[-1]
+          floating_buttons = bool(brand_button_rules) and all(token in brand_button_rules[-1] for token in (
+              "border:0!important", "border-radius:50%!important", "background:transparent!important"
+          ))
           if ('url("assets/alkhiyam-header.png")' not in html or
-              'class="home-hero-banner"' not in html or
+              'class="home-hero-banner"' in html or
               'class="home-hero-cloud"' in html or
-              "#brandbar::after{display:none!important" not in html):
-              raise SystemExit("ERROR: Use the newly uploaded header PNG as a separate banner below the toolbar, with no overlay cloud.")
+              not floating_name or not floating_actions or not floating_buttons):
+              raise SystemExit("ERROR: The official header PNG must sit behind the app name and transparent circular action icons in the version-294 floating sky layout; no separate toolbar or banner is allowed.")
           header_art = Path("www/assets/alkhiyam-header.png")
           original_header = Path("file_00000000bad081f4bc32ed2cbbb55645.png")
           if not header_art.is_file() or not original_header.is_file():
