@@ -674,12 +674,17 @@ jobs:
           brand_name_rules = css_rule_blocks("#brandbar>.brand-name")
           brand_actions_rules = css_rule_blocks("#brandbar .brand-actions")
           brand_button_rules = css_rule_blocks("#brandbar .brand-actions button")
+          brand_artwork_rules = css_rule_blocks("#brandbar .brand-artwork")
           floating_name = any("position:absolute!important" in rule for rule in brand_name_rules)
           floating_actions = any("position:absolute!important" in rule for rule in brand_actions_rules)
           floating_buttons = any(all(token in rule for token in (
               "border:0!important", "border-radius:50%!important", "background:transparent!important"
           )) for rule in brand_button_rules)
-          if ('url("assets/alkhiyam-header.png")' not in html or
+          natural_artwork = any(all(token in rule for token in (
+              "width:100%!important", "height:auto!important", "object-fit:contain!important"
+          )) for rule in brand_artwork_rules)
+          if ('class="brand-artwork" src="assets/alkhiyam-header.png"' not in html or
+              not natural_artwork or
               'class="home-hero-banner"' in html or
               'class="home-hero-cloud"' in html or
               not floating_name or not floating_actions or not floating_buttons):

@@ -2949,3 +2949,54 @@ body.reels-active #v{
   from{opacity:0;transform:translateY(-18px)}
   to{opacity:1;transform:translateY(0)}
 }
+
+
+/* Natural-ratio home artwork: show the entire original 1672×941 banner without cropping. */
+#brandbar{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;background:transparent!important}
+#brandbar .brand-artwork{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain!important;object-position:center top!important;margin:0!important;padding:0!important;border:0!important;pointer-events:none!important}
+#brandbar::before,#brandbar::after{display:none!important;content:none!important}
+#brandbar>.brand-name{top:12px!important;inset-inline-start:12px!important;z-index:5!important}
+#brandbar .brand-actions{top:10px!important;inset-inline-end:10px!important;z-index:5!important}
+#v>.composer-launch{margin-top:0!important}
+
+/* Post-stat counters stay together with breathing room at the left edge. */
+#v article.post-card .post-stats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#v article.post-card .post-reaction-summary{flex:1 1 auto!important;min-width:0!important;max-width:100%!important}
+#v article.post-card .post-stat-meta{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;gap:8px!important;padding:3px 9px!important;margin:0!important;max-width:100%!important;box-sizing:border-box!important;direction:rtl!important;white-space:nowrap!important;overflow:visible!important;font-size:11px!important;line-height:1.35!important}
+#v article.post-card .post-stat-meta>span{display:inline-block!important;flex:none!important;white-space:nowrap!important}
+
+/* A warm Mauritanian tea card replaces the empty leaf placeholder. */
+#v .tea-post-visual,#v .text-post-visual{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:168px;min-height:168px;box-sizing:border-box;overflow:hidden;margin:10px 0;padding:19px 20px;border-radius:14px;text-align:right;direction:rtl;color:#fff}
+#v .tea-post-visual{background:radial-gradient(circle at 16% 82%,#e8b66a55 0 24%,transparent 25%),radial-gradient(circle at 92% 10%,#f8d8a355 0 22%,transparent 23%),linear-gradient(118deg,#633725 0%,#a35f38 48%,#d7a66a 100%)}
+#v .tea-post-visual::before{content:"";position:absolute;width:170px;height:170px;inset-inline-start:-42px;top:-70px;border:1px solid #ffffff48;border-radius:50%;box-shadow:0 0 0 14px #ffffff0d,0 0 0 30px #ffffff0a;pointer-events:none}
+#v .tea-visual-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+#v .tea-visual-copy small{font-size:10px;letter-spacing:.3px;color:#fffde0}
+#v .tea-visual-copy strong{font-size:25px;line-height:1.3;font-weight:900;color:#fff}
+#v .tea-visual-copy span{font-size:12px;color:#fffde6}
+#v .tea-visual-cup{position:relative;z-index:1;flex:none;font-size:62px;line-height:1;filter:drop-shadow(0 7px 8px #32190c66)}
+#v .tea-visual-flag{position:absolute;left:12px;bottom:10px;font-size:17px}
+#v .text-post-visual{flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;background:linear-gradient(125deg,#264c42,#477b65 54%,#c18b55)}
+#v .text-post-visual strong{font-size:24px;font-weight:900}
+#v .text-post-visual span{font-size:12px;color:#f8f0df}
+
+/* Compact one-row reaction pill; the Arabic label floats only while its emoji is active. */
+#v .rx{position:fixed!important;display:none!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important;width:min(94vw,420px)!important;max-width:94vw!important;min-width:0!important;box-sizing:border-box!important;padding:6px 8px!important;gap:2px!important;border:1px solid var(--bd)!important;border-radius:999px!important;background:var(--solid)!important;direction:rtl!important;white-space:nowrap!important;overflow:visible!important;grid-template-columns:none!important;box-shadow:0 12px 30px #0b253533!important}
+#v .rx.open{display:flex!important}
+#v .rx.open button{position:relative!important;display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;min-width:0!important;max-width:none!important;min-height:38px!important;padding:3px 1px!important;gap:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--tx)!important;box-sizing:border-box!important;overflow:visible!important;touch-action:manipulation!important}
+#v .rx.open button>span{display:flex!important;align-items:center!important;justify-content:center!important;font-size:21px!important;line-height:1!important}
+#v .rx.open button>small{position:absolute!important;left:50%!important;bottom:calc(100% + 7px)!important;transform:translateX(-50%)!important;display:block!important;width:max-content!important;max-width:42vw!important;padding:4px 7px!important;border-radius:8px!important;background:#17251f!important;color:#fff!important;font-size:10px!important;line-height:1.25!important;white-space:nowrap!important;text-align:center!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;box-shadow:0 3px 10px #0003!important}
+#v .rx.open button:hover>small,#v .rx.open button:active>small,#v .rx.open button:focus-visible>small,#v .rx.open button.tip-active>small{opacity:1!important;visibility:visible!important}
+#v .rx.open button:hover,#v .rx.open button:active,#v .rx.open button:focus-visible,#v .rx.open button.selected{background:var(--hv)!important}
+
+/* Stacked marketplace saved filter with a full-width helper line. */
+#v .market-saved-filter-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:0 14px 12px!important;padding:0!important;box-sizing:border-box!important}
+#v .market-saved-filter-row .market-saved-toggle{align-self:flex-start!important;max-width:100%!important}
+#v .market-saved-filter-row>small{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0 2px!important;box-sizing:border-box!important;text-align:right!important;font-size:11px!important;line-height:1.55!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+
+/* Keep the voice, text field and send action inside the post card on narrow phones. */
+#v article.post-card .comment-composer{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important;padding-inline:0!important;box-sizing:border-box!important}
+#v article.post-card .comment-composer>*{min-width:0;box-sizing:border-box!important}
+#v article.post-card .comment-composer input{flex:1 1 0%!important;width:0!important;max-width:100%!important;min-width:0!important}
+#v article.post-card .comment-composer .voice-comment-action{flex:0 0 auto!important;min-width:43px!important;white-space:nowrap!important;padding-inline:7px!important}
+#v article.post-card .comment-composer .send-comment{flex:0 0 auto!important;min-width:47px!important;white-space:nowrap!important;padding-inline:7px!important}
+@media(max-width:360px){#v article.post-card .post-stat-meta{gap:6px!important;padding-inline:7px!important;font-size:10px!important}#v .tea-post-visual,#v .text-post-visual{height:154px;min-height:154px;padding-inline:15px}#v .tea-visual-copy strong{font-size:22px}#v .tea-visual-cup{font-size:54px}}
