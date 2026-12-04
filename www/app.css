@@ -3086,3 +3086,55 @@ body.reels-active #v{
  #v .khayma-photo-prompt>span{font-size:10px!important}
 }
 @media(max-width:340px){#v .khayma-owner-identity{gap:9px!important}#v .khayma-owner-photo-wrap,#v .khayma-owner-avatar{width:64px!important;height:64px!important;min-width:64px!important}#v .khayma-owner-photo-wrap{flex-basis:64px!important}#v .khayma-owner-details h2>strong{font-size:18px!important}}
+
+
+/* Personal tent studio: isolated scene, optional host and selectable keepsakes. */
+#v .tent-stage{
+ position:relative!important;width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;
+ overflow:hidden!important;isolation:isolate!important;line-height:normal!important;
+ background:linear-gradient(180deg,#bfe5f5 0%,#e7f0df 65%,#95c76b 66%,#679d43 100%)!important;
+}
+#v .tent-stage-ground{position:absolute;z-index:0;inset-inline:0;bottom:0;height:23%;background:linear-gradient(180deg,#8fbd5c,#6a9d43 85%,#5b8e39);pointer-events:none}
+#v .tent-stage-scene{position:absolute!important;z-index:1!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center center!important;padding:0 2%!important;margin:0!important;border:0!important;border-radius:0!important;filter:drop-shadow(0 8px 7px #27341d42)!important}
+#v .tent-stage-nameplate{position:absolute;z-index:6;top:3%;inset-inline-start:3%;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 11px;border:1px solid #fff9;border-radius:999px;background:#fffdf1e8;color:#674b26;font-size:11px;font-weight:900;box-shadow:0 3px 12px #24351c20}
+#v .tent-host-figure{position:absolute!important;z-index:3!important;bottom:17%!important;left:50%!important;transform:translateX(-50%)!important;width:25%!important;max-width:26%!important;height:57%!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 5px 5px #1c241b4a)!important;pointer-events:none!important}
+#v .tent-host-greeting{position:absolute;z-index:5;bottom:31%;inset-inline-start:3%;max-width:36%;padding:6px 9px;border:1px solid #ffffffbb;border-radius:12px 12px 12px 3px;background:#fffdf0ed;color:#5f482d;font-size:10px;font-weight:800;box-shadow:0 4px 13px #25321b22;pointer-events:none}
+#v .tent-stage-objects{position:absolute;z-index:5;inset-inline:2%;bottom:2%;height:22%;display:flex;align-items:flex-end;justify-content:center;gap:5px;pointer-events:none}
+#v .tent-object{flex:1 1 0;min-width:0;max-width:20%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+#v .tent-object img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 3px #1b241b55)}
+#v .tent-object-tea img{background:#fff;border:2px solid #fff;border-radius:9px;box-shadow:0 3px 9px #1b241b38}
+#v .khayma-cover-art{background:transparent!important;line-height:normal!important}
+@media(max-width:390px){
+ #v .tent-stage-nameplate{font-size:10px;padding:5px 8px}
+ #v .tent-host-figure{width:27%!important;max-width:28%!important;height:54%!important}
+ #v .tent-host-greeting{font-size:9px;padding:5px 7px}
+ #v .tent-stage-objects{gap:2px;height:20%}
+}
+.tent-customizer-overlay{position:fixed;inset:0;z-index:180;display:flex;align-items:flex-end;justify-content:center;padding:12px 10px max(10px,env(safe-area-inset-bottom,0px));}
+.tent-customizer-backdrop{position:absolute;inset:0;width:100%;height:100%;background:#07130dbd!important;backdrop-filter:blur(3px)}
+.tent-customizer-sheet{position:relative;z-index:1;display:flex;flex-direction:column;width:min(100%,620px);max-height:92dvh;overflow:hidden;border:1px solid #d9c9aa;border-radius:22px;background:var(--solid);color:var(--tx);box-shadow:0 18px 60px #0005}
+.tent-customizer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bd);background:#fffdf7}
+.tent-customizer-header>div{display:flex;flex-direction:column;gap:2px}
+.tent-customizer-header b{font-size:17px;color:#684c28}
+.tent-customizer-header small{font-size:11px;color:#796b59}
+.tent-customizer-header>button{width:34px;height:34px;border-radius:50%;background:#eee6d9;color:#604b31;font-size:24px}
+.tent-customizer-body{min-height:0;overflow:auto;padding:12px 14px 18px;overscroll-behavior:contain}
+.tent-customizer-preview{overflow:hidden;margin-bottom:15px;border:1px solid #d8c9ac;border-radius:14px;background:#dcebd2}
+.tent-customizer-section{margin:13px 0 0}
+.tent-customizer-section h3{margin:0 0 7px;color:var(--tx);font-size:13px;font-weight:900}
+.tent-customizer-section p{margin:-3px 0 8px;color:var(--mu);font-size:10px}
+.tent-choice-grid{display:grid;gap:8px}
+.tent-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tent-host-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tent-items-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tent-choice{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px;border:1px solid var(--bd);border-radius:13px;background:var(--hv);color:var(--tx);font-size:10px;font-weight:800;text-align:center}
+.tent-choice.is-selected{border:2px solid #a67a3e;background:#fbf4e8;box-shadow:0 0 0 2px #cba46a20}
+.tent-color-choice img{display:block;width:100%;height:66px;object-fit:contain}
+.tent-host-choice img{display:block;width:52px;height:63px;object-fit:contain}
+.tent-host-none{display:grid;width:52px;height:63px;place-items:center;border:1px dashed #b8a17b;border-radius:10px;color:#8a7659;font-size:11px}
+.tent-item-choice img{display:block;width:100%;height:62px;object-fit:contain}
+.tent-item-choice>i{position:absolute;top:5px;inset-inline-end:5px;display:grid;width:19px;height:19px;place-items:center;border-radius:50%;background:#a67a3e;color:white;font-size:12px;font-style:normal}
+.tent-customizer-note{margin:14px 0 0;padding:9px 10px;border-radius:10px;background:#f7f2e8;color:#75634b;font-size:10px;line-height:1.7}
+.tent-customizer-footer{display:flex;gap:9px;padding:11px 14px;border-top:1px solid var(--bd);background:var(--solid)}
+.tent-customizer-footer .btn{flex:1;min-height:42px}
+@media(max-width:360px){.tent-customizer-sheet{max-height:94dvh}.tent-items-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tent-color-choice img{height:54px}}

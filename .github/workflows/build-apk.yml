@@ -359,6 +359,97 @@ jobs:
             echo "Source files are already present at the repository root."
           fi
 
+ 
+      - name: Install the personal tent asset pack
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          from io import BytesIO
+          from PIL import Image
+          import json
+
+          archive = Path("alkhiyam-tent-assets-final.zip")
+          if not archive.is_file():
+              raise SystemExit("ERROR: alkhiyam-tent-assets-final.zip is missing from the repository root.")
+
+          expected = {
+              "tent-white.png", "tent-black.png", "host-male.png", "host-female.png",
+              "mattress-red.png", "cushions.png", "carpet.png", "tea-set.png", "mabkhara.png"
+          }
+          destination = Path("www/assets/tent-world")
+          destination.mkdir(parents=True, exist_ok=True)
+          records = []
+
+          with ZipFile(archive) as zf:
+              files = {}
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  name = PurePosixPath(info.filename.replace("\\\\", "/"))
+                  if name.is_absolute() or ".." in name.parts or len(name.parts) != 1:
+                      raise SystemExit(f"ERROR: Unexpected or unsafe file path in tent pack: {info.filename}")
+                  if name.name == "README-assets.txt":
+                      continue
+                  if name.name not in expected:
+                      raise SystemExit(f"ERROR: Unexpected file in tent pack: {name.name}")
+                  if name.name in files:
+                      raise SystemExit(f"ERROR: Duplicate asset in tent pack: {name.name}")
+                  files[name.name] = info
+
+              missing = expected - set(files)
+              if missing:
+                  raise SystemExit("ERROR: Tent pack is incomplete: " + ", ".join(sorted(missing)))
+
+              for filename in sorted(expected):
+                  raw = zf.read(files[filename])
+                  if not raw or len(raw) > 12 * 1024 * 1024:
+                      raise SystemExit(f"ERROR: Invalid size for {filename}")
+                  try:
+                      image = Image.open(BytesIO(raw))
+                      image.load()
+                  except Exception as exc:
+                      raise SystemExit(f"ERROR: Could not decode {filename}: {exc}")
+                  if image.format != "PNG" or image.width < 100 or image.height < 100:
+                      raise SystemExit(f"ERROR: Invalid image format or dimensions for {filename}: {image.format} {image.size}")
+                  if filename != "tea-set.png" and "A" not in image.getbands():
+                      raise SystemExit(f"ERROR: Expected transparent PNG artwork: {filename}")
+                  output_name = filename[:-4] + ".webp"
+                  output_path = destination / output_name
+                  rgba = image.convert("RGBA")
+                  rgba.save(output_path, format="WEBP", quality=92, method=6, alpha_quality=100)
+                  with Image.open(output_path) as check:
+                      if check.format != "WEBP" or check.size != image.size:
+                          raise SystemExit(f"ERROR: WebP conversion failed validation: {output_name}")
+                  records.append({
+                      "file": output_name,
+                      "source": filename,
+                      "width": image.width,
+                      "height": image.height,
+                      "transparent": "A" in image.getbands(),
+                      "note": "White background retained" if filename == "tea-set.png" else ""
+                  })
+                  print(f"Installed {filename} -> {output_path} ({output_path.stat().st_size} bytes)")
+
+          (destination / "asset-map.json").write_text(
+              json.dumps({"assets": records}, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          print("Validated and installed all nine tent assets.")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- www/assets/tent-world
+          if ! git diff --cached --quiet; then
+            git commit -m "Install optimized personal tent assets"
+            branch_name="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
+            git push origin "HEAD:$branch_name"
+          else
+            echo "Personal tent assets are already installed."
+          fi
+
 
       - name: Validate the uploaded Arabic, English and French original posters
         shell: bash
