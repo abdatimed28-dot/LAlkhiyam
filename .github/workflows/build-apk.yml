@@ -181,7 +181,7 @@ jobs:
           if not official_icon.is_file():
               raise SystemExit("ERROR: The user's official icon PNG is missing at assets/alkhiyam-official-icon.png.")
           icon_bytes = official_icon.read_bytes()
-          if icon_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+          if icon_bytes[:8] != b"\x89PNG\r\n\x1a\n":
               raise SystemExit("ERROR: The official icon source is not a PNG.")
           from PIL import Image
           try:
