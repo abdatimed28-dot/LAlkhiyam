@@ -3041,3 +3041,48 @@ body.reels-active #v{
 #v .khayma-tabs>[data-profile-section].on{color:#94662e!important;border-color:#c18a3d!important;background:#f8f0df!important}
 @media(max-width:380px){#v .khayma-cover-art{height:238px!important;min-height:238px!important}#v .profile-host-figure{width:202px!important;height:224px!important;max-width:64vw!important;bottom:-8px!important}#v .profile-host-face{top:13px!important;width:55px!important;height:55px!important}#v .profile-tent-nameplate{top:9px!important;inset-inline-start:9px!important;padding:6px 9px!important}#v .profile-tent-nameplate strong{font-size:12px!important}#v .profile-hospitality{bottom:11px!important;inset-inline-start:8px!important;padding:5px 8px!important}#v .profile-hospitality>span{font-size:21px!important}#v .khayma-cover-art>.profile-cover-edit{top:9px!important;inset-inline-end:8px!important;padding:6px 8px!important;font-size:9px!important}#v .profile-about h2{font-size:21px!important}}
 @media(max-width:340px){#v .profile-host-figure{width:184px!important;height:210px!important;max-width:62vw!important}#v .profile-host-face{width:51px!important;height:51px!important;top:12px!important}#v .profile-hospitality{padding:4px 6px!important}#v .profile-hospitality small{font-size:8px!important}}
+
+
+/* Final Khayma profile: preserve the full empty tent photograph; all identity text sits below it. */
+#v .khayma-profile{position:relative!important;display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important;padding:0 0 14px!important;background:var(--solid)!important;text-align:start!important;border-bottom:1px solid var(--bd)!important}
+#v .khayma-cover-art{position:relative!important;display:block!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;overflow:visible!important;isolation:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;line-height:0!important}
+#v .khayma-cover-art::before,#v .khayma-cover-art::after{display:none!important;content:none!important}
+#v .khayma-cover-art .profile-camp-background{position:relative!important;inset:auto!important;z-index:auto!important;display:block!important;width:100%!important;height:auto!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;filter:none!important}
+#v .khayma-profile-about{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:12px 13px 2px!important;margin:0!important;text-align:start!important;box-sizing:border-box!important}
+#v .khayma-owner-card{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:14px!important;margin:0!important;border:1px solid #c5a16b54!important;border-radius:18px!important;background:linear-gradient(135deg,#fffdf7 0%,#fff 55%,#f8f6f0 100%)!important;box-shadow:0 7px 20px #3b2b160b!important;box-sizing:border-box!important}
+#v .khayma-owner-identity{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;width:100%!important;min-width:0!important;direction:rtl!important;text-align:right!important}
+#v .khayma-owner-photo-wrap{position:relative!important;flex:0 0 82px!important;width:82px!important;height:82px!important;min-width:82px!important}
+#v .khayma-owner-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:82px!important;height:82px!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:3px solid #d3b477!important;border-radius:50%!important;background:#eee5d5!important;box-shadow:0 2px 8px #8a67352a!important}
+#v .khayma-owner-avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 30%!important;border-radius:50%!important}
+#v .khayma-owner-avatar-empty{flex-direction:column!important;gap:3px!important;border-style:dashed!important;color:#9a805b!important;background:linear-gradient(145deg,#f7f0e3,#ebe3d4)!important}
+#v .khayma-owner-avatar-empty>small{font-size:8px!important;line-height:1.2!important;color:#8b7656!important;white-space:nowrap!important}
+#v .khayma-owner-photo-wrap .profile-avatar-edit{position:absolute!important;z-index:3!important;right:-2px!important;bottom:-2px!important;left:auto!important;top:auto!important;display:grid!important;place-items:center!important;width:29px!important;height:29px!important;min-width:29px!important;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;background:#22598a!important;color:#fff!important;box-shadow:0 2px 7px #0002!important}
+#v .khayma-owner-details{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;text-align:right!important}
+#v .khayma-owner-details .profile-identity-kicker{display:block!important;margin:0!important;color:#9b7842!important;font-size:10px!important;font-weight:800!important;letter-spacing:.2px!important}
+#v .khayma-owner-details h2{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:6px!important;margin:0!important;padding:0!important;color:#243b53!important;font-size:23px!important;font-weight:900!important;line-height:1.3!important}
+#v .khayma-owner-details h2>span{color:#a77c3e!important;font-size:13px!important;font-weight:800!important}
+#v .khayma-owner-details h2>strong{color:#243b53!important;font-size:22px!important;font-weight:900!important}
+#v .khayma-owner-details .profile-username{margin:0!important;color:#8b7a62!important;font-size:10px!important;line-height:1.4!important;direction:ltr!important;text-align:right!important}
+#v .khayma-owner-details .profile-bio{margin:3px 0 0!important;padding:0!important;color:#655b4d!important;font-size:12px!important;line-height:1.65!important;text-align:right!important;overflow-wrap:anywhere!important}
+#v .khayma-photo-prompt{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;margin:13px 0 2px!important;padding:10px 11px!important;border:1px dashed #c5a16b!important;border-radius:13px!important;background:#fbf6ec!important;box-sizing:border-box!important}
+#v .khayma-photo-prompt>span{flex:1 1 auto!important;min-width:0!important;color:#725a35!important;font-size:11px!important;line-height:1.55!important}
+#v .khayma-photo-prompt>button{flex:0 0 auto!important;min-height:34px!important;padding:6px 11px!important;border:0!important;border-radius:10px!important;background:#255982!important;color:#fff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+#v .khayma-profile-about .profile-intro-list{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:12px 0 8px!important}
+#v .khayma-profile-about .profile-intro-item{display:inline-flex!important;align-items:center!important;gap:5px!important;padding:5px 8px!important;border-radius:20px!important;background:#f3eee4!important;color:#746148!important;font-size:10px!important}
+#v .khayma-profile-about .profile-stats{max-width:100%!important;margin:10px 0 9px!important;padding:9px 5px!important;border:1px solid #c5a16b47!important;border-radius:14px!important;background:#fbf8f1!important;box-shadow:none!important}
+#v .khayma-profile-about .profile-stats b{color:#946c34!important;font-size:18px!important}
+#v .khayma-profile-about .profile-buttons{justify-content:flex-start!important;gap:8px!important;flex-wrap:wrap!important;margin:9px 0 0!important}
+#v .khayma-scene-edit{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-height:39px!important;margin:11px 0 0!important;padding:8px 12px!important;border:1px dashed #b8945a!important;border-radius:12px!important;background:#fbf7ef!important;color:#8a6732!important;font-size:11px!important;font-weight:800!important;box-sizing:border-box!important}
+#v .khayma-scene-edit:active,#v .khayma-photo-prompt>button:active{transform:scale(.985)!important}
+#v .khayma-tabs{margin-top:10px!important;border-top:1px solid #b88a4a2b!important;border-bottom:1px solid #b88a4a38!important;background:linear-gradient(90deg,#fffdf7,#fff 55%,#f6f9fd)!important}
+#v .khayma-tabs>[data-profile-section].on{color:#94662e!important;border-color:#c18a3d!important;background:#f8f0df!important}
+@media(max-width:380px){
+ #v .khayma-profile-about{padding-inline:10px!important}
+ #v .khayma-owner-card{padding:11px!important;border-radius:15px!important}
+ #v .khayma-owner-photo-wrap,#v .khayma-owner-avatar{width:72px!important;height:72px!important;min-width:72px!important}
+ #v .khayma-owner-photo-wrap{flex-basis:72px!important}
+ #v .khayma-owner-details h2>strong{font-size:20px!important}
+ #v .khayma-photo-prompt{padding:9px!important}
+ #v .khayma-photo-prompt>span{font-size:10px!important}
+}
+@media(max-width:340px){#v .khayma-owner-identity{gap:9px!important}#v .khayma-owner-photo-wrap,#v .khayma-owner-avatar{width:64px!important;height:64px!important;min-width:64px!important}#v .khayma-owner-photo-wrap{flex-basis:64px!important}#v .khayma-owner-details h2>strong{font-size:18px!important}}
