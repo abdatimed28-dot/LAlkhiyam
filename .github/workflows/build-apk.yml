@@ -656,9 +656,24 @@ jobs:
               'id="brand-title"' not in html or
               '<span class="brand-latin"' in html):
               raise SystemExit("ERROR: Arabic, French and English need automatic device selection, a manual language setting, correct welcome text and a single localized wordmark.")
-          brand_name_rules = re.findall(r"#brandbar>\\.brand-name\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
-          brand_actions_rules = re.findall(r"#brandbar \\.brand-actions\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
-          brand_button_rules = re.findall(r"#brandbar \\.brand-actions button\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
+          def css_rule_blocks(selector):
+              rules = []
+              cursor = 0
+              while True:
+                  position = html.find(selector, cursor)
+                  if position < 0:
+                      break
+                  opening = html.find("{", position + len(selector))
+                  closing = html.find("}", opening + 1) if opening >= 0 else -1
+                  if opening < 0 or closing < 0:
+                      break
+                  rules.append(html[opening + 1:closing])
+                  cursor = closing + 1
+              return rules
+
+          brand_name_rules = css_rule_blocks("#brandbar>.brand-name")
+          brand_actions_rules = css_rule_blocks("#brandbar .brand-actions")
+          brand_button_rules = css_rule_blocks("#brandbar .brand-actions button")
           floating_name = any("position:absolute!important" in rule for rule in brand_name_rules)
           floating_actions = any("position:absolute!important" in rule for rule in brand_actions_rules)
           floating_buttons = any(all(token in rule for token in (
