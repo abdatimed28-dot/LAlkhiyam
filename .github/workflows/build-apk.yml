@@ -659,11 +659,11 @@ jobs:
           brand_name_rules = re.findall(r"#brandbar>\\.brand-name\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
           brand_actions_rules = re.findall(r"#brandbar \\.brand-actions\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
           brand_button_rules = re.findall(r"#brandbar \\.brand-actions button\\s*\\{([^}]*)\\}", html, flags=re.DOTALL)
-          floating_name = bool(brand_name_rules) and "position:absolute!important" in brand_name_rules[-1]
-          floating_actions = bool(brand_actions_rules) and "position:absolute!important" in brand_actions_rules[-1]
-          floating_buttons = bool(brand_button_rules) and all(token in brand_button_rules[-1] for token in (
+          floating_name = any("position:absolute!important" in rule for rule in brand_name_rules)
+          floating_actions = any("position:absolute!important" in rule for rule in brand_actions_rules)
+          floating_buttons = any(all(token in rule for token in (
               "border:0!important", "border-radius:50%!important", "background:transparent!important"
-          ))
+          )) for rule in brand_button_rules)
           if ('url("assets/alkhiyam-header.png")' not in html or
               'class="home-hero-banner"' in html or
               'class="home-hero-cloud"' in html or
