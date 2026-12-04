@@ -433,7 +433,7 @@ jobs:
                   print(f"Installed {filename} -> {output_path} ({output_path.stat().st_size} bytes)")
 
           (destination / "asset-map.json").write_text(
-              json.dumps({"assets": records}, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps({"assets": records}, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
           print("Validated and installed all nine tent assets.")
