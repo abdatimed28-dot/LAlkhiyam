@@ -59,7 +59,7 @@ const FR=[{id:1,n:'محمد الأمين ولد أحمد'},{id:2,n:'مريم ب�
 const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
 const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
 const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
-const PROFILE_FIELDS=[{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
+const PROFILE_FIELDS=[{key:'tribe',label:'اسم القبيلة',max:70},{key:'wilaya',label:'اسم الولاية',max:60},{key:'wilayaCode',label:'رقم الولاية',type:'number2',max:2},{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
 const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 function reactionIcon(kind,size=18){
  if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 10.1 11.7 4.5a1.75 1.75 0 0 1 3.02 1.57L14 9.9h4.45a2.1 2.1 0 0 1 2.02 2.67l-1.78 6.36a2.2 2.2 0 0 1-2.12 1.6H8.6"/><path d="M3.25 10.1h3.9v10.42h-3.9a1.25 1.25 0 0 1-1.25-1.25v-7.92a1.25 1.25 0 0 1 1.25-1.25Z"/></svg>`;
@@ -375,6 +375,7 @@ if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object'||Array.isAr
 Object.keys(S.chats).forEach(id=>{if(!Array.isArray(S.chats[id])){S.chats[id]=[];return}S.chats[id]=S.chats[id].filter(message=>message&&typeof message==='object'&&!Array.isArray(message)).map(message=>({id:String(message.id||Date.now()),f:!!message.f,t:String(message.t||'').slice(0,4000),ts:message.ts||Date.now(),read:message.read===true}))});
 if(!Array.isArray(S.saved))S.saved=[];
 if(typeof S.me.avatar!=='string')S.me.avatar='';
+if(!['male','female','unspecified'].includes(S.me.gender))S.me.gender='unspecified';
 if(typeof S.me.cover!=='string')S.me.cover='';
 if(typeof S.me.avatarFrame!=='string')S.me.avatarFrame='none';
 if(!S.me.tent||typeof S.me.tent!=='object'||Array.isArray(S.me.tent))S.me.tent={color:'none',host:'none',traveler:false,items:{}};
@@ -1447,6 +1448,8 @@ function profileCompletionData(){
   {key:'avatar',label:'الصورة الشخصية',done:!!S.me.avatar},
   {key:'cover',label:'صورة الغلاف',done:!!S.me.cover},
   {key:'bio',label:'النبذة الشخصية',done:!!String(S.me.bio||'').trim()},
+  {key:'tribe',label:'اسم القبيلة',done:!!String(S.me.tribe||'').trim()},
+  {key:'wilaya',label:'الولاية ورقمها',done:!!String(S.me.wilaya||'').trim()&&/^\d{2}$/.test(String(S.me.wilayaCode||''))},
   {key:'city',label:'المدينة الحالية',done:!!String(S.me.city||'').trim()},
   {key:'work',label:'العمل',done:!!String(S.me.work||'').trim()},
   {key:'education',label:'التعليم',done:!!String(S.me.education||'').trim()},
@@ -1463,6 +1466,7 @@ function openProfileEditor(){
  const d=document.createElement('div');d.className='profile-editor-overlay';
  const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
  const groups=[
+  {title:'الهوية المحلية',description:'الولاية والرقم واسم القبيلة كما تحب أن تظهر في خيمتك',keys:['tribe','wilaya','wilayaCode']},
   {title:'المعلومات الشخصية',description:'المعلومات الأساسية التي تساعد الناس على التعرف عليك',keys:['bio','city','hometown','birthday','relationship']},
   {title:'العمل والتعليم',description:'أضف خبراتك ودراستك باختصار',keys:['work','education']},
   {title:'الاهتمامات والروابط',description:'شارك اهتماماتك ورابط موقعك إن وجد',keys:['hobbies','website']}
@@ -1473,6 +1477,7 @@ function openProfileEditor(){
   const id='profile-field-'+field.key;
   let control='';
   if(field.type==='textarea')control='<textarea id="'+id+'" data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3" placeholder="'+(field.key==='bio'?'اكتب نبذة قصيرة وواضحة عن نفسك...':field.label)+'">'+esc(value)+'</textarea>';
+  else if(field.type==='number2')control='<input id="'+id+'" data-profile-field="'+field.key+'" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" value="'+esc(value.replace(/[^0-9]/g,'').slice(0,2))+'" placeholder="مثلاً: 07 أو 08">';
   else if(field.type==='relationship'){
    const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
    control='<select id="'+id+'" data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+(option?esc(option):'اختر الحالة الاجتماعية')+'</option>').join('')+'</select>';
@@ -1488,6 +1493,7 @@ function openProfileEditor(){
    '<section class="profile-edit-section profile-edit-identity"><div class="profile-edit-section-head"><b>الهوية على الخيام</b><small>هذه المعلومات تظهر في مقدمة ملفك الشخصي</small></div>'+
     '<div class="profile-edit-field"><label for="profile-display-name">الاسم الظاهر</label><input id="profile-display-name" data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اكتب اسمك الذي يعرفك به الناس"></div>'+
     '<div class="profile-edit-field"><label for="profile-username">اسم المستخدم</label><div class="profile-username-input"><span>@</span><input id="profile-username" data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="اسم قصير بالإنجليزية"></div><small class="profile-field-help">استخدم الحروف الإنجليزية والأرقام والنقطة أو الشرطة السفلية.</small></div>'+
+   '<div class="profile-edit-field profile-gender-field"><label for="profile-gender">جنس صاحب الحساب (لضبط ظهور شخصيات الخيمة)</label><select id="profile-gender"><option value="unspecified" '+(S.me.gender==='unspecified'?'selected':'')+'>غير محدد</option><option value="male" '+(S.me.gender==='male'?'selected':'')+'>ذكر</option><option value="female" '+(S.me.gender==='female'?'selected':'')+'>أنثى</option></select><small class="profile-field-help">يُستخدم هذا الاختيار لإخفاء صورة المضيفة النسائية عن الزائر الرجل.</small></div>'+
    '</section>'+
    fieldMarkup+
    '<section class="profile-edit-section profile-edit-featured"><div class="profile-edit-section-head"><b>الصور المميزة</b><small>اختر حتى خمس صور لتظهر في بداية ملفك الشخصي</small></div>'+photoMarkup+'</section>'+
@@ -1525,10 +1531,13 @@ function openProfileEditor(){
   const usernameRaw=(d.querySelector('[data-profile-field="username"]').value||'').trim().replace(/^@/,'');
   const username=usernameRaw.replace(/[^a-zA-Z0-9._]/g,'').slice(0,24);
   if(usernameRaw&&username.length<3){toast('اسم المستخدم يجب أن يحتوي على ثلاثة أحرف أو أكثر');d.querySelector('#profile-username').focus();return}
+  const wilayaCodeValue=String(d.querySelector('[data-profile-field="wilayaCode"]')?.value||'').trim();
+  if(wilayaCodeValue&&!/^\d{2}$/.test(wilayaCodeValue)){toast('رقم الولاية يجب أن يتكون من رقمين مثل 07 أو 08');d.querySelector('[data-profile-field="wilayaCode"]').focus();return}
   const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid;
-  const oldSignature=JSON.stringify({n:S.me.n,username:S.me.username,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
+  const oldSignature=JSON.stringify({n:S.me.n,username:S.me.username,gender:S.me.gender,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
   S.me.n=name.slice(0,30);
   S.me.username=username;
+  S.me.gender=['male','female'].includes(d.querySelector('#profile-gender')?.value)?d.querySelector('#profile-gender').value:'unspecified';
   S.me.profileVisibility=S.me.profileVisibility||{};
   PROFILE_FIELDS.forEach(field=>{
    const input=d.querySelector('[data-profile-field="'+field.key+'"]');
@@ -1538,7 +1547,7 @@ function openProfileEditor(){
   });
   S.me.bio=S.me.bio||'';
   S.me.featuredPhotos=[...d.querySelectorAll('[data-featured-index]:checked')].map(input=>photos[Number(input.dataset.featuredIndex)]).filter(Boolean).slice(0,5);
-  const newSignature=JSON.stringify({n:S.me.n,username:S.me.username,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
+  const newSignature=JSON.stringify({n:S.me.n,username:S.me.username,gender:S.me.gender,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
   const changed=oldSignature!==newSignature;
   const share=d.querySelector('#profile-edit-share').checked;
   let updatePost=null;
@@ -1594,21 +1603,24 @@ function normalizeTentSetup(value){
   items
  };
 }
-function renderTentScene(value,person){
+function renderTentScene(value,person,options={}){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
  const tentOption=TENT_COLOR_OPTIONS.find(item=>item.key===config.color);
  const hostOption=TENT_HOST_OPTIONS.find(item=>item.key===config.host);
  const tentMarkup=tentOption&&tentOption.file?
   '<img class="tent-stage-tent" src="'+TENT_ASSET_ROOT+tentOption.file+'" alt="'+tentOption.label+'" loading="lazy" decoding="async">':'';
- const hostMarkup=hostOption?
+ const femaleHostKeys=['female','woman-blue','woman-blue-close'];
+ const viewerIsMale=options.viewerGender==='male'||options.viewerGender==='ذكر';
+ const hostAllowed=!!hostOption&&!(viewerIsMale&&femaleHostKeys.includes(hostOption.key));
+ const hostMarkup=hostAllowed?
   '<img class="tent-stage-character" src="'+TENT_ASSET_ROOT+hostOption.file+'" alt="'+hostOption.label+'" loading="lazy" decoding="async">':'';
  const travelerMarkup=config.traveler?
   '<img class="tent-stage-traveler" src="'+TENT_ASSET_ROOT+'traveler-saddle.png" alt="سرج الرحالة" loading="lazy" decoding="async">':'';
  const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
   '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
  ).join('');
- const greeting=hostMarkup?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
+ const greeting=options.isVisitor&&hostOption?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
  return '<div class="tent-stage" data-tent-theme="'+config.color+'">'+
   '<img class="tent-stage-scene" src="'+TENT_ASSET_ROOT+TENT_SCENE_FILE+'" alt="مشهد طبيعي ثابت من الخيام" decoding="async">'+
   tentMarkup+hostMarkup+greeting+travelerMarkup+
@@ -1634,11 +1646,11 @@ function openTentCustomizer(){
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
     '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تكوين خيمتي</b><small>الخلفية الطبيعية ثابتة، وكل إضافة تختارها بمفردها</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
-     '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me)+'</div>'+
+     '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me,{viewerGender:S.me.gender})+'</div>'+
      '<section class="tent-customizer-section"><h3>الخيمة — اختيارية</h3><p>يمكنك إبقاء المكان مفتوحاً بلا خيمة.</p><div class="tent-choice-grid tent-color-grid">'+TENT_COLOR_OPTIONS.map(colorChoice).join('')+'</div></section>'+
      '<section class="tent-customizer-section"><h3>شخصية الخيمة — اختيارية</h3><p>اختر شخصية واحدة أو اترك المشهد بلا شخصية.</p><div class="tent-choice-grid tent-host-grid">'+
       '<button type="button" class="tent-choice tent-host-choice '+(draft.host==='none'?'is-selected':'')+'" data-tent-host="none" aria-pressed="'+(draft.host==='none')+'"><span class="tent-host-none">بدون</span><span>بدون شخصية</span></button>'+
-      TENT_HOST_OPTIONS.map(hostChoice).join('')+
+      TENT_HOST_OPTIONS.filter(item=>!(S.me.gender==='male'&&['female','woman-blue','woman-blue-close'].includes(item.key))).map(hostChoice).join('')+
      '</div></section>'+
      '<section class="tent-customizer-section"><h3>الرحّالة — إضافة مستقلة</h3><p>يمكن إظهار السرج أو إخفاؤه دون التأثير على الخيمة أو الشخصية.</p><div class="tent-choice-grid tent-traveler-grid">'+travelerChoice+'</div></section>'+
      '<section class="tent-customizer-section"><h3>الأثاث والمقتنيات</h3><p>كل قطعة مستقلة ويمكن إضافتها أو إزالتها على حدة.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
@@ -1710,7 +1722,7 @@ function profile(){
   content=paginatedPosts(videos,'profile:'+profileId+':reels','<div class="c profile-empty-state"><span>▷</span><b>لا توجد مقاطع منشورة</b><small>ستظهر مقاطع الفيديو التي يشاركها هذا الملف هنا.</small></div>');
  }
  else content=paginatedPosts(memberPosts,'profile:'+profileId+':'+active,'<div class="c profile-empty-state"><span>▤</span><b>لا توجد منشورات بعد</b><small>'+(isMine?'شارك أول منشور ليبدأ ملفك الشخصي في التكوّن.':'لم يشارك هذا العضو منشورات يمكن عرضها حالياً.')+'</small>'+(isMine?'<button type="button" class="btn" data-t="home">إنشاء منشور</button>':'')+'</div>');
- const coverMarkup=renderTentScene(profileData.tent,person);
+ const coverMarkup=renderTentScene(profileData.tent,person,{isVisitor:!isMine,viewerGender:S.me.gender});
  const profileAvatarMissing=profileId===0&&!String(profileData.avatar||'').trim();
  const ownerAvatarMarkup=profileAvatarMissing?'<div class="av khayma-owner-avatar khayma-owner-avatar-empty" aria-label="لم تضف صورتك بعد">'+ic('user-round',38)+'<small>'+translateLabel('لم تضف صورتك بعد')+'</small></div>':av(profileId,'khayma-owner-avatar');
  const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('camera',15)+'</button>':'';
@@ -1730,8 +1742,12 @@ function profile(){
  const storyHighlights=canShowHighlights?(storyOwner.storyHighlights||[]).map(id=>storyPool.find(item=>String(item.id)===String(id))).filter(Boolean):[];
  const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip profile-stories-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'">'+((item.video||item.type==='video')?'<span class="profile-story-video">'+ic('play',22)+'</span>':'<img src="'+esc(safeImageSrc(item.img||''))+'" alt="قصة مميزة">')+'<span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
  const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(safeImageSrc(src))+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
- const intro=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
+ const intro=PROFILE_FIELDS.filter(field=>!['tribe','wilaya','wilayaCode'].includes(field.key)&&profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
  const username=profileData.username?'<p class="profile-username">@'+esc(profileData.username)+'</p>':'';
+ const tribeVisible=!!String(profileData.tribe||'').trim()&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).tribe||'عام',isMine);
+ const tribeMarkup=tribeVisible?'<div class="khayma-tribe-card"><span class="khayma-tribe-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 5 53 13v17c0 14-8 23-21 29C19 53 11 44 11 30V13L32 5Z" fill="url(#tribeGold)" stroke="#d7b36d" stroke-width="2.4"/><path d="M18 44 46 18M46 44 18 18" stroke="#fff5df" stroke-width="3.5" stroke-linecap="round"/><path d="m15 16 5-5m-5 5 7 1M49 16l-5-5m5 5-7 1M15 47l5 5m-5-5 7-1M49 47l-5 5m5-5-7-1" stroke="#fff5df" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="tribeGold" x1="10" y1="5" x2="55" y2="60"><stop stop-color="#b8873e"/><stop offset="1" stop-color="#6c4a24"/></linearGradient></defs></svg></span><span class="khayma-tribe-copy"><small>الانتماء القبلي</small><b>'+esc(profileData.tribe)+'</b></span><span class="khayma-tribe-pride">فخر واعتزاز</span></div>':'';
+ const wilayaVisible=!!(String(profileData.wilaya||'').trim()||String(profileData.wilayaCode||'').trim())&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).wilaya||'عام',isMine)&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).wilayaCode||'عام',isMine);
+ const wilayaMarkup=wilayaVisible?'<div class="khayma-wilaya-chip"><span class="khayma-wilaya-icon">⌖</span><span>الولاية</span><b>'+esc(profileData.wilaya||'')+'</b>'+(profileData.wilayaCode?'<strong>'+esc(profileData.wilayaCode)+'</strong>':'')+'</div>':'';
  const stats=isMine?[
   [S.friends.length,'الأصدقاء'],[S.following.length,'يتابعهم'],[memberPosts.length,'المنشورات']
  ]:[[memberPosts.length,'المنشورات'],[isFriend?'✓':'—','الصداقة'],[isFollowing?'✓':'—','المتابعة']];
@@ -1741,7 +1757,7 @@ function profile(){
  const completionMarkup=isMine?'<section class="profile-completion-card"><div class="profile-completion-top"><div><b>اكتمال ملفك الشخصي</b><small>'+(completion.percent===100?'أحسنت! أضفت كل المعلومات الأساسية.':'أضف بعض التفاصيل ليصبح ملفك أكثر اكتمالاً.')+'</small></div><strong>'+completion.percent+'٪</strong></div><div class="profile-completion-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+completion.percent+'"><i style="width:'+completion.percent+'%"></i></div><div class="profile-completion-bottom"><span>'+completion.completed+' من '+completion.total+' عناصر مكتملة</span><button type="button" id="profile-complete-open">'+(completion.percent===100?'مراجعة الملف':'استكمال الملف الشخصي')+'</button></div>'+(missingPreview?'<div class="profile-completion-missing"><small>ما يزال ينقصك:</small>'+missingPreview+'</div>':'')+'</section>':'';
  return (preview?'<div class="profile-preview-banner"><span>معاينة الملف كما يراه الآخرون</span><button type="button" id="profile-preview-exit">إنهاء المعاينة</button></div>':'')+
   '<div class="profile-cover khayma-profile"><div class="profile-cover-art khayma-cover-art">'+coverMarkup+'</div>'+
-  '<div class="profile-about khayma-profile-about"><div class="khayma-owner-card"><div class="khayma-owner-identity">'+ownerAvatarBlock+'<div class="khayma-owner-details"><div class="profile-identity-kicker">'+translateLabel('صاحب الخيمة')+'</div><h2><span>'+translateLabel('خيمة')+'</span><strong>'+esc(person.n)+'</strong></h2>'+username+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p></div></div>'+avatarPrompt+
+  '<div class="profile-about khayma-profile-about"><div class="khayma-owner-card"><div class="khayma-owner-identity">'+ownerAvatarBlock+'<div class="khayma-owner-details"><div class="profile-identity-kicker">'+translateLabel('صاحب الخيمة')+'</div><h2><span>'+translateLabel('خيمة')+'</span><strong>'+esc(person.n)+'</strong></h2>'+username+tribeMarkup+wilayaMarkup+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p></div></div>'+avatarPrompt+
   '<div class="profile-intro-list">'+intro+'</div>'+statsMarkup+
   '<div class="row profile-buttons">'+profileActions+'</div>'+coverEditControl+'</div></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+
   '<div class="profile-tabs khayma-tabs" role="tablist" aria-label="أقسام الخيمة"><button role="tab" aria-selected="'+(active==='posts')+'" data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">'+translateLabel('أحاديث المجلس')+'</button><button role="tab" aria-selected="'+(active==='about')+'" data-profile-section="about" class="'+(active==='about'?'on':'')+'">'+translateLabel('عن الخيمة')+'</button><button role="tab" aria-selected="'+(active==='photos')+'" data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button role="tab" aria-selected="'+(active==='friends')+'" data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button role="tab" aria-selected="'+(active==='reels')+'" data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
