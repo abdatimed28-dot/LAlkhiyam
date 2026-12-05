@@ -72,5 +72,67 @@
       "transparent": true,
       "note": ""
     }
-  ]
+  ],
+  "userProvidedAssets": [
+    {
+      "file": "natural-scene.png",
+      "source": "file_000000002be881f49e06c30b4d8bcf01.png",
+      "width": 1672,
+      "height": 941,
+      "transparent": false,
+      "role": "fixed-background",
+      "note": "Original landscape; fixed and not user-removable"
+    },
+    {
+      "file": "tent-white-user.png",
+      "source": "file_0000000014448243adad5b8d3e01693b.png",
+      "width": 1905,
+      "height": 825,
+      "transparent": true,
+      "role": "optional-white-tent",
+      "note": "Original alpha channel retained"
+    },
+    {
+      "file": "tent-black-user.png",
+      "source": "file_00000000be8881f48e869b1ef534f499.png",
+      "width": 1905,
+      "height": 825,
+      "transparent": true,
+      "role": "optional-black-tent",
+      "note": "Original alpha channel retained"
+    },
+    {
+      "file": "character-male.png",
+      "source": "file_00000000e7f081f4829918dfacf1048d.png",
+      "width": 1024,
+      "height": 1536,
+      "transparent": true,
+      "role": "optional-character",
+      "note": "Original alpha channel retained"
+    },
+    {
+      "file": "character-female.png",
+      "source": "file_00000000af5082438bdaea17317a5042.png",
+      "width": 1024,
+      "height": 1536,
+      "transparent": true,
+      "role": "optional-character",
+      "note": "Original alpha channel retained"
+    },
+    {
+      "file": "traveler-saddle.png",
+      "source": "file_00000000701882438fc18f85c7b59b4f.png",
+      "width": 1536,
+      "height": 1024,
+      "transparent": true,
+      "role": "optional-traveler-item",
+      "note": "Original alpha channel retained"
+    }
+  ],
+  "processing": {
+    "originalsPreservedAtRepositoryRoot": true,
+    "appCopiesCreated": true,
+    "webpOptimized": false,
+    "note": "Source image copies are lossless PNGs. WebP downscaling is intentionally not claimed; optimize after visual review to avoid altering transparent edges."
+  }
 }

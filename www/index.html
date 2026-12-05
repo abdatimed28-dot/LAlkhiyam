@@ -377,7 +377,7 @@ if(!Array.isArray(S.saved))S.saved=[];
 if(typeof S.me.avatar!=='string')S.me.avatar='';
 if(typeof S.me.cover!=='string')S.me.cover='';
 if(typeof S.me.avatarFrame!=='string')S.me.avatarFrame='none';
-if(!S.me.tent||typeof S.me.tent!=='object'||Array.isArray(S.me.tent))S.me.tent={color:'white',host:'none',items:{}};
+if(!S.me.tent||typeof S.me.tent!=='object'||Array.isArray(S.me.tent))S.me.tent={color:'none',host:'none',traveler:false,items:{}};
 if(!S.friendProfiles||typeof S.friendProfiles!=='object')S.friendProfiles={};
 if(typeof S.profileViewId!=='number')S.profileViewId=0;
 if(!Array.isArray(S.following))S.following=[];
@@ -1560,6 +1560,18 @@ function openProfileEditor(){
 
 
 const TENT_ASSET_ROOT='assets/tent-world/';
+const TENT_SCENE_FILE='natural-scene.png';
+const TENT_COLOR_OPTIONS=[
+ {key:'none',label:'بدون خيمة',file:''},
+ {key:'white',label:'الخيمة البيضاء',file:'tent-white-user.png'},
+ {key:'black',label:'الخيمة السوداء',file:'tent-black-user.png'}
+];
+const TENT_HOST_OPTIONS=[
+ {key:'male',label:'المضيف القديم',file:'host-male.webp'},
+ {key:'female',label:'المضيفة القديمة',file:'host-female.webp'},
+ {key:'man-turban',label:'الرجل بالعمامة',file:'character-male.png'},
+ {key:'woman-blue',label:'المرأة بالزي الأزرق',file:'character-female.png'}
+];
 const TENT_ITEM_OPTIONS=[
  {key:'mattress',label:'الفراش الأحمر',file:'mattress-red.webp'},
  {key:'cushions',label:'الوسائد',file:'cushions.webp'},
@@ -1572,28 +1584,34 @@ function normalizeTentSetup(value){
  const rawItems=source.items&&typeof source.items==='object'&&!Array.isArray(source.items)?source.items:{};
  const items={};
  TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=rawItems[item.key]===true});
+ const validHosts=TENT_HOST_OPTIONS.map(item=>item.key);
  return {
-  color:source.color==='black'?'black':'white',
-  host:['male','female'].includes(source.host)?source.host:'none',
+  color:TENT_COLOR_OPTIONS.some(item=>item.key===source.color)?source.color:'none',
+  host:validHosts.includes(source.host)?source.host:'none',
+  traveler:source.traveler===true,
   items
  };
 }
 function renderTentScene(value,person){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
- const scene=TENT_ASSET_ROOT+'tent-'+config.color+'.webp';
- const host=config.host==='male'?'host-male.webp':(config.host==='female'?'host-female.webp':'');
- const hostMarkup=host?'<img class="tent-host-figure" src="'+TENT_ASSET_ROOT+host+'" alt="مضيف افتراضي داخل الخيمة" loading="lazy" decoding="async">':'';
+ const tentOption=TENT_COLOR_OPTIONS.find(item=>item.key===config.color);
+ const hostOption=TENT_HOST_OPTIONS.find(item=>item.key===config.host);
+ const tentMarkup=tentOption&&tentOption.file?
+  '<img class="tent-stage-tent" src="'+TENT_ASSET_ROOT+tentOption.file+'" alt="'+tentOption.label+'" loading="lazy" decoding="async">':'';
+ const hostMarkup=hostOption?
+  '<img class="tent-stage-character" src="'+TENT_ASSET_ROOT+hostOption.file+'" alt="'+hostOption.label+'" loading="lazy" decoding="async">':'';
+ const travelerMarkup=config.traveler?
+  '<img class="tent-stage-traveler" src="'+TENT_ASSET_ROOT+'traveler-saddle.png" alt="سرج الرحالة" loading="lazy" decoding="async">':'';
  const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
   '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
  ).join('');
- const greeting=host?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
+ const greeting=hostMarkup?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
  return '<div class="tent-stage" data-tent-theme="'+config.color+'">'+
-  '<div class="tent-stage-ground" aria-hidden="true"></div>'+
-  '<img class="tent-stage-scene" src="'+scene+'" alt="الخيمة الموريتانية" decoding="async">'+
-  '<div class="tent-stage-nameplate">خيمة '+esc(name)+'</div>'+
-  hostMarkup+greeting+
+  '<img class="tent-stage-scene" src="'+TENT_ASSET_ROOT+TENT_SCENE_FILE+'" alt="مشهد طبيعي ثابت من الخيام" decoding="async">'+
+  tentMarkup+hostMarkup+greeting+travelerMarkup+
   (objects?'<div class="tent-stage-objects" aria-label="مقتنيات الخيمة">'+objects+'</div>':'')+
+  '<div class="tent-stage-nameplate">خيمة '+esc(name)+'</div>'+
  '</div>';
 }
 function openTentCustomizer(){
@@ -1602,19 +1620,27 @@ function openTentCustomizer(){
  const overlay=document.createElement('div');
  overlay.className='tent-customizer-overlay';
  const render=()=>{
-  const colorChoice=(color,label,file)=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===color?'is-selected':'')+'" data-tent-color="'+color+'" aria-pressed="'+(draft.color===color)+'"><img src="'+TENT_ASSET_ROOT+file+'" alt=""><span>'+label+'</span></button>';
-  const hostChoice=(host,label,file)=>'<button type="button" class="tent-choice tent-host-choice '+(draft.host===host?'is-selected':'')+'" data-tent-host="'+host+'" aria-pressed="'+(draft.host===host)+'">'+(file?'<img src="'+TENT_ASSET_ROOT+file+'" alt="">':'<span class="tent-host-none">بدون</span>')+'<span>'+label+'</span></button>';
+  const colorChoice=item=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===item.key?'is-selected':'')+'" data-tent-color="'+item.key+'" aria-pressed="'+(draft.color===item.key)+'">'+
+   (item.file?'<img src="'+TENT_ASSET_ROOT+item.file+'" alt="">':'<span class="tent-no-image">المشهد الطبيعي</span>')+
+   '<span>'+item.label+'</span></button>';
+  const hostChoice=item=>'<button type="button" class="tent-choice tent-host-choice '+(draft.host===item.key?'is-selected':'')+'" data-tent-host="'+item.key+'" aria-pressed="'+(draft.host===item.key)+'">'+
+   '<img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span></button>';
   const itemChoice=item=>'<button type="button" class="tent-choice tent-item-choice '+(draft.items[item.key]?'is-selected':'')+'" data-tent-item="'+item.key+'" aria-pressed="'+draft.items[item.key]+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span><i aria-hidden="true">'+(draft.items[item.key]?'✓':'+')+'</i></button>';
+  const travelerChoice='<button type="button" class="tent-choice tent-traveler-choice '+(draft.traveler?'is-selected':'')+'" data-tent-traveler aria-pressed="'+draft.traveler+'"><img src="'+TENT_ASSET_ROOT+'traveler-saddle.png" alt=""><span>سرج الرحّالة</span><i aria-hidden="true">'+(draft.traveler?'✓':'+')+'</i></button>';
   overlay.innerHTML=
    '<button type="button" class="tent-customizer-backdrop" data-tent-cancel aria-label="إغلاق"></button>'+
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
-    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر المشهد والمضيف والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
+    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تكوين خيمتي</b><small>الخلفية الطبيعية ثابتة، وكل إضافة تختارها بمفردها</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
      '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me)+'</div>'+
-     '<section class="tent-customizer-section"><h3>اختر لون الخيمة</h3><div class="tent-choice-grid tent-color-grid">'+colorChoice('white','الخيمة البيضاء','tent-white.webp')+colorChoice('black','الخيمة السوداء','tent-black.webp')+'</div></section>'+
-     '<section class="tent-customizer-section"><h3>مضيف الخيمة الافتراضي</h3><p>اختياري؛ يمكنك إبقاء الخيمة دون شخصية.</p><div class="tent-choice-grid tent-host-grid">'+hostChoice('none','بدون مضيف','')+hostChoice('male','مضيف رجل','host-male.webp')+hostChoice('female','مضيفة امرأة','host-female.webp')+'</div></section>'+
-     '<section class="tent-customizer-section"><h3>أثاث ومقتنيات الخيمة</h3><p>اختر ما تريد عرضه في مقدمة مجلسك.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
-     '<p class="tent-customizer-note">هذه نسخة أولية: تُحفظ اختيارات الخيمة على هذا الجهاز، والمضيف هنا صورة ثابتة بلا صوت أو حركة بعد.</p>'+
+     '<section class="tent-customizer-section"><h3>الخيمة — اختيارية</h3><p>يمكنك إبقاء المكان مفتوحاً بلا خيمة.</p><div class="tent-choice-grid tent-color-grid">'+TENT_COLOR_OPTIONS.map(colorChoice).join('')+'</div></section>'+
+     '<section class="tent-customizer-section"><h3>شخصية الخيمة — اختيارية</h3><p>اختر شخصية واحدة أو اترك المشهد بلا شخصية.</p><div class="tent-choice-grid tent-host-grid">'+
+      '<button type="button" class="tent-choice tent-host-choice '+(draft.host==='none'?'is-selected':'')+'" data-tent-host="none" aria-pressed="'+(draft.host==='none')+'"><span class="tent-host-none">بدون</span><span>بدون شخصية</span></button>'+
+      TENT_HOST_OPTIONS.map(hostChoice).join('')+
+     '</div></section>'+
+     '<section class="tent-customizer-section"><h3>الرحّالة — إضافة مستقلة</h3><p>يمكن إظهار السرج أو إخفاؤه دون التأثير على الخيمة أو الشخصية.</p><div class="tent-choice-grid tent-traveler-grid">'+travelerChoice+'</div></section>'+
+     '<section class="tent-customizer-section"><h3>الأثاث والمقتنيات</h3><p>كل قطعة مستقلة ويمكن إضافتها أو إزالتها على حدة.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
+     '<p class="tent-customizer-note">لا يُحفظ أي تغيير عند الإلغاء. الحفظ يتم على هذا الجهاز عبر نظام حماية البيانات الحالي.</p>'+
     '</div>'+
     '<footer class="tent-customizer-footer"><button type="button" class="btn g" data-tent-cancel>إلغاء</button><button type="button" class="btn" data-tent-save>حفظ الخيمة</button></footer>'+
    '</section>';
@@ -1627,14 +1653,20 @@ function openTentCustomizer(){
  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
  render();
  overlay.addEventListener('click',event=>{
-  const target=event.target.closest('[data-tent-color],[data-tent-host],[data-tent-item],[data-tent-save],[data-tent-cancel]');
+  const target=event.target.closest('[data-tent-color],[data-tent-host],[data-tent-item],[data-tent-traveler],[data-tent-save],[data-tent-cancel]');
   if(!target)return;
   if(target.hasAttribute('data-tent-cancel')){close();return}
-  if(target.hasAttribute('data-tent-color'))draft.color=target.dataset.tentColor==='black'?'black':'white';
-  else if(target.hasAttribute('data-tent-host'))draft.host=['male','female'].includes(target.dataset.tentHost)?target.dataset.tentHost:'none';
-  else if(target.hasAttribute('data-tent-item')){
+  if(target.hasAttribute('data-tent-color')){
+   const next=target.dataset.tentColor;
+   draft.color=TENT_COLOR_OPTIONS.some(item=>item.key===next)?next:'none';
+  }else if(target.hasAttribute('data-tent-host')){
+   const next=target.dataset.tentHost;
+   draft.host=next==='none'||TENT_HOST_OPTIONS.some(item=>item.key===next)?next:'none';
+  }else if(target.hasAttribute('data-tent-item')){
    const key=target.dataset.tentItem;
    if(TENT_ITEM_OPTIONS.some(item=>item.key===key))draft.items[key]=!draft.items[key];
+  }else if(target.hasAttribute('data-tent-traveler')){
+   draft.traveler=!draft.traveler;
   }else if(target.hasAttribute('data-tent-save')){
    const previous=S.me.tent;
    S.me.tent=normalizeTentSetup(draft);
