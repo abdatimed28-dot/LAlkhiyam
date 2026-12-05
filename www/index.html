@@ -269,7 +269,25 @@ function syncAppLanguage(){
  if(localeTagline)localeTagline.textContent=APP_LANG==='fr'?'Connecter ... Innover ... Investir':'Connect ... Innovate ... Invest';
 }
 
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let S, STORAGE_RECOVERY_RAW=null, STORAGE_RECOVERY_REQUIRED=false;
+let STORAGE_LAST_GOOD_SERIALIZED=null, LAST_SAVE_FAILURE_RESTORED=false;
+let initialStoredValue=null;
+try{
+ initialStoredValue=localStorage.getItem(KEY);
+ if(initialStoredValue!==null){
+  try{
+   S=JSON.parse(initialStoredValue);
+   if(!S||typeof S!=='object'||Array.isArray(S)){
+    STORAGE_RECOVERY_RAW=initialStoredValue;
+    STORAGE_RECOVERY_REQUIRED=true;
+    S=null;
+   }
+  }catch(parseError){
+   STORAGE_RECOVERY_RAW=initialStoredValue;
+   STORAGE_RECOVERY_REQUIRED=true;
+  }
+ }
+}catch(storageReadError){}
 if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'مريم بنت سيدي أعجبتها مشاركتك',r:0},{t:'محمد الأمين ولد أحمد بدأ متابعتك',r:0}],
  posts:[{id:1,u:1,t:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',i:1,rx:{'أحببته':5,'أعجبني':3},my:null,c:[{u:2,t:'صباح النور، حيّاك الله!'}],sh:2,ts:'منذ ساعتين'},
@@ -478,32 +496,58 @@ if(!S.marketCategory)S.marketCategory='الكل';
 S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
 S.myStories.forEach(item=>{if(item&&typeof item==='object'&&!Number.isFinite(Number(item.createdAt)))item.createdAt=Date.now()});
+if(!STORAGE_RECOVERY_REQUIRED){
+ try{STORAGE_LAST_GOOD_SERIALIZED=JSON.stringify(S)}catch(snapshotError){STORAGE_LAST_GOOD_SERIALIZED=null}
+}
 const MAX_LOCAL_STATE_CHARS=2200000;
+function restoreLastKnownGoodState(){
+ if(typeof STORAGE_LAST_GOOD_SERIALIZED!=='string')return false;
+ try{
+  const previous=JSON.parse(STORAGE_LAST_GOOD_SERIALIZED);
+  if(!previous||typeof previous!=='object'||Array.isArray(previous))return false;
+  Object.keys(S).forEach(key=>delete S[key]);
+  Object.assign(S,previous);
+  LAST_SAVE_FAILURE_RESTORED=true;
+  try{theme()}catch(themeError){}
+  try{syncAppLanguage()}catch(languageError){}
+  return true;
+ }catch(restoreError){
+  console.error('Alkhiyam last-known-good restore failed:',restoreError);
+  return false;
+ }
+}
 const save=(options={})=>{
+ LAST_SAVE_FAILURE_RESTORED=false;
+ if(STORAGE_RECOVERY_REQUIRED){
+  toast('بيانات الخيام المحلية تحتاج إلى استرداد أولاً؛ لم يتم استبدال البيانات الأصلية.');
+  return false;
+ }
  try{
   const serialized=JSON.stringify(S);
   if(serialized.length>MAX_LOCAL_STATE_CHARS){const limitError=new Error('ALKHIYAM_STORAGE_BUDGET');limitError.code='ALKHIYAM_STORAGE_BUDGET';throw limitError}
-  localStorage.setItem(KEY,serialized);return true
+  localStorage.setItem(KEY,serialized);
+  STORAGE_LAST_GOOD_SERIALIZED=serialized;
+  return true
  }
  catch(e){
   if(options.rollback!==false){
-   try{
-    const raw=localStorage.getItem(KEY);
-    if(raw){
-     const previous=JSON.parse(raw);
-     if(previous&&typeof previous==='object'&&!Array.isArray(previous)){
-      Object.keys(S).forEach(key=>delete S[key]);
-      Object.assign(S,previous);
-     }
-    }
-   }catch(restoreError){console.error('Alkhiyam storage rollback failed:',restoreError)}
-   try{theme()}catch(themeError){}
+   if(!restoreLastKnownGoodState()){
+    try{theme()}catch(themeError){}
+    try{syncAppLanguage()}catch(languageError){}
+   }
   }
   toast(e&&e.code==='ALKHIYAM_STORAGE_BUDGET'?'اقتربت بيانات الخيام من الحد الآمن للحفظ على الهاتف. احذف بعض الوسائط القديمة أو نزّل نسخة احتياطية.':'تعذر حفظ التغييرات؛ لم يتم اعتمادها. تحقق من مساحة التخزين في هاتفك.');
   return false
  }
 };
-function persistOrRollback(rollback,message='تعذر الحفظ؛ مساحة التخزين قد تكون غير كافية. لم يُعتمد التغيير.'){if(save())return true;try{rollback()}catch(error){console.error('Alkhiyam rollback failed:',error)}toast(message);return false}
+function persistOrRollback(rollback,message='تعذر الحفظ؛ مساحة التخزين قد تكون غير كافية. لم يُعتمد التغيير.'){
+ if(save())return true;
+ if(!LAST_SAVE_FAILURE_RESTORED&&typeof rollback==='function'){
+  try{rollback()}catch(error){console.error('Alkhiyam rollback failed:',error)}
+ }
+ toast(message);
+ return false
+}
 function exportLocalBackup(){
  try{const payload={schema:'alkhiyam-local-backup',version:1,exportedAt:new Date().toISOString(),state:S};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='alkhiyam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تنزيل النسخة الاحتياطية على هاتفك')}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
 function importLocalBackup(file){
@@ -585,6 +629,82 @@ function appDialog(options={}){
 const appPrompt=(message,initial='',options={})=>appDialog({mode:'text',title:options.title||'الخيام',message,value:initial,multiline:!!options.multiline,placeholder:options.placeholder||'اكتب هنا...',maxLength:options.maxLength||1000});
 const appConfirm=(message,acceptText='تأكيد',danger=false)=>appDialog({mode:'confirm',title:'تأكيد الإجراء',message,acceptText,danger});
 const appShowCopy=(value)=>appDialog({mode:'readonly',title:'نسخ نص المنشور',message:'اضغط زر النسخ، أو اضغط مطولاً على النص لتحديده.',value,multiline:true,acceptText:'نسخ النص'});
+async function exportCorruptedLocalData(){
+ if(typeof STORAGE_RECOVERY_RAW!=='string')return false;
+ try{
+  const blob=new Blob([STORAGE_RECOVERY_RAW],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='alkhiyam-recovery-raw-'+new Date().toISOString().slice(0,10)+'.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast(APP_LANG==='fr'?'Les données originales ont été exportées.':APP_LANG==='en'?'The original raw data was exported.':'تم تصدير البيانات الأصلية كما هي.');
+  return true;
+ }catch(error){
+  try{await appShowCopy(STORAGE_RECOVERY_RAW)}catch(copyError){}
+  return false;
+ }
+}
+function showStorageRecoveryGate(){
+ if(!STORAGE_RECOVERY_REQUIRED||window._storageRecoveryOverlay)return;
+ const copy=APP_LANG==='fr'?{
+  title:'Les données locales ne peuvent pas être lues',
+  message:'Alkhiyam a trouvé des données enregistrées qui ne peuvent pas être décodées. Les données originales sont conservées et les enregistrements normaux sont bloqués.',
+  export:'Exporter les données originales',
+  fresh:'Commencer un nouveau profil local',
+  note:'Le fichier exporté peut contenir des informations privées. Conservez-le en lieu sûr.',
+  confirm:'Les données illisibles seront remplacées par un nouveau profil local. Confirmez-vous après avoir exporté les données originales ?',
+  confirmButton:'Commencer un nouveau profil',
+  started:'Un nouveau profil local a été créé.'
+ }:APP_LANG==='en'?{
+  title:'Local data could not be read',
+  message:'Alkhiyam found saved data that could not be decoded. The original data is being preserved and normal saves are blocked.',
+  export:'Export original raw data',
+  fresh:'Start a new local profile',
+  note:'The exported file may contain private information. Keep it somewhere safe.',
+  confirm:'The unreadable data will be replaced by a new local profile. Continue only after exporting the original data if you may need it.',
+  confirmButton:'Start new profile',
+  started:'A new local profile has been created.'
+ }:{
+  title:'تعذّرت قراءة البيانات المحلية',
+  message:'وجد الخيام بيانات محفوظة لا يمكن قراءتها. احتفظ التطبيق بالنص الأصلي، وأوقف الحفظ العادي حتى لا تُستبدل بياناتك دون إذنك.',
+  export:'تصدير البيانات الأصلية',
+  fresh:'بدء ملف محلي جديد',
+  note:'قد يحتوي الملف المصدّر على معلومات خاصة. احتفظ به في مكان آمن.',
+  confirm:'سيتم استبدال البيانات التي تعذرت قراءتها بملف محلي جديد. هل تريد المتابعة؟ يُفضّل تصدير البيانات الأصلية أولاً.',
+  confirmButton:'بدء ملف جديد',
+  started:'تم إنشاء ملف محلي جديد.'
+ };
+ const overlay=document.createElement('div');
+ overlay.className='app-dialog-overlay';
+ overlay.dataset.storageRecovery='true';
+ overlay.innerHTML='<section class="app-dialog-card storage-recovery-card" role="alertdialog" aria-modal="true" aria-labelledby="storage-recovery-title"><div class="app-dialog-mark" aria-hidden="true">!</div><h3 id="storage-recovery-title">'+esc(copy.title)+'</h3><p>'+esc(copy.message)+'</p><div class="app-dialog-actions" style="display:grid;grid-template-columns:1fr;gap:8px"><button type="button" class="btn g" data-storage-export>'+esc(copy.export)+'</button><button type="button" class="btn app-dialog-primary app-dialog-danger" data-storage-fresh>'+esc(copy.fresh)+'</button></div><p class="mu" style="font-size:12px;margin-top:12px">'+esc(copy.note)+'</p></section>';
+ const blockClose=()=>{};
+ window._activeOverlayClose=blockClose;
+ window._storageRecoveryOverlay=overlay;
+ overlay.querySelector('[data-storage-export]').onclick=()=>exportCorruptedLocalData();
+ overlay.querySelector('[data-storage-fresh]').onclick=async()=>{
+  if(!await appConfirm(copy.confirm,copy.confirmButton,true))return;
+  STORAGE_RECOVERY_REQUIRED=false;
+  if(!save()){
+   STORAGE_RECOVERY_REQUIRED=true;
+   return;
+  }
+  STORAGE_RECOVERY_RAW=null;
+  overlay.remove();
+  window._storageRecoveryOverlay=null;
+  if(window._activeOverlayClose===blockClose)window._activeOverlayClose=null;
+  draw();
+  toast(copy.started);
+ };
+ document.body.append(overlay);
+ const exportButton=overlay.querySelector('[data-storage-export]');
+ if(exportButton)exportButton.focus();
+}
+
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
 const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile']);
 window._pageStack=window._pageStack&&window._pageStack.length?window._pageStack:[S.tab||'home'];
@@ -2149,7 +2269,7 @@ function bind(){
  };
 
  const th=$('#th');if(th)th.onclick=()=>{S.dark=document.documentElement.dataset.theme!=='dark';theme();save()};
- const languagePicker=$('#app-language');if(languagePicker)languagePicker.onchange=()=>{const next=LANGUAGE_OPTIONS.includes(languagePicker.value)?languagePicker.value:'auto';S.language=next;save({rollback:false});syncAppLanguage();draw();toast(APP_LANG==='fr'?'Langue mise à jour':APP_LANG==='en'?'Language updated':'تم تحديث لغة التطبيق')};
+ const languagePicker=$('#app-language');if(languagePicker)languagePicker.onchange=()=>{const next=LANGUAGE_OPTIONS.includes(languagePicker.value)?languagePicker.value:'auto';if(next===S.language)return;S.language=next;if(!save()){languagePicker.value=S.language;syncAppLanguage();toast('تعذر حفظ لغة التطبيق؛ بقي الاختيار السابق');return}syncAppLanguage();draw();toast(APP_LANG==='fr'?'Langue mise à jour':APP_LANG==='en'?'Language updated':'تم تحديث لغة التطبيق')};
  const q=$('#q');if(q)q.oninput=()=>{window._q=q.value;const pos=q.selectionStart||q.value.length;if(window._searchRenderTimer)clearTimeout(window._searchRenderTimer);window._searchRenderTimer=setTimeout(()=>{draw();const next=$('#q');if(next){next.focus();next.setSelectionRange(pos,pos)}},110)};
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t)});
  v.querySelectorAll('[data-notif-read]').forEach(b=>b.onclick=()=>markNotificationRead(b.dataset.notifRead));
@@ -2158,8 +2278,8 @@ function bind(){
  v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;draw()});
- v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';save({rollback:false});if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
- v.querySelectorAll('[data-page-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.pageOpen);if(!S.followedPages.includes(id))S.followedPages.push(id);S.feedMode='pages';S.activePage=id;S.activeGroup=null;S.tab='feeds';save({rollback:false});if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
+ v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';if(!save())return;if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
+ v.querySelectorAll('[data-page-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.pageOpen);if(!S.followedPages.includes(id))S.followedPages.push(id);S.feedMode='pages';S.activePage=id;S.activeGroup=null;S.tab='feeds';if(!save())return;if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
  v.querySelectorAll('[data-compose-to-group]').forEach(b=>b.onclick=()=>{S.feedMode='groups';S.activeGroup=Number(b.dataset.composeToGroup);S.activePage=null;S.tab='home';window._pageStack=['home'];draw();setComposer(true)});
  v.querySelectorAll('[data-compose-to-page]').forEach(b=>b.onclick=()=>{S.feedMode='pages';S.activePage=Number(b.dataset.composeToPage);S.activeGroup=null;S.tab='home';window._pageStack=['home'];draw();setComposer(true)});
  v.querySelectorAll('[data-clear-active-feed]').forEach(b=>b.onclick=()=>{S.activeGroup=null;S.activePage=null;S.feedMode='latest';draw()});
@@ -2304,9 +2424,9 @@ function bind(){
  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;if(!S.friends.includes(i)&&!S.sentReqs.includes(i)){S.sentReqs.push(i);S.notifs.unshift({t:'أرسلت طلب صداقة إلى '+U(i).n,r:0});if(!save()){draw();return}toast('تم إرسال طلب الصداقة')}draw()});
  v.querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.cancelRequest);S.sentReqs=S.sentReqs.filter(x=>x!==id);if(!save()){draw();return}draw();toast('تم إلغاء طلب الصداقة')});
  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.rm);if(!await appConfirm('هل تريد إزالة '+U(id).n+' من قائمة أصدقائك؟','إزالة',true))return;const previous=S.friends.slice();S.friends=S.friends.filter(x=>x!==id);if(!persistOrRollback(()=>{S.friends=previous},'تعذر حفظ إزالة الصديق.'))return;draw();toast('تمت إزالة الصديق')});
- v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});go('chat',{openThread:true})});
- v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
- v.querySelectorAll('[data-thread-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.threadOpen);if(!Number.isSafeInteger(id)||id<=0)return;S.chat=id;S.chatOpen=true;markChatRead(S.chat);save({rollback:false});draw()});
+ v.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=+b.dataset.msg;S.chatOpen=true;markChatRead(S.chat);if(!save())return;go('chat',{openThread:true})});
+ v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{S.chat=+b.dataset.ch;S.chatOpen=true;markChatRead(S.chat);if(!save())return;draw()});
+ v.querySelectorAll('[data-thread-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.threadOpen);if(!Number.isSafeInteger(id)||id<=0)return;S.chat=id;S.chatOpen=true;markChatRead(S.chat);if(!save())return;draw()});
  const chatBack=$('#v [data-chat-back]');if(chatBack)chatBack.onclick=()=>{S.chatOpen=false;draw()};
  v.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.join);S.joinedGroups.includes(id)?S.joinedGroups=S.joinedGroups.filter(x=>x!==id):S.joinedGroups.push(id);save();draw()});
  v.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.follow);S.followedPages.includes(id)?S.followedPages=S.followedPages.filter(x=>x!==id):S.followedPages.push(id);save();draw()});
@@ -2466,7 +2586,7 @@ function openInstantSearch(){
 function openNotificationsPanel(){
  const unread=(S.notifs||[]).filter(item=>!item.r).length;
  (S.notifs||[]).forEach(item=>item.r=true);
- save({rollback:false});
+ if(!save())return;
  nav();
  const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span>'+esc(item.t||'إشعار من الخيام')+'</span></div>').join('');
  showFeatureLayer('<div class="feature-head"><div><b>الإشعارات</b><small>'+(unread?'تمت قراءة '+unread+' إشعارات جديدة':'كل الإشعارات مقروءة')+'</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="feature-notifications">'+(rows||'<p class="feature-empty">لا توجد إشعارات حالياً.</p>')+'</div>','feature-notifications-overlay');
@@ -2494,7 +2614,7 @@ function openMarketDetails(id){
 function openSellerChat(sellerId){
  const id=Number(sellerId)||1;
  if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}
- S.chat=id;S.chatOpen=true;markChatRead(id);save({rollback:false});
+ S.chat=id;S.chatOpen=true;markChatRead(id);if(!save())return;
  window._sellerReplyActiveId=id;
  go('chat',{openThread:true});
  window.setTimeout(()=>{const input=document.getElementById('mi');if(input){input.value='السلام عليكم، هل هذا المنتج ما زال متوفراً؟';input.focus();input.setSelectionRange(input.value.length,input.value.length)}},40);
@@ -2671,7 +2791,7 @@ document.addEventListener('click',event=>{
 },true);
 window.addEventListener('load',()=>{if(S.tab==='reels')installReelPlayback()});
 
-syncAppLanguage();theme();draw();
+syncAppLanguage();theme();draw();if(STORAGE_RECOVERY_REQUIRED)showStorageRecoveryGate();
 window.addEventListener('languagechange',()=>{if(S.language==='auto'){syncAppLanguage();draw()}});
 const launchScreen=$('#launch-splash');
 if(launchScreen){
