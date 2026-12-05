@@ -3,7 +3,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'fix/b1-local-data-safety']
   workflow_dispatch:
 
 permissions:
@@ -350,17 +350,22 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
-          if ! git diff --cached --quiet; then
-            git commit -m "Extract Alkhiyam app source into repository root"
-            branch_name="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
-            git push origin "HEAD:$branch_name"
+          if [[ "$GITHUB_REF" == "refs/heads/fix/b1-local-data-safety" ]]; then
+            echo "Preview branch: generated source files stay in this runner; no branch commit."
           else
-            echo "Source files are already present at the repository root."
+            git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
+            if ! git diff --cached --quiet; then
+              git commit -m "Extract Alkhiyam app source into repository root"
+              branch_name="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
+              git push origin "HEAD:$branch_name"
+            else
+              echo "Source files are already present at the repository root."
+            fi
           fi
 
  
       - name: Install the personal tent asset pack
+        if: github.ref != 'refs/heads/fix/b1-local-data-safety'
         shell: bash
         run: |
           python3 - <<'PY'
@@ -1404,6 +1409,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
