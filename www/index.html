@@ -682,7 +682,10 @@ function showStorageRecoveryGate(){
  overlay.className='app-dialog-overlay';
  overlay.dataset.storageRecovery='true';
  overlay.innerHTML='<section class="app-dialog-card storage-recovery-card" role="alertdialog" aria-modal="true" aria-labelledby="storage-recovery-title"><div class="app-dialog-mark" aria-hidden="true">!</div><h3 id="storage-recovery-title">'+esc(copy.title)+'</h3><p>'+esc(copy.message)+'</p><div class="app-dialog-actions" style="display:grid;grid-template-columns:1fr;gap:8px"><button type="button" class="btn g" data-storage-export>'+esc(copy.export)+'</button><button type="button" class="btn app-dialog-primary app-dialog-danger" data-storage-fresh>'+esc(copy.fresh)+'</button></div><p class="mu" style="font-size:12px;margin-top:12px">'+esc(copy.note)+'</p></section>';
- const blockClose=()=>{};
+ const blockClose=()=>{
+  window._activeOverlayClose=blockClose;
+  toast(APP_LANG==='fr'?'Exportez les données originales ou démarrez un nouveau profil pour continuer.':APP_LANG==='en'?'Export the original data or start a new profile to continue.':'صدّر البيانات الأصلية أو اختر بدء ملف جديد للمتابعة.');
+ };
  window._activeOverlayClose=blockClose;
  window._storageRecoveryOverlay=overlay;
  overlay.querySelector('[data-storage-export]').onclick=()=>exportCorruptedLocalData();
