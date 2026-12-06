@@ -321,6 +321,7 @@ const currentNameCandidates=[
 const currentStoredName=currentNameCandidates.map(value=>String(value??'').trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()))||'';
 S.me.fullName=currentStoredName;
 S.me.n=currentStoredName||'صاحب الخيمة';
+if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='صاحب الخيمة';
 for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
 S.reqs=[...new Set(S.reqs.map(value=>Number(value)).filter(value=>Number.isSafeInteger(value)&&value>0))].slice(0,200);
 if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
