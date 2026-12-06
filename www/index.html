@@ -320,8 +320,12 @@ const currentNameCandidates=[
 ];
 const currentStoredName=currentNameCandidates.filter(value=>typeof value==='string').map(value=>value.trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()))||'';
 S.me.fullName=currentStoredName;
-S.me.n=currentStoredName||'صاحب الخيمة';
-if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='صاحب الخيمة';
+S.me.n=currentStoredName||'أنا';
+if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='أنا';
+function currentUserDisplayName(){
+ const savedName=[S.me.fullName,S.me.displayName,S.me.name,S.me.n].filter(value=>typeof value==='string').map(value=>value.trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()));
+ return savedName||'صاحب الخيمة';
+}
 for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
 S.reqs=[...new Set(S.reqs.map(value=>Number(value)).filter(value=>Number.isSafeInteger(value)&&value>0))].slice(0,200);
 if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
@@ -596,7 +600,7 @@ function importLocalBackup(file){
  };
  try{reader.readAsText(file)}catch(error){toast('تعذر فتح ملف النسخة الاحتياطية')}
 }
-const U=id=>id===0?{n:String(S.me.fullName||S.me.n||'صاحب الخيمة'),fullName:String(S.me.fullName||S.me.n||'صاحب الخيمة')}:(FR.find(f=>f.id===id)||{n:'؟'});
+const U=id=>id===0?{n:currentUserDisplayName(),fullName:currentUserDisplayName()}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'assets/avatars/avatar-mohamed.webp',1:'assets/avatars/avatar-mohamed.webp',2:'assets/avatars/avatar-mariam.webp',3:'assets/avatars/avatar-el_mokhtar.webp',4:'assets/avatars/avatar-khadija.webp',5:'assets/avatars/avatar-yahia.webp',6:'assets/avatars/avatar-amina.webp'};
 const photo=id=>PIC[id]||PIC[0];
@@ -879,13 +883,13 @@ function home(){const q=(window._q||'').trim();
  const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
  const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
- return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(S.me.n)}؟</button></div></div>
+ return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(currentUserDisplayName())}؟</button></div></div>
  <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<span class="story-video-thumb" aria-label="قصة فيديو" style="display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:21px">▶</span>'):ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
  ${paginatedPosts(ps,'home:'+S.feedMode+':'+(S.activeGroup||0)+':'+(S.activePage||0)+':'+q.toLocaleLowerCase(),'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>')}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
   <div class="compose-sheet-head"><b>إنشاء منشور</b><button type="button" id="compose-close" aria-label="إغلاق">×</button></div>
-  <div class="row compose-identity">${av(0)}<div><b>${esc(S.me.n)}</b><div class="mu">شارك لحظتك مع الآخرين</div></div></div>
+  <div class="row compose-identity">${av(0)}<div><b>${esc(currentUserDisplayName())}</b><div class="mu">شارك لحظتك مع الآخرين</div></div></div>
   <textarea id="nt" rows="4" placeholder="بماذا تفكر؟ اكتب ما تريد مشاركته..."></textarea><div id="pv" class="composer-preview"></div>
   <div class="compose-options">
    <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور وفيديو</span><input type="file" id="nfile" accept="image/*,video/*" multiple hidden></label>
@@ -1049,7 +1053,7 @@ function marketplace(){
  const cards=items.map(x=>{
   const id=String(x.id),seller=Number(x.seller),mine=Number.isFinite(seller)&&seller===0;
   const sellerId=Number.isFinite(seller)&&seller>0?seller:1;
-  const sellerName=mine?S.me.n:U(sellerId).n;
+  const sellerName=mine?currentUserDisplayName():U(sellerId).n;
   const category=marketCategoryKey(x.category||'أخرى');
   const saved=(S.savedMarket||[]).some(value=>String(value)===id);
   const photoSrc=safeImageSrc(x.img);
@@ -1229,7 +1233,7 @@ function reels(){
   const defaultLikes=item.local?0:(index+1)*12;
   const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts||{},id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
   const comments=(S.reelComments&&S.reelComments[id]||[]).length;
-  const name=item.local?String(S.me.fullName||S.me.n||'صاحب الخيمة'):U(item.u).n;
+  const name=item.local?currentUserDisplayName():U(item.u).n;
   const media=item.video
    ?'<video class="reel-media" data-reel-video playsinline webkit-playsinline preload="metadata" loop muted src="'+esc(safeSrc(item.video))+'"></video>'
    :'<img class="reel-media" src="'+esc(safeSrc(item.img))+'" alt="'+esc(item.t)+'" loading="'+(index>1?'lazy':'eager')+'">';
@@ -1473,7 +1477,7 @@ function canSeeProfileAudience(ownerId,audience,isMine){
 
 function profileCompletionData(){
  const checks=[
-  {key:'name',label:'الاسم الظاهر',done:!!String(S.me.n||'').trim()},
+  {key:'name',label:'الاسم الظاهر',done:currentUserDisplayName()!=='صاحب الخيمة'},
   {key:'avatar',label:'الصورة الشخصية',done:!!S.me.avatar},
   {key:'cover',label:'صورة الغلاف',done:!!S.me.cover},
   {key:'bio',label:'النبذة الشخصية',done:!!String(S.me.bio||'').trim()},
@@ -1523,7 +1527,7 @@ function openProfileEditor(){
   '<header class="profile-editor-head"><div><b id="profile-editor-title">تعديل الملف الشخصي</b><small>رتّب معلوماتك وحدد خصوصية كل معلومة</small></div><button type="button" data-profile-editor-close aria-label="إغلاق">×</button></header>'+
   '<div class="profile-editor-body">'+
    '<section class="profile-edit-section profile-edit-identity"><div class="profile-edit-section-head"><b>الهوية على الخيام</b><small>هذه المعلومات تظهر في مقدمة ملفك الشخصي</small></div>'+
-    '<div class="profile-edit-field"><label for="profile-display-name">الاسم الظاهر</label><input id="profile-display-name" data-profile-name maxlength="30" value="'+esc(S.me.n||'')+'" placeholder="اكتب اسمك الذي يعرفك به الناس"></div>'+
+    '<div class="profile-edit-field"><label for="profile-display-name">الاسم الظاهر</label><input id="profile-display-name" data-profile-name maxlength="30" value="'+esc(S.me.fullName||S.me.displayName||'')+'" placeholder="اكتب اسمك الذي يعرفك به الناس"></div>'+
     '<div class="profile-edit-field"><label for="profile-username">اسم المستخدم</label><div class="profile-username-input"><span>@</span><input id="profile-username" data-profile-field="username" maxlength="24" value="'+esc(S.me.username||'')+'" placeholder="اسم قصير بالإنجليزية"></div><small class="profile-field-help">استخدم الحروف الإنجليزية والأرقام والنقطة أو الشرطة السفلية.</small></div>'+
    '<div class="profile-edit-field profile-gender-field"><label for="profile-gender">'+translateLabel('جنس صاحب الحساب (لضبط ظهور شخصيات الخيمة)')+'</label><select id="profile-gender"><option value="unspecified" '+(S.me.gender==='unspecified'?'selected':'')+'>'+translateLabel('غير محدد')+'</option><option value="male" '+(S.me.gender==='male'?'selected':'')+'>'+translateLabel('ذكر')+'</option><option value="female" '+(S.me.gender==='female'?'selected':'')+'>'+translateLabel('أنثى')+'</option></select><small class="profile-field-help">'+translateLabel('يُستخدم هذا الاختيار لإخفاء صورة المضيفة النسائية عن الزائر الرجل.')+'</small></div>'+
    '</section>'+
@@ -1743,7 +1747,7 @@ function openTentCustomizer(){
 
 function profile(){
  const profileId=Number(S.profileViewId)||0,preview=profileId===0&&S.previewProfile,isMine=profileId===0&&!preview;
- const person=profileId===0?S.me:U(profileId);
+ const person=profileId===0?Object.assign({},S.me,{n:currentUserDisplayName(),fullName:currentUserDisplayName()}):U(profileId);
  const profileData=profileId===0?S.me:((S.friendProfiles&&S.friendProfiles[profileId])||{});
  if(profileId!==0&&S.blockedUsers.includes(profileId))return '<div class="c profile-blocked"><h3>هذا الملف غير متاح</h3><p class="mu">لقد حظرت هذا الحساب على هذا الجهاز.</p><button class="btn g" data-unblock-profile="'+profileId+'">إلغاء الحظر</button></div>';
  const allMemberPosts=S.posts.filter(p=>!S.hiddenPosts.includes(p.id)&&((Number(p.u)===profileId)||(profileId===0&&(p.taggedUsers||[]).map(Number).includes(0)))&&!S.blockedUsers.includes(Number(p.u)));
@@ -1881,13 +1885,13 @@ function openStory(s){
   };
   picker.click();
  }
- if(currentId===0&&!S.myStories.some(storyIsActive)&&s.dataset.archive!=='true'){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:S.me.n}}));return}
+ if(currentId===0&&!S.myStories.some(storyIsActive)&&s.dataset.archive!=='true'){chooseMyStoryFile(()=>openStory({dataset:{id:'0',story:currentUserDisplayName()}}));return}
  const archiveMode=s.dataset.archive==='true';
  const ownStoryList=()=>archiveMode?S.myStories:S.myStories.filter(storyIsActive);
  const storyIds=()=>[0,...FR.map(f=>f.id)].filter(id=>id===0?(archiveMode?S.myStories.length>0:S.myStories.some(storyIsActive)):(STORY_MEDIA[id]||[]).length>0);
  let sequence=storyIds(),sequenceIndex=sequence.indexOf(currentId);
  if(sequenceIndex<0){sequenceIndex=0;currentId=sequence[0]??0}
- let owner=currentId===0?S.me.n:U(currentId).n;
+ let owner=currentId===0?currentUserDisplayName():U(currentId).n;
  let list=currentId===0?ownStoryList():(STORY_MEDIA[currentId]||[]);
  if(!list.length)return;
  const d=document.createElement('div');d.className='story-screen';
@@ -1915,7 +1919,7 @@ function openStory(s){
   d.remove();
  }
  function setPerson(id,pos,last){
-  currentId=id;sequenceIndex=pos;owner=id===0?S.me.n:U(id).n;
+  currentId=id;sequenceIndex=pos;owner=id===0?currentUserDisplayName():U(id).n;
   list=id===0?ownStoryList():(STORY_MEDIA[id]||[]);
   if(!list.length){close();return}
   index=last?list.length-1:0;paused=false;render();
@@ -2151,7 +2155,7 @@ function react(p,r){
  else{
   p.my=r;p.rx[r]=(Number(p.rx[r])||0)+1;
   const owners=Array.isArray(p.reactionUsers[r])?p.reactionUsers[r]:[];
-  const mine={id:0,name:String(S.me.fullName||S.me.n||'صاحب الخيمة')};
+  const mine={id:0,name:currentUserDisplayName()};
   const mineIndex=owners.findIndex(user=>String(user.id)==='0');
   if(mineIndex>=0)owners[mineIndex]=mine;else owners.push(mine);
   p.reactionUsers[r]=owners;window._pop=p.id;
