@@ -318,7 +318,7 @@ const currentNameCandidates=[
  S.user&&S.user.fullName,S.user&&S.user.displayName,S.user&&S.user.name,
  S.profile&&S.profile.fullName,S.auth&&S.auth.user&&S.auth.user.fullName
 ];
-const currentStoredName=currentNameCandidates.map(value=>String(value??'').trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()))||'';
+const currentStoredName=currentNameCandidates.filter(value=>typeof value==='string').map(value=>value.trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()))||'';
 S.me.fullName=currentStoredName;
 S.me.n=currentStoredName||'صاحب الخيمة';
 if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='صاحب الخيمة';
