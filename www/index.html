@@ -305,15 +305,22 @@ try{
   }
  }
 }catch(storageReadError){}
-if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'أنا',bio:'أحب الطبيعة والتقنية'},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
+if(!S||typeof S!=='object'||Array.isArray(S))S={me:{n:'',fullName:'',bio:''},tab:'home',dark:null,chat:1,friends:[1,2],reqs:[3,5],saved:[],
  notifs:[{t:'مريم بنت سيدي أعجبتها مشاركتك',r:0},{t:'محمد الأمين ولد أحمد بدأ متابعتك',r:0}],
  posts:[{id:1,u:1,t:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',i:1,rx:{'أحببته':5,'أعجبني':3},my:null,c:[{u:2,t:'صباح النور، حيّاك الله!'}],sh:2,ts:'منذ ساعتين'},
   {id:2,u:2,t:'من لديه طريقة مميزة لتحضير أتاي موريتاني على أصوله؟ ☕',i:0,rx:{'أضحكني':1,'أعجبني':6},my:null,c:[],sh:0,ts:'منذ 5 ساعات'},
   {id:3,u:4,t:'طبق الثيبودين اليوم 😍 ما سرّ النكهة التي تحبونها؟ #المطبخ_الموريتاني',i:1,rx:{'أحببته':9},my:null,c:[{u:1,t:'صحة وعافية!'}],sh:1,ts:'أمس'}],
  chats:{1:[{f:0,t:'السلام عليكم، شخبارك؟'}],2:[{f:0,t:'مرحباً بك في الخيام، حيّاك الله!'}]},nid:10};
 // Recover safely from older or incomplete saved sessions before the first render.
-if(!S.me||typeof S.me!=='object'||Array.isArray(S.me))S.me={n:'أنا',bio:'أحب الطبيعة والتقنية'};
-if(typeof S.me.n!=='string'||!S.me.n.trim())S.me.n='أنا';else S.me.n=S.me.n.trim().slice(0,60);
+if(!S.me||typeof S.me!=='object'||Array.isArray(S.me))S.me={n:'',fullName:'',bio:''};
+const currentNameCandidates=[
+ S.me.fullName,S.me.displayName,S.me.name,S.me.n,
+ S.user&&S.user.fullName,S.user&&S.user.displayName,S.user&&S.user.name,
+ S.profile&&S.profile.fullName,S.auth&&S.auth.user&&S.auth.user.fullName
+];
+const currentStoredName=currentNameCandidates.map(value=>String(value??'').trim().slice(0,60)).find(value=>value&&!['أنا','خيمة أنا','صاحب الخيمة','مستخدم جديد','user'].includes(value.toLowerCase()))||'';
+S.me.fullName=currentStoredName;
+S.me.n=currentStoredName||'صاحب الخيمة';
 for(const key of ['friends','reqs','saved','notifs','posts'])if(!Array.isArray(S[key]))S[key]=[];
 S.reqs=[...new Set(S.reqs.map(value=>Number(value)).filter(value=>Number.isSafeInteger(value)&&value>0))].slice(0,200);
 if(!S.chats||typeof S.chats!=='object'||Array.isArray(S.chats))S.chats={};
@@ -588,7 +595,7 @@ function importLocalBackup(file){
  };
  try{reader.readAsText(file)}catch(error){toast('تعذر فتح ملف النسخة الاحتياطية')}
 }
-const U=id=>id===0?{n:S.me.n}:(FR.find(f=>f.id===id)||{n:'؟'});
+const U=id=>id===0?{n:String(S.me.fullName||S.me.n||'صاحب الخيمة'),fullName:String(S.me.fullName||S.me.n||'صاحب الخيمة')}:(FR.find(f=>f.id===id)||{n:'؟'});
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
 const PIC={0:'assets/avatars/avatar-mohamed.webp',1:'assets/avatars/avatar-mohamed.webp',2:'assets/avatars/avatar-mariam.webp',3:'assets/avatars/avatar-el_mokhtar.webp',4:'assets/avatars/avatar-khadija.webp',5:'assets/avatars/avatar-yahia.webp',6:'assets/avatars/avatar-amina.webp'};
 const photo=id=>PIC[id]||PIC[0];
@@ -1221,7 +1228,7 @@ function reels(){
   const defaultLikes=item.local?0:(index+1)*12;
   const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts||{},id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
   const comments=(S.reelComments&&S.reelComments[id]||[]).length;
-  const name=item.local?S.me.n:U(item.u).n;
+  const name=item.local?String(S.me.fullName||S.me.n||'صاحب الخيمة'):U(item.u).n;
   const media=item.video
    ?'<video class="reel-media" data-reel-video playsinline webkit-playsinline preload="metadata" loop muted src="'+esc(safeSrc(item.video))+'"></video>'
    :'<img class="reel-media" src="'+esc(safeSrc(item.img))+'" alt="'+esc(item.t)+'" loading="'+(index>1?'lazy':'eager')+'">';
@@ -1558,6 +1565,7 @@ function openProfileEditor(){
   const oldMe=JSON.parse(JSON.stringify(S.me)),oldNid=S.nid;
   const oldSignature=JSON.stringify({n:S.me.n,username:S.me.username,gender:S.me.gender,fields:PROFILE_FIELDS.map(field=>[field.key,S.me[field.key],(S.me.profileVisibility||{})[field.key]]),featured:S.me.featuredPhotos||[]});
   S.me.n=name.slice(0,30);
+  S.me.fullName=S.me.n;
   S.me.username=username;
   S.me.gender=['male','female'].includes(d.querySelector('#profile-gender')?.value)?d.querySelector('#profile-gender').value:'unspecified';
   S.me.profileVisibility=S.me.profileVisibility||{};
@@ -1619,17 +1627,26 @@ const TENT_ITEM_OPTIONS=[
 ];
 function normalizeTentSetup(value){
  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
- const rawItems=source.items&&typeof source.items==='object'&&!Array.isArray(source.items)?source.items:{};
- const items={};
- TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=rawItems[item.key]===true});
- const validHosts=TENT_HOST_OPTIONS.map(item=>item.key);
- return {
-  color:TENT_COLOR_OPTIONS.some(item=>item.key===source.color)?source.color:'none',
-  host:validHosts.includes(source.host)?source.host:'none',
-  traveler:source.traveler===true,
-  items
+ const itemSources=[source.items,source.furniture,source.objects].filter(value=>value&&typeof value==='object');
+ const mergedItems=Object.assign({},...itemSources.filter(value=>!Array.isArray(value)));
+ const items=Object.assign({},mergedItems);
+ const aliases={mattress:['mattress','mattressRed','redMattress','bed'],cushions:['cushions','pillows'],carpet:['carpet','rug'],tea:['tea','teaSet','tea_set'],mabkhara:['mabkhara','incense']};
+ const enabled=(candidate,key)=>{
+  const sources=[mergedItems,source];
+  return (aliases[key]||[key]).some(alias=>sources.some(value=>value&&((value[alias]===true)||(Array.isArray(value)&&value.includes(alias)))));
  };
+ TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=enabled(item.key,item.key)});
+ const validHosts=TENT_HOST_OPTIONS.map(item=>item.key);
+ const hostValue=source.host||source.character||source.hostKey||'none';
+ const colorValue=source.color||source.tentColor||'none';
+ return Object.assign({},source,{
+  color:TENT_COLOR_OPTIONS.some(item=>item.key===colorValue)?colorValue:'none',
+  host:validHosts.includes(hostValue)?hostValue:'none',
+  traveler:source.traveler===true||source.saddle===true||source.travelerSaddle===true||source.rahil===true,
+  items
+ });
 }
+S.me.tent=normalizeTentSetup(S.me.tent);
 function renderTentScene(value,person,options={}){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
@@ -1752,7 +1769,7 @@ function profile(){
  const coverMarkup=renderTentScene(profileData.tent,person,{isVisitor:profileId!==0,viewerGender:S.me.gender});
  const profileAvatarMissing=profileId===0&&!String(profileData.avatar||'').trim();
  const ownerAvatarMarkup=profileAvatarMissing?'<div class="av khayma-owner-avatar khayma-owner-avatar-empty" aria-label="لم تضف صورتك بعد">'+ic('user-round',38)+'<small>'+translateLabel('لم تضف صورتك بعد')+'</small></div>':av(profileId,'khayma-owner-avatar');
- const avatarControls=isMine?'<button type="button" id="avatar-photo-edit" class="profile-avatar-edit" aria-label="تغيير الصورة الشخصية">'+ic('camera',15)+'</button>':'';
+ const avatarControls='';
  const ownerAvatarBlock='<div class="khayma-owner-photo-wrap">'+ownerAvatarMarkup+avatarControls+'</div>';
  const avatarPrompt=isMine&&profileAvatarMissing?'<div class="khayma-photo-prompt"><span>'+translateLabel('أضف صورتك لتكتمل خيمتك')+'</span><button type="button" id="profile-add-avatar">'+translateLabel('أضف صورتي')+'</button></div>':'';
  const coverEditControl='';
@@ -1769,12 +1786,12 @@ function profile(){
  const storyHighlights=canShowHighlights?(storyOwner.storyHighlights||[]).map(id=>storyPool.find(item=>String(item.id)===String(id))).filter(Boolean):[];
  const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip profile-stories-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'">'+((item.video||item.type==='video')?'<span class="profile-story-video">'+ic('play',22)+'</span>':'<img src="'+esc(safeImageSrc(item.img||''))+'" alt="قصة مميزة">')+'<span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
  const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(safeImageSrc(src))+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
- const intro=PROFILE_FIELDS.filter(field=>!['tribe','wilaya'].includes(field.key)&&profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
+ const intro=PROFILE_FIELDS.filter(field=>!['tribe','wilaya','bio'].includes(field.key)&&profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
  const username=profileData.username?'<p class="profile-username">@'+esc(profileData.username)+'</p>':'';
  const tribeVisible=!!String(profileData.tribe||'').trim()&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).tribe||'عام',isMine);
- const tribeMarkup=tribeVisible?'<div class="khayma-tribe-card"><span class="khayma-tribe-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 5 53 13v17c0 14-8 23-21 29C19 53 11 44 11 30V13L32 5Z" fill="url(#tribeGold)" stroke="#d7b36d" stroke-width="2.4"/><path d="M18 44 46 18M46 44 18 18" stroke="#fff5df" stroke-width="3.5" stroke-linecap="round"/><path d="m15 16 5-5m-5 5 7 1M49 16l-5-5m5 5-7 1M15 47l5 5m-5-5 7-1M49 47l-5 5m5-5-7-1" stroke="#fff5df" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="tribeGold" x1="10" y1="5" x2="55" y2="60"><stop stop-color="#b8873e"/><stop offset="1" stop-color="#6c4a24"/></linearGradient></defs></svg></span><span class="khayma-tribe-copy"><small>'+translateLabel('الانتماء القبلي')+'</small><b>'+esc(profileData.tribe)+'</b></span><span class="khayma-tribe-pride">'+translateLabel('فخر واعتزاز')+'</span></div>':'';
+ const tribeMarkup=tribeVisible?'<div class="khayma-tribe-card" aria-label="'+translateLabel('الانتماء القبلي')+'"><span class="khayma-tribe-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 5 53 13v17c0 14-8 23-21 29C19 53 11 44 11 30V13L32 5Z" fill="url(#tribeGold)" stroke="#d7b36d" stroke-width="2.4"/><path d="M18 44 46 18M46 44 18 18" stroke="#fff5df" stroke-width="3.5" stroke-linecap="round"/><path d="m15 16 5-5m-5 5 7 1M49 16l-5-5m5 5-7 1M15 47l5 5m-5-5 7-1M49 47l-5 5m5-5-7-1" stroke="#fff5df" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="tribeGold" x1="10" y1="5" x2="55" y2="60"><stop stop-color="#b8873e"/><stop offset="1" stop-color="#6c4a24"/></linearGradient></defs></svg></span><b>'+esc(profileData.tribe)+'</b></div>':'';
  const wilayaVisible=!!String(profileData.wilaya||'').trim()&&!!String(profileData.wilayaCode||'').trim()&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).wilaya||'عام',isMine);
- const wilayaMarkup=wilayaVisible?'<div class="khayma-wilaya-chip"><span class="khayma-wilaya-icon">⌖</span><span>'+translateLabel('الولاية')+'</span><b>'+esc(profileData.wilaya)+'</b><strong>'+esc(profileData.wilayaCode)+'</strong></div>':'';
+ const wilayaMarkup=wilayaVisible?'<div class="khayma-wilaya-chip"><strong>'+esc(profileData.wilayaCode)+'</strong><b>'+translateLabel('الولاية')+' '+esc(profileData.wilaya)+'</b></div>':'';
  const identityBadgesMarkup=tribeMarkup||wilayaMarkup?'<div class="khayma-identity-badges">'+tribeMarkup+wilayaMarkup+'</div>':'';
  const stats=isMine?[
   [memberPosts.length,'المنشورات'],[S.following.length,'يتابعهم'],[S.friends.length,'الأصدقاء']
@@ -1785,7 +1802,7 @@ function profile(){
  const completionMarkup=isMine?'<section class="profile-completion-card"><div class="profile-completion-top"><div><b>اكتمال ملفك الشخصي</b><small>'+(completion.percent===100?'أحسنت! أضفت كل المعلومات الأساسية.':'أضف بعض التفاصيل ليصبح ملفك أكثر اكتمالاً.')+'</small></div><strong>'+completion.percent+'٪</strong></div><div class="profile-completion-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+completion.percent+'"><i style="width:'+completion.percent+'%"></i></div><div class="profile-completion-bottom"><span>'+completion.completed+' من '+completion.total+' عناصر مكتملة</span><button type="button" id="profile-complete-open">'+(completion.percent===100?'مراجعة الملف':'استكمال الملف الشخصي')+'</button></div>'+(missingPreview?'<div class="profile-completion-missing"><small>ما يزال ينقصك:</small>'+missingPreview+'</div>':'')+'</section>':'';
  return (preview?'<div class="profile-preview-banner"><span>معاينة الملف كما يراه الآخرون</span><button type="button" id="profile-preview-exit">إنهاء المعاينة</button></div>':'')+
   '<div class="profile-cover khayma-profile"><div class="profile-cover-art khayma-cover-art">'+coverMarkup+'</div>'+
-  '<div class="profile-about khayma-profile-about"><div class="khayma-owner-card"><div class="khayma-owner-identity">'+ownerAvatarBlock+'<div class="khayma-owner-details"><div class="profile-identity-kicker">'+translateLabel('صاحب الخيمة')+'</div><h2><span>'+translateLabel('خيمة')+'</span><strong>'+esc(person.n)+'</strong></h2>'+username+identityBadgesMarkup+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p></div></div>'+avatarPrompt+
+  '<div class="profile-about khayma-profile-about"><div class="khayma-owner-card"><div class="khayma-owner-identity">'+ownerAvatarBlock+'<div class="khayma-owner-details"><div class="profile-identity-kicker">'+translateLabel('صاحب الخيمة')+'</div><h2><span>'+translateLabel('خيمة')+'</span><strong>'+esc(person.n)+'</strong></h2>'+username+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p></div></div>'+identityBadgesMarkup+avatarPrompt+
   '<div class="profile-intro-list">'+intro+'</div>'+statsMarkup+
   '<div class="row profile-buttons">'+profileActions+'</div>'+coverEditControl+'</div></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+
   '<div class="profile-tabs khayma-tabs" role="tablist" aria-label="أقسام الخيمة"><button role="tab" aria-selected="'+(active==='posts')+'" data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">'+translateLabel('أحاديث المجلس')+'</button><button role="tab" aria-selected="'+(active==='about')+'" data-profile-section="about" class="'+(active==='about'?'on':'')+'">'+translateLabel('عن الخيمة')+'</button><button role="tab" aria-selected="'+(active==='photos')+'" data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button role="tab" aria-selected="'+(active==='friends')+'" data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button role="tab" aria-selected="'+(active==='reels')+'" data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
@@ -2133,7 +2150,7 @@ function react(p,r){
  else{
   p.my=r;p.rx[r]=(Number(p.rx[r])||0)+1;
   const owners=Array.isArray(p.reactionUsers[r])?p.reactionUsers[r]:[];
-  const mine={id:0,name:String(S.me.n||'أنا')};
+  const mine={id:0,name:String(S.me.fullName||S.me.n||'صاحب الخيمة')};
   const mineIndex=owners.findIndex(user=>String(user.id)==='0');
   if(mineIndex>=0)owners[mineIndex]=mine;else owners.push(mine);
   p.reactionUsers[r]=owners;window._pop=p.id;
