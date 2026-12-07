@@ -4591,20 +4591,20 @@ body.reels-active #v .reels-toolbar .reels-add>.ic{
  max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;overflow-x:hidden!important;
  overscroll-behavior:contain!important;align-content:start!important;
 }
-#v .acts .rx.open{
+#v .acts .rx.open,#v .comment-reaction-wrap .comment-rx.open{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
  gap:6px!important;padding:8px!important;z-index:500!important;
 }
-#v .acts .rx.open>button{
+#v .acts .rx.open>button,#v .comment-reaction-wrap .comment-rx.open>button{
  display:flex!important;min-width:0!important;min-height:54px!important;height:auto!important;
  align-items:center!important;justify-content:center!important;gap:4px!important;
  padding:6px 3px!important;overflow:visible!important;box-sizing:border-box!important;
 }
-#v .acts .rx.open>button>span{
+#v .acts .rx.open>button>span,#v .comment-reaction-wrap .comment-rx.open>button>span{
  display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
  min-width:30px!important;min-height:30px!important;overflow:visible!important;
 }
-#v .acts .rx.open>button>small{
+#v .acts .rx.open>button>small,#v .comment-reaction-wrap .comment-rx.open>button>small{
  display:block!important;max-width:100%!important;white-space:nowrap!important;
  font-size:10px!important;line-height:1.3!important;
 }

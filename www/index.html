@@ -854,16 +854,16 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
  const nested=Array.isArray(comment.replies)?comment.replies:[];
  const canRenderReplies=depth<6&&!comment.repliesTruncated;
- const replies=canRenderReplies?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
+ const replies=repliesExpanded&&canRenderReplies?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
  const hiddenReplies=Math.max(0,Number(comment.hiddenReplyCount)||((depth>=6||comment.repliesTruncated)?nested.length:0));
- const replyCount=nested.length+hiddenReplies;
+ const replyCount=canRenderReplies?nested.length+hiddenReplies:Math.max(nested.length,hiddenReplies);
  const expandedThreads=window._expandedReplyThreads||(window._expandedReplyThreads=new Set());
  const threadKey=String(p.id)+':'+String(comment.id);
  const repliesExpanded=expandedThreads.has(threadKey);
  const repliesToggle=replyCount>0
   ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':'ردود'))+'</button>'
   :'';
- const hiddenNote=hiddenReplies?'<small class="comment-time comment-hidden-note">توجد ردود إضافية لم تُعرض في هذه الطبقة.</small>':'';
+ const hiddenNote=hiddenReplies?'<small class="comment-time comment-hidden-note">يوجد رد إضافي أو ردود أخرى لم تُعرض في هذه الطبقة.</small>':'';
  return '<div class="comment-card '+(pinned?'is-pinned':'')+'" style="--comment-depth:'+Math.min(depth,3)+'">'+(pinned?'<span class="comment-pinned-label">تعليق مثبت</span>':'')+
  '<div class="comment-main"><div class="comment-avatar-wrap">'+av(comment.u,'comment-avatar')+'</div><div class="comment-content"><div class="cm comment-bubble"><b class="comment-author">'+esc(authorName)+'</b><p class="comment-text">'+mention+esc(comment.t||'')+'</p></div>'+voice+primaryActions+extraActions+'</div></div>'+
  repliesToggle+(replies?'<div class="comment-replies" '+(repliesExpanded?'':'hidden')+'>'+replies+'</div>':'')+hiddenNote+'</div>';
@@ -2588,12 +2588,9 @@ function bind(){
    const threadKey=String(p.id)+':'+String(comment.id);
    const expanded=!expandedThreads.has(threadKey);
    if(expanded)expandedThreads.add(threadKey);else expandedThreads.delete(threadKey);
-   const card=b.closest('.comment-card');
-   const replies=card?Array.from(card.children).find(node=>node.classList.contains('comment-replies')):null;
-   if(replies)replies.hidden=!expanded;
-   b.setAttribute('aria-expanded',String(expanded));
-   const count=(Array.isArray(comment.replies)?comment.replies.length:0)+Math.max(0,Number(comment.hiddenReplyCount)||0);
-   b.textContent=expanded?'إخفاء الردود':'عرض '+count+' '+(count===1?'رداً':'ردود');
+   const oldTop=window.scrollY||0;
+   draw();
+   requestAnimationFrame(()=>window.scrollTo({top:oldTop,behavior:'auto'}));
    return;
   }
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
