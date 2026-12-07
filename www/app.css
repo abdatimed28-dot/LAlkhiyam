@@ -3138,3 +3138,518 @@ body.reels-active #v{
 .tent-customizer-footer{display:flex;gap:9px;padding:11px 14px;border-top:1px solid var(--bd);background:var(--solid)}
 .tent-customizer-footer .btn{flex:1;min-height:42px}
 @media(max-width:360px){.tent-customizer-sheet{max-height:94dvh}.tent-items-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tent-color-choice img{height:54px}}
+
+
+/* ===== Facebook-style mobile layout refinement for Al-Khiyam ===== */
+
+/* Top bar: retain the official tent artwork and brand, align three actions. */
+#brandbar .brand-actions{
+ position:absolute!important;
+ top:10px!important;
+ inset-inline-end:10px!important;
+ inset-inline-start:auto!important;
+ z-index:8!important;
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:7px!important;
+ height:40px!important;
+ margin:0!important;
+ padding:0!important;
+ direction:rtl!important;
+}
+#brandbar .brand-actions button{
+ display:grid!important;
+ flex:0 0 40px!important;
+ place-items:center!important;
+ width:40px!important;
+ min-width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:#ffffff18!important;
+ color:#fff!important;
+}
+#brandbar .brand-actions button .ic{
+ display:block!important;
+ width:24px!important;
+ height:24px!important;
+ stroke-width:1.8!important;
+}
+
+/* Compact composer: 40px account image, subtle prompt and green media action. */
+#v>.composer-launch,
+#v>.composer-launch.c{
+ width:100%!important;
+ margin:0!important;
+ padding:11px 16px 10px!important;
+ border:0!important;
+ border-bottom:1px solid #e8eee9!important;
+ border-radius:0!important;
+ background:var(--solid,#fff)!important;
+ box-shadow:none!important;
+ box-sizing:border-box!important;
+}
+#v>.composer-launch .composer-trigger{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:center!important;
+ gap:8px!important;
+ width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ direction:rtl!important;
+}
+#v>.composer-launch .composer-avatar-link{
+ flex:0 0 40px!important;
+ width:40px!important;
+ min-width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ padding:0!important;
+}
+#v>.composer-launch .composer-avatar-link .av{
+ display:block!important;
+ width:40px!important;
+ height:40px!important;
+ margin:0!important;
+ border-radius:50%!important;
+ overflow:hidden!important;
+}
+#v>.composer-launch .composer-avatar-link .av img{
+ width:100%!important;
+ height:100%!important;
+ object-fit:cover!important;
+}
+#v>.composer-launch .composer-entry{
+ display:flex!important;
+ flex:1 1 auto!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ min-width:0!important;
+ min-height:42px!important;
+ height:42px!important;
+ margin:0!important;
+ padding:0 14px!important;
+ border:1px solid #dfe6e1!important;
+ border-radius:20px!important;
+ background:#f7f9f7!important;
+ color:#68766e!important;
+ font-size:15px!important;
+ font-weight:500!important;
+ line-height:1.35!important;
+ text-align:right!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ box-shadow:none!important;
+}
+#v>.composer-launch .composer-photo-open{
+ display:grid!important;
+ flex:0 0 40px!important;
+ place-items:center!important;
+ width:40px!important;
+ min-width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:transparent!important;
+ color:#168a3b!important;
+ box-shadow:none!important;
+}
+#v>.composer-launch .composer-photo-open .ic{
+ display:block!important;
+ width:24px!important;
+ height:24px!important;
+ stroke-width:2!important;
+ color:#168a3b!important;
+}
+
+/* Stories: edge-to-edge horizontal rail with uniform portrait cards. */
+#v>.stories-section{
+ display:block!important;
+ width:100%!important;
+ margin:10px 0 0!important;
+ padding:5px 12px 10px!important;
+ box-sizing:border-box!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#v>.stories-section .stories{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:stretch!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0 0 2px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;
+ scrollbar-width:none!important;
+}
+#v>.stories-section .stories::-webkit-scrollbar{display:none!important}
+#v>.stories-section .st{
+ position:relative!important;
+ flex:0 0 105px!important;
+ width:105px!important;
+ min-width:105px!important;
+ max-width:105px!important;
+ height:180px!important;
+ min-height:180px!important;
+ max-height:180px!important;
+ padding:0!important;
+ border:1px solid #e1e8e3!important;
+ border-radius:12px!important;
+ overflow:hidden!important;
+ background-color:#dce9df!important;
+ background-size:cover!important;
+ background-position:center!important;
+ box-shadow:none!important;
+ font-size:12px!important;
+ line-height:1.3!important;
+}
+#v>.stories-section .st::after{
+ content:""!important;
+ position:absolute!important;
+ inset:0!important;
+ z-index:0!important;
+ pointer-events:none!important;
+ background:linear-gradient(0deg,#06140bba 0%,transparent 58%)!important;
+}
+#v>.stories-section .st>b{
+ position:absolute!important;
+ z-index:2!important;
+ top:9px!important;
+ inset-inline-start:9px!important;
+ inset-inline-end:auto!important;
+ width:38px!important;
+ height:38px!important;
+ border:2px solid #fff!important;
+ border-radius:50%!important;
+ background:#ffffff24!important;
+ overflow:hidden!important;
+}
+#v>.stories-section .st>b img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ border-radius:50%!important;
+ object-fit:cover!important;
+}
+#v>.stories-section .st-own{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ gap:0!important;
+ padding:0!important;
+ background:#fff!important;
+ color:#26372c!important;
+ text-shadow:none!important;
+}
+#v>.stories-section .st-own::after{display:none!important;content:none!important}
+#v>.stories-section .st-own-cover{
+ display:flex!important;
+ flex:0 0 66.6667%!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ height:66.6667%!important;
+ min-height:0!important;
+ overflow:hidden!important;
+ background:#e6eee7!important;
+}
+#v>.stories-section .st-own-cover>.av{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:0!important;
+ overflow:hidden!important;
+ background:#e6eee7!important;
+}
+#v>.stories-section .st-own-cover>.av img,
+#v>.stories-section .st-own-cover>img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ border:0!important;
+ border-radius:0!important;
+ object-fit:cover!important;
+ object-position:center!important;
+}
+#v>.stories-section .st-own-cover .story-video-thumb{
+ display:grid!important;
+ place-items:center!important;
+ width:100%!important;
+ height:100%!important;
+ background:#dce9df!important;
+ color:#168a3b!important;
+ font-size:25px!important;
+}
+#v>.stories-section .st-own-action{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:3px!important;
+ width:100%!important;
+ min-height:0!important;
+ padding:3px 2px 5px!important;
+ background:#fff!important;
+ color:#24372a!important;
+ text-align:center!important;
+}
+#v>.stories-section .st-add-plus{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 28px!important;
+ width:28px!important;
+ height:28px!important;
+ margin-top:-15px!important;
+ border:2px solid #fff!important;
+ border-radius:50%!important;
+ background:#168a3b!important;
+ color:#fff!important;
+}
+#v>.stories-section .st-add-plus .ic{
+ display:block!important;
+ width:17px!important;
+ height:17px!important;
+ stroke:#fff!important;
+ stroke-width:2.3!important;
+}
+#v>.stories-section .st-own-action small{
+ display:block!important;
+ margin:0!important;
+ color:#26372c!important;
+ font-size:12px!important;
+ font-weight:700!important;
+ line-height:1.25!important;
+ white-space:nowrap!important;
+}
+
+/* Feed filters: three small, equal-height pills. */
+#v>.home-feed-filters{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ align-items:center!important;
+ gap:7px!important;
+ width:auto!important;
+ margin:10px 12px 0!important;
+ padding:0!important;
+ overflow:visible!important;
+ background:transparent!important;
+ direction:rtl!important;
+}
+#v>.home-feed-filters button{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ min-height:36px!important;
+ height:36px!important;
+ max-height:36px!important;
+ padding:0 8px!important;
+ border:1px solid #e1e8e3!important;
+ border-radius:999px!important;
+ background:#fff!important;
+ color:#68766e!important;
+ font-size:13px!important;
+ font-weight:600!important;
+ line-height:1.2!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+ box-shadow:none!important;
+}
+#v>.home-feed-filters button.on{
+ border:1px solid #168a3b!important;
+ background:#edf7ef!important;
+ color:#168a3b!important;
+ font-weight:800!important;
+}
+
+/* Six compact RTL navigation targets, with a hairline top separator. */
+#nv{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:stretch!important;
+ justify-content:space-around!important;
+ gap:0!important;
+ width:100%!important;
+ min-height:58px!important;
+ padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px))!important;
+ border:0!important;
+ border-top:1px solid #e4e9e5!important;
+ border-radius:0!important;
+ background:var(--solid,#fff)!important;
+ box-shadow:0 -2px 9px #10251a08!important;
+ direction:rtl!important;
+ box-sizing:border-box!important;
+}
+#nv button{
+ position:relative!important;
+ display:flex!important;
+ flex:1 1 0!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:2px!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:47px!important;
+ margin:0!important;
+ padding:2px 0!important;
+ border:0!important;
+ border-radius:9px!important;
+ background:transparent!important;
+ color:#78847d!important;
+ font-size:10.5px!important;
+ font-weight:600!important;
+ line-height:1.2!important;
+ box-shadow:none!important;
+}
+#nv button .ic{
+ display:block!important;
+ flex:none!important;
+ width:24px!important;
+ height:24px!important;
+ stroke-width:1.7!important;
+}
+#nv button>span{
+ display:block!important;
+ max-width:100%!important;
+ overflow:hidden!important;
+ color:inherit!important;
+ font-size:10.5px!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+ text-overflow:ellipsis!important;
+}
+#nv button.on{color:#168a3b!important;background:#f2f8f3!important}
+#nv button .bd{
+ position:absolute!important;
+ top:0!important;
+ inset-inline-start:calc(50% + 5px)!important;
+ min-width:15px!important;
+ height:15px!important;
+ padding:0 3px!important;
+ border:1.5px solid #fff!important;
+ border-radius:10px!important;
+ background:#df3544!important;
+ color:#fff!important;
+ font-size:9px!important;
+ line-height:12px!important;
+}
+
+/* Reels: right-side RTL back control and exact icon centering. */
+#v .reels-toolbar{
+ direction:rtl!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+}
+#v .reels-toolbar button{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 40px!important;
+ width:40px!important;
+ height:40px!important;
+ min-width:40px!important;
+ min-height:40px!important;
+ margin:0!important;
+ padding:0!important;
+ text-align:center!important;
+ line-height:1!important;
+}
+#v .reels-toolbar .reels-back{
+ font-size:27px!important;
+ font-weight:500!important;
+ transform:none!important;
+}
+#v .reels-toolbar .reels-add{
+ font-size:27px!important;
+ font-weight:500!important;
+ line-height:1!important;
+ background:#087b37!important;
+}
+#v .reels-toolbar .reels-back:active,
+#v .reels-toolbar .reels-add:active{transform:scale(.94)!important}
+
+/* Profile: 16px page gutters and soft, full-width 8px section dividers. */
+#v .khayma-profile-about{
+ padding:16px 16px 4px!important;
+ box-sizing:border-box!important;
+}
+#v .khayma-owner-card{
+ padding:16px!important;
+ border-radius:16px!important;
+}
+#v .profile-section-divider{
+ display:block!important;
+ width:100vw!important;
+ max-width:100vw!important;
+ height:8px!important;
+ min-height:8px!important;
+ margin:12px calc(50% - 50vw)!important;
+ padding:0!important;
+ border:0!important;
+ background:#f0f2f5!important;
+}
+#v .khayma-tabs{
+ width:calc(100% - 32px)!important;
+ margin:0 16px!important;
+ padding:0 2px!important;
+}
+#v .profile-content{
+ width:100%!important;
+ min-width:0!important;
+ padding:16px!important;
+ box-sizing:border-box!important;
+}
+#v .profile-content>.c,
+#v .profile-content>.profile-info-card{
+ width:100%!important;
+ max-width:100%!important;
+ margin:0 0 12px!important;
+ box-sizing:border-box!important;
+}
+#v .profile-content article.post-card{
+ width:100%!important;
+ max-width:100%!important;
+ margin:0 0 12px!important;
+ border:1px solid #e7ece8!important;
+ border-radius:12px!important;
+}
+@media(max-width:380px){
+ #brandbar .brand-actions{gap:5px!important}
+ #brandbar .brand-actions button{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+ #v>.composer-launch{padding:10px 12px 9px!important}
+ #v>.composer-launch .composer-avatar-link,
+ #v>.composer-launch .composer-avatar-link .av{width:40px!important;height:40px!important}
+ #v>.stories-section{padding-inline:10px!important}
+ #v>.stories-section .stories{gap:7px!important}
+ #v>.home-feed-filters{gap:5px!important;margin-inline:10px!important}
+ #v>.home-feed-filters button{padding-inline:4px!important;font-size:12px!important}
+ #v .khayma-profile-about{padding:14px 12px 4px!important}
+ #v .khayma-owner-card{padding:12px!important}
+ #v .profile-content{padding:12px!important}
+ #nv button>span{font-size:10px!important}
+}
