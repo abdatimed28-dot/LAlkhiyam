@@ -1,4 +1,5 @@
 name: Restore approved Alkhiyam release 337
+# Reconcile the official tag and remove only newer APK release artifacts.
 
 on:
   push:
