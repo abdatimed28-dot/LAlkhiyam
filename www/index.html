@@ -79,7 +79,10 @@ const MAURITANIA_WILAYAS=[
 const PROFILE_FIELDS=[{key:'tribe',label:'اسم القبيلة',max:70},{key:'wilaya',label:'الولاية',type:'wilaya',max:60},{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
 const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 function reactionIcon(kind,size=18){
- if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 10.1 11.7 4.5a1.75 1.75 0 0 1 3.02 1.57L14 9.9h4.45a2.1 2.1 0 0 1 2.02 2.67l-1.78 6.36a2.2 2.2 0 0 1-2.12 1.6H8.6"/><path d="M3.25 10.1h3.9v10.42h-3.9a1.25 1.25 0 0 1-1.25-1.25v-7.92a1.25 1.25 0 0 1 1.25-1.25Z"/></svg>`;
+ if(kind==='أعجبني'||kind==='all'){
+  const dimension=Math.max(12,Number(size)||18);
+  return `<span class="reaction-like-badge" style="--reaction-size:${dimension}px" aria-label="إعجاب"><svg class="reaction-like-svg" width="${Math.round(dimension*.7)}" height="${Math.round(dimension*.7)}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V21H5V10H9zM9 10l4.3-7c1.2-.7 2.3.3 2 1.5L14.3 9H20c1.5 0 2.3 1.2 1.8 2.7l-2.4 7.1c-.3.7-1 1.2-1.8 1.2H9z"/></svg></span>`;
+ }
  return REACTION_ICONS[kind]||'';
 }
 
@@ -937,15 +940,39 @@ function home(){const q=(window._q||'').trim();
  </section></div>`}
 function friends(){
  const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id)&&!S.sentReqs.includes(f.id)&&!S.blockedUsers.includes(f.id));
- const row=(f,b)=>f?'<div class="fr">'+av(f.id)+'<b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div>':'';
- return '<div class="demo-note">الأسماء الظاهرة هنا حسابات نموذجية للتجربة وليست أعضاء متصلين بخادم حقيقي.</div><div class="c"><h3>طلبات الصداقة الواردة ('+S.reqs.length+')</h3>'+
-  (S.reqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn" data-ok="'+id+'">قبول</button><button class="btn g" data-no="'+id+'">رفض</button>')).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>')+'</div>'+
-  '<div class="c"><h3>الطلبات المرسلة ('+S.sentReqs.length+')</h3>'+
-  (S.sentReqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-cancel-request="'+id+'">إلغاء الطلب</button>')).join('')||'<p class="mu">لا توجد طلبات مرسلة.</p>')+'</div>'+
-  '<div class="c"><h3>أشخاص قد تعرفهم</h3>'+
-  (sug.map(f=>row(f,'<button class="btn" data-add="'+f.id+'">إضافة</button>')).join('')||'<p class="mu">لا توجد اقتراحات جديدة.</p>')+'</div>'+
-  '<div class="c"><h3>أصدقاؤك ('+S.friends.length+')</h3>'+
-  (S.friends.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-msg="'+id+'">رسالة</button><button class="btn g" data-rm="'+id+'">إزالة</button>')).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>')+'</div>';
+ const personCard=(f,actions,kind='suggested')=>{
+  if(!f)return '';
+  return '<article class="friend-person-card '+kind+'">'+
+   '<div class="friends-person-avatar">'+av(f.id)+'</div>'+
+   '<div class="friend-person-copy"><b>'+esc(f.n)+'</b>'+
+   '<div class="friend-card-actions '+kind+'">'+actions+'</div></div></article>';
+ };
+ const requests=S.reqs.map(id=>personCard(FR.find(f=>f.id===id),
+  '<button type="button" class="btn" data-ok="'+id+'">تأكيد</button><button type="button" class="btn g" data-no="'+id+'">حذف</button>',
+  'request')).join('');
+ const sent=S.sentReqs.map(id=>personCard(FR.find(f=>f.id===id),
+  '<button type="button" class="btn g" data-cancel-request="'+id+'">إلغاء الطلب</button>',
+  'sent')).join('');
+ const suggestions=sug.map(f=>personCard(f,
+  '<button type="button" class="btn" data-add="'+f.id+'">إضافة صديق</button>',
+  'suggested')).join('');
+ const friendsList=S.friends.map(id=>personCard(FR.find(f=>f.id===id),
+  '<button type="button" class="btn g" data-msg="'+id+'">رسالة</button><button type="button" class="btn g" data-rm="'+id+'">إزالة</button>',
+  'friend')).join('');
+ return '<section class="friends-page" aria-label="الأصدقاء">'+
+  '<nav class="friends-quick-nav" aria-label="التنقل بين أقسام الأصدقاء">'+
+   '<button type="button" class="active" data-friends-jump="friends-list">الأصدقاء المتصلون</button>'+
+   '<button type="button" data-friends-jump="friends-suggestions">الاقتراحات</button>'+
+  '</nav>'+
+  '<section class="friends-section" id="friends-requests"><h2>طلبات الصداقة <b>'+S.reqs.length+'</b></h2>'+
+   (requests||'<p class="friends-empty">لا توجد طلبات جديدة.</p>')+'</section>'+
+  '<section class="friends-section" id="friends-suggestions"><h2>أشخاص قد تعرفهم</h2>'+
+   (suggestions||'<p class="friends-empty">لا توجد اقتراحات جديدة.</p>')+'</section>'+
+  '<section class="friends-section" id="friends-list"><h2>أصدقاؤك <b>'+S.friends.length+'</b></h2>'+
+   (friendsList||'<p class="friends-empty">ابدأ بإضافة أصدقاء.</p>')+'</section>'+
+  '<section class="friends-section" id="friends-sent"><h2>الطلبات المرسلة <b>'+S.sentReqs.length+'</b></h2>'+
+   (sent||'<p class="friends-empty">لا توجد طلبات مرسلة.</p>')+'</section>'+
+ '</section>';
 }
 function chat(){
  const id=Number(S.chat)||0,allowMessages=!!S.privacy.allowMessages;
@@ -1028,13 +1055,13 @@ function notifs(){
   return '<article class="notification-row '+(!item.r?'unread':'read')+'" data-notification-row data-notification-search="'+esc(info.search)+'">'+
    '<div class="notification-avatar-wrap">'+avatar+'<span class="notification-type-badge '+esc(info.type)+'">'+info.badge+'</span></div>'+
    '<div class="notification-copy"><div class="notification-message"><b>'+esc(info.actorName)+'</b><span>'+esc(info.action)+'</span></div><time>'+esc(info.time)+'</time></div>'+
-   '<div class="notification-row-actions"><button type="button" data-notif-read="'+index+'" '+(item.r?'disabled':'')+' aria-label="تحديد كمقروء">✓</button><button type="button" data-notif-delete="'+index+'" aria-label="حذف الإشعار">×</button></div>'+
+   '<div class="notification-row-actions"><button type="button" class="notification-menu-toggle" data-notif-menu-toggle aria-label="خيارات الإشعار" aria-expanded="false">•••</button><div class="notification-menu"><button type="button" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'تحديد كمقروء')+'</button><button type="button" data-notif-delete="'+index+'">حذف الإشعار</button></div></div>'+
   '</article>';
  }).join('');
  const controls=S.notifs.length?'<div class="notifications-controls"><span>'+unread+' غير مقروء</span><div><button type="button" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" data-notif-clear>مسح الكل</button></div></div>':'';
  return '<section class="notifications-page" aria-label="الإشعارات">'+
   '<header class="notifications-page-header"><div><h2>الإشعارات</h2><small>'+(unread?unread+' إشعارات غير مقروءة':'كل الإشعارات')+'</small></div><button type="button" data-notif-search-focus aria-label="البحث في الإشعارات">'+ic('search',21)+'</button></header>'+
-  '<label class="notifications-search"><span>'+ic('search',17)+'</span><input id="notifications-search-input" type="search" placeholder="ابحث في الإشعارات..." autocomplete="off"></label>'+
+  '<label class="notifications-search" id="notifications-search-box" hidden><span>'+ic('search',17)+'</span><input id="notifications-search-input" type="search" placeholder="ابحث في الإشعارات..." autocomplete="off"></label>'+
   controls+
   '<div class="notifications-list">'+(rows||'<div class="notifications-empty"><span>♧</span><b>لا توجد إشعارات حالياً</b><small>ستظهر الإشعارات هنا عند حدوث تفاعلات جديدة.</small></div>')+'</div>'+
  '</section>';
@@ -2458,7 +2485,9 @@ function bind(){
  v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
  const notificationSearch=$('#notifications-search-input');
  if(notificationSearch)notificationSearch.oninput=()=>{const query=String(notificationSearch.value||'').trim().toLocaleLowerCase();v.querySelectorAll('[data-notification-row]').forEach(row=>{row.hidden=!!query&&!String(row.dataset.notificationSearch||'').includes(query)})};
- v.querySelectorAll('[data-notif-search-focus]').forEach(button=>button.onclick=()=>{const input=$('#notifications-search-input');if(input){input.focus();input.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+ v.querySelectorAll('[data-notif-search-focus]').forEach(button=>button.onclick=()=>{const box=$('#notifications-search-box'),input=$('#notifications-search-input');if(box&&input){box.hidden=!box.hidden;button.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)input.focus();else{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}}});
+ v.querySelectorAll('[data-notif-menu-toggle]').forEach(button=>button.onclick=event=>{event.stopPropagation();const current=button.closest('.notification-row-actions');v.querySelectorAll('.notification-row-actions.open').forEach(menu=>{if(menu!==current){menu.classList.remove('open');menu.querySelector('[data-notif-menu-toggle]')?.setAttribute('aria-expanded','false')}});const open=current.classList.toggle('open');button.setAttribute('aria-expanded',String(open))});
+ v.querySelectorAll('[data-friends-jump]').forEach(button=>button.onclick=()=>{const target=$('#'+button.dataset.friendsJump);v.querySelectorAll('[data-friends-jump]').forEach(item=>item.classList.toggle('active',item===button));if(target)target.scrollIntoView({behavior:'smooth',block:'start'})});
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;draw()});
  v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';if(!save())return;if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
