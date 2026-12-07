@@ -1,0 +1,104 @@
+name: Restore approved Alkhiyam release 337
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/promote-approved-337.yml"
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and release tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Download and verify the exact approved build 337 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/alkhiyam-build-337.zip"
+          mkdir -p "$RUNNER_TEMP/approved-337"
+          curl --fail --location --silent --show-error --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/15961427892/zip" \
+            --output "$archive"
+          echo "befcc2315fe5b2f9258bb3567e2c6becf60cc2be8baeced5182b31fe002abb6a  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/approved-337"
+          apk="$RUNNER_TEMP/approved-337/alkhiyam.apk"
+          test -s "$apk"
+          echo "7ef9d4cd2f69f35f9594810a26270980775c83bb9e07fe5f13becddc30a12bac  $apk" | sha256sum --check
+          echo "APPROVED_APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Point the official latest tag at build 337
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --force latest 98e90850afaed4e5cbe583db04c23ed56de5df69
+          git push --force origin refs/tags/latest
+
+      - name: Publish build 337 as the one official Alkhiyam release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          target_commitish: 98e90850afaed4e5cbe583db04c23ed56de5df69
+          name: الخيام - الإصدار المعتمد رقم 337
+          body: |
+            الإصدار المعتمد لتطبيق الخيام: البناء رقم 337.
+
+            SHA-256 لملف أثر البناء الأصلي:
+            `befcc2315fe5b2f9258bb3567e2c6becf60cc2be8baeced5182b31fe002abb6a`
+
+            SHA-256 لملف APK المستخرج:
+            `7ef9d4cd2f69f35f9594810a26270980775c83bb9e07fe5f13becddc30a12bac`
+
+            تم اعتماد هذا الإصدار بطلب صريح من مالك المشروع.
+          files: ${{ env.APPROVED_APK }}
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+
+      - name: Delete APK artifacts from builds newer than 337
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          mapfile -t run_ids < <(
+            gh api --paginate "repos/$repo/actions/runs?per_page=100" \
+              --jq '.workflow_runs[] | select(.workflow_id == 435096704 and .run_number > 337) | .id'
+          )
+          deleted=0
+          for run_id in "${run_ids[@]}"; do
+            mapfile -t artifact_ids < <(
+              gh api --paginate "repos/$repo/actions/runs/$run_id/artifacts?per_page=100" \
+                --jq '.artifacts[] | select(.name == "alkhiyam-apk") | .id'
+            )
+            for artifact_id in "${artifact_ids[@]}"; do
+              gh api --silent --method DELETE "repos/$repo/actions/artifacts/$artifact_id"
+              echo "Deleted later APK artifact $artifact_id from run $run_id"
+              deleted=$((deleted + 1))
+            done
+          done
+          echo "Deleted $deleted APK artifacts from runs newer than 337. Workflow run logs were preserved."
+
+      - name: Verify the official release points to build 337
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" \
+            --jq '{tag_name: .tag_name, name: .name, assets: [.assets[] | {name: .name, size: .size, browser_download_url: .browser_download_url, digest: .digest}]}'
