@@ -835,7 +835,7 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  const voice=comment.audio?'<div class="voice-comment-bubble"><div class="voice-wave">'+Array.from({length:24},(_,i)=>'<i style="--wave:'+(3+((i*7+Math.floor(i/3)*5)%13))+'px"></i>').join('')+'</div><audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio></div>':'';
  const badges=reactions.entries.slice().sort((a,b)=>b[1]-a[1]).slice(0,3).map(([kind])=>'<span class="comment-reaction-badge" aria-hidden="true">'+reactionIcon(kind,13)+'</span>').join('');
  const reactionSummary=reactions.total?'<span class="comment-reaction-summary" aria-label="'+reactions.total+' تفاعلاً">'+badges+'<b>'+reactions.total+'</b></span>':'';
- const reactionButton='<div class="rw comment-reaction-wrap"><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="comment-like-action '+(reactions.my?'on':'')+'" aria-label="'+esc(reactions.my||'أعجبني')+'" aria-expanded="false"><span class="comment-like-symbol">'+reactionIcon(reactions.my||'أعجبني',15)+'</span><span class="comment-like-label">'+esc(reactions.my||'أعجبني')+'</span></button><div class="rx comment-rx" role="group" aria-label="اختيار التفاعل على التعليق">'+REX.map(kind=>'<button type="button" data-a="comment-rx" data-comment-id="'+esc(comment.id)+'" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+'" title="'+esc(kind)+'" class="'+(reactions.my===kind?'selected':'')+'" aria-pressed="'+(reactions.my===kind?'true':'false')+'"><span>'+reactionIcon(kind,21)+'</span><small>'+esc(kind)+'</small></button>').join('')+'</div></div>';
+ const reactionButton='<div class="rw comment-reaction-wrap"><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="comment-like-action '+(reactions.my?'on':'')+'" aria-label="'+esc(reactions.my||'أعجبني')+'" aria-expanded="false"><span class="comment-like-symbol">'+reactionIcon(reactions.my||'أعجبني',15)+'</span><span class="comment-like-label">'+esc(reactions.my||'أعجبني')+'</span></button><div class="rx comment-rx" role="group" aria-label="اختيار التفاعل على التعليق"></div></div>';
  const primaryActions='<div class="comment-actions"><time class="comment-time">'+shortCommentAge(comment)+'</time>'+reactionButton+reactionSummary+'<button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>';
  const extraActions=(mine?'<div class="comment-extra-actions"><button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button></div>':'<div class="comment-extra-actions"><button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button></div>')+
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
@@ -2461,6 +2461,16 @@ function bind(){
  const openReactionMenu=button=>{
   if(window._closeReactionMenu)window._closeReactionMenu();
   const menu=button.closest('.rw')?.querySelector('.rx');if(!menu)return;
+  if(button.classList.contains('comment-like-action')){
+   const commentId=String(button.dataset.commentId||'');
+   menu.innerHTML=REX.map(kind=>'<button type="button" data-a="comment-rx" data-comment-id="'+esc(commentId)+'" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+'" title="'+esc(kind)+'"><span>'+reactionIcon(kind,21)+'</span><small>'+esc(kind)+'</small></button>').join('');
+   menu.querySelectorAll('[data-a="comment-rx"]').forEach(control=>control.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();
+    const article=button.closest('article[data-p]'),p=article?find(article):null;
+    const comment=p?findCommentById(p.c,commentId):null;
+    if(comment)reactComment(p,comment,control.dataset.r);
+   }));
+  }
   menu.classList.add('open');
   menu.style.position='fixed';menu.style.width=Math.min(window.innerWidth*.94,420)+'px';
   menu.style.maxWidth='94vw';menu.style.left='12px';menu.style.right='auto';menu.style.top='12px';menu.style.bottom='auto';menu.style.transform='none';
