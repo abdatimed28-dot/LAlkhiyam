@@ -1088,10 +1088,10 @@ function reels(){
     '<p class="reel-caption">'+esc(item.t||'')+'</p>'+
    '</div>'+
    '<div class="reel-action-rail">'+
-    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span>♥ '+count+'</span><small>إعجاب</small></button>'+
-    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span>◯ '+comments+'</span><small>تعليق</small></button>'+
-    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span>↗</span><small>مشاركة</small></button>'+
-    (item.video?'<button type="button" class="reel-action reel-play-toggle" data-reel-toggle-play="'+esc(id)+'" aria-label="إيقاف المقطع مؤقتاً"><span>Ⅱ</span><small>إيقاف</small></button><button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span>◖</span><small>الصوت</small></button>':'')+
+    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span class="reel-action-icon">♥</span><small class="reel-action-count">'+count+'</small></button>'+
+    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span class="reel-action-icon">◯</span><small class="reel-action-count">'+comments+'</small></button>'+
+    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span class="reel-action-icon">↗</span><small class="reel-action-label">مشاركة</small></button>'+
+    (item.video?'<button type="button" class="reel-action reel-play-toggle" data-reel-toggle-play="'+esc(id)+'" aria-label="إيقاف المقطع مؤقتاً"><span class="reel-action-icon">Ⅱ</span><small class="reel-action-label">إيقاف</small></button><button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span class="reel-action-icon">◖</span><small class="reel-action-label">الصوت</small></button>':'')+
    '</div>'+
    '<div class="reel-progress" aria-hidden="true"><i></i></div>'+
   '</article>';
@@ -1585,9 +1585,9 @@ function profile(){
   '<div class="profile-cover khayma-profile"><div class="profile-cover-art khayma-cover-art">'+coverMarkup+'</div>'+
   '<div class="profile-about khayma-profile-about"><div class="khayma-owner-card"><div class="khayma-owner-identity">'+ownerAvatarBlock+'<div class="khayma-owner-details"><div class="profile-identity-kicker">'+translateLabel('صاحب الخيمة')+'</div><h2><span>'+translateLabel('خيمة')+'</span><strong>'+esc(person.n)+'</strong></h2>'+username+'<p class="profile-bio">'+esc(canSeeProfileAudience(profileId,(profileData.profileVisibility||{}).bio||'عام',isMine)?(profileData.bio||(profileId===0?'أضف نبذة قصيرة تعرّف الناس بك':'عضو في الخيام')):(profileId===0?'نبذتك مخفية في المعاينة':'عضو في الخيام'))+'</p></div></div>'+avatarPrompt+
   '<div class="profile-intro-list">'+intro+'</div>'+statsMarkup+
-  '<div class="row profile-buttons">'+profileActions+'</div>'+coverEditControl+'</div></div><div class="profile-section-divider" aria-hidden="true"></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+'<div class="profile-section-divider" aria-hidden="true"></div>'+
+  '<div class="row profile-buttons">'+profileActions+'</div>'+coverEditControl+'</div></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+
   '<div class="profile-tabs khayma-tabs" role="tablist" aria-label="أقسام الخيمة"><button role="tab" aria-selected="'+(active==='posts')+'" data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">'+translateLabel('أحاديث المجلس')+'</button><button role="tab" aria-selected="'+(active==='about')+'" data-profile-section="about" class="'+(active==='about'?'on':'')+'">'+translateLabel('عن الخيمة')+'</button><button role="tab" aria-selected="'+(active==='photos')+'" data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button role="tab" aria-selected="'+(active==='friends')+'" data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button role="tab" aria-selected="'+(active==='reels')+'" data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
-  '<div class="profile-section-divider" aria-hidden="true"></div><div class="profile-content">'+content+'</div>';
+  '<div class="profile-content">'+content+'</div>';
 }
 
 function compressPhoto(file,maxWidth=900,quality=.72){
