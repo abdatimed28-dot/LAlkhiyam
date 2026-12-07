@@ -3825,3 +3825,129 @@ body.reels-active #v .reel-caption{
  line-height:1.3!important;text-align:right!important;white-space:nowrap!important;
  text-shadow:0 1px 4px rgba(0,0,0,.85)!important;
 }
+
+
+/* ===== Requested five-point UI repair: comments, tent objects, profile actions, input and marketplace ===== */
+
+/* Comment reactions: same shared palette as post reactions, with a compact visible count. */
+#v .comment-actions .comment-reaction-wrap{
+ display:inline-flex!important;position:relative!important;flex:0 0 auto!important;
+ align-items:center!important;gap:0!important;min-width:0!important;
+}
+#v .comment-actions .comment-like-action{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+ justify-content:center!important;gap:4px!important;min-height:22px!important;
+ margin:0!important;padding:2px 4px!important;border:0!important;border-radius:7px!important;
+ background:transparent!important;color:var(--mu)!important;
+ font-size:10.5px!important;font-weight:700!important;line-height:1.25!important;
+ white-space:nowrap!important;touch-action:pan-y!important;
+}
+#v .comment-actions .comment-like-action.on{color:#1877f2!important}
+#v .comment-actions .comment-like-symbol{
+ display:inline-grid!important;place-items:center!important;flex:0 0 15px!important;
+ width:15px!important;height:15px!important;font-size:13px!important;line-height:1!important;
+}
+#v .comment-actions .comment-like-symbol svg{
+ display:block!important;width:15px!important;height:15px!important;
+ stroke:currentColor!important;stroke-width:1.8!important;
+}
+#v .comment-actions .comment-like-label{display:inline-block!important;white-space:nowrap!important}
+#v .comment-reaction-summary{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+ gap:2px!important;min-height:19px!important;margin:0 1px!important;padding:1px 5px!important;
+ border:1px solid #e5ebe7!important;border-radius:999px!important;
+ background:#fff!important;color:#617067!important;
+ font-size:10px!important;line-height:1!important;white-space:nowrap!important;
+ direction:rtl!important;box-sizing:border-box!important;
+}
+#v .comment-reaction-badge{
+ display:inline-grid!important;place-items:center!important;width:14px!important;height:14px!important;
+ font-size:11px!important;line-height:1!important;
+}
+#v .comment-reaction-badge svg{display:block!important;width:13px!important;height:13px!important}
+#v .comment-reaction-summary>b{
+ display:inline-block!important;margin-inline-start:2px!important;
+ font-size:10px!important;font-weight:700!important;line-height:1!important;
+ font-variant-numeric:tabular-nums!important;
+}
+#v .comment-rx.open{z-index:10020!important}
+
+/* Tent customizer now presents only the tent, furniture and heritage belongings. */
+.tent-customizer-sheet .tent-items-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;align-items:stretch!important;
+}
+.tent-customizer-sheet .tent-choice-grid{min-width:0!important}
+
+/* The two owner-only profile controls always share one clean 44dp row. */
+#v .khayma-profile-about .profile-buttons{
+ display:flex!important;flex-flow:row wrap!important;align-items:stretch!important;
+ justify-content:space-between!important;gap:6px!important;
+}
+#v .khayma-profile-about .profile-buttons>.profile-edit-main,
+#v .khayma-profile-about .profile-buttons>.khayma-edit-tent-button{
+ display:inline-flex!important;flex:0 0 calc(50% - 3px)!important;
+ width:calc(50% - 3px)!important;min-width:0!important;max-width:calc(50% - 3px)!important;
+ height:44px!important;min-height:44px!important;max-height:44px!important;
+ align-items:center!important;justify-content:center!important;gap:4px!important;
+ margin:0!important;padding:0 5px!important;box-sizing:border-box!important;
+ border-radius:11px!important;font-size:12px!important;font-weight:800!important;
+ line-height:1!important;text-align:center!important;white-space:nowrap!important;
+ word-break:keep-all!important;overflow:hidden!important;text-overflow:clip!important;
+}
+#v .khayma-profile-about .profile-buttons>.profile-edit-main .ic,
+#v .khayma-profile-about .profile-buttons>.khayma-edit-tent-button .ic{
+ display:block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;
+ min-width:15px!important;max-width:15px!important;
+}
+#v .khayma-profile-about .profile-buttons>.profile-edit-main{color:#fff!important}
+#v .khayma-profile-about .profile-buttons>.khayma-edit-tent-button{color:#72512a!important}
+
+/* Comment composer: keep 12dp clear gutters and every control inside the post card. */
+#v article.post-card .comment-composer{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ direction:rtl!important;gap:6px!important;
+ width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;
+ min-width:0!important;margin:10px 12px 4px!important;padding:9px 0 0!important;
+ box-sizing:border-box!important;overflow:visible!important;
+}
+#v article.post-card .comment-composer input{
+ display:block!important;flex:1 1 0%!important;width:0!important;
+ min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;
+ margin:0!important;padding:0 10px!important;box-sizing:border-box!important;
+ border-radius:20px!important;white-space:nowrap!important;
+}
+#v article.post-card .comment-composer .voice-comment-action{
+ display:inline-flex!important;flex:0 0 42px!important;
+ width:42px!important;min-width:42px!important;max-width:42px!important;
+ height:40px!important;min-height:40px!important;margin:0!important;padding:0 4px!important;
+ align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+ white-space:nowrap!important;
+}
+#v article.post-card .comment-composer .send-comment{
+ display:inline-flex!important;flex:0 0 52px!important;
+ width:52px!important;min-width:52px!important;max-width:52px!important;
+ height:40px!important;min-height:40px!important;max-height:40px!important;
+ margin:0!important;padding:0 5px!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;border-radius:20px!important;
+ font-size:11px!important;line-height:1!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:clip!important;
+}
+
+/* Marketplace category chips: scroll all the way to the final chip with a safe end gutter. */
+#v .market-categories{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding-block:2px 10px!important;
+ padding-inline-start:12px!important;padding-inline-end:22px!important;
+ box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important;
+ overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+ scrollbar-width:none!important;scroll-padding-inline-start:12px!important;
+ scroll-padding-inline-end:22px!important;white-space:nowrap!important;
+}
+#v .market-categories::-webkit-scrollbar{display:none!important}
+#v .market-categories>button{
+ display:inline-flex!important;flex:0 0 auto!important;width:max-content!important;
+ min-width:max-content!important;max-width:none!important;white-space:nowrap!important;
+ word-break:keep-all!important;overflow-wrap:normal!important;
+}
