@@ -1459,7 +1459,7 @@ function renderTentScene(value,person){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
  const scene=TENT_ASSET_ROOT+'tent-'+config.color+'.webp';
- const host=config.host==='female'?'host-female.webp':''];
+ const host=config.host==='female'?'host-female.webp':'';
  const hostMarkup=host?'<img class="tent-host-figure" src="'+TENT_ASSET_ROOT+host+'" alt="مضيف افتراضي داخل الخيمة" loading="lazy" decoding="async">':'';
  const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
   '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
