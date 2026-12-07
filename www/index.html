@@ -353,8 +353,23 @@ function ensureCommentData(comment,baseId,depth=0,budget=null){
   comment.repliesTruncated=true;
  }
  comment.replies=rawReplies.slice(0,100);
- if(!Number.isFinite(Number(comment.likes)))comment.likes=0;
- comment.likes=Math.max(0,Math.floor(Number(comment.likes)||0));
+ const legacyLikes=Math.max(0,Math.floor(Number(comment.likes)||0));
+ const existingRx=comment.rx&&typeof comment.rx==='object'&&!Array.isArray(comment.rx)?comment.rx:null;
+ const hasExistingCounts=!!(existingRx&&REX.some(kind=>Math.max(0,Number(existingRx[kind])||0)>0));
+ const normalizedRx={};
+ REX.forEach(kind=>{
+  const raw=existingRx?existingRx[kind]:(kind==='أعجبني'?legacyLikes:0);
+  const count=Math.max(0,Math.floor(Number(raw)||0));
+  if(count)normalizedRx[kind]=count;
+ });
+ if(!hasExistingCounts&&legacyLikes>0)normalizedRx['أعجبني']=Math.max(legacyLikes,Number(comment.likedByMe)?1:0);
+ let selectedReaction=REX.includes(comment.my)?comment.my:(comment.likedByMe?'أعجبني':null);
+ if(selectedReaction&&!normalizedRx[selectedReaction])normalizedRx[selectedReaction]=1;
+ comment.rx=normalizedRx;
+ comment.my=selectedReaction;
+ comment.likes=Object.values(normalizedRx).reduce((sum,count)=>sum+count,0);
+ comment.likedByMe=selectedReaction==='أعجبني';
+ if(!comment.reactionUsers||typeof comment.reactionUsers!=='object'||Array.isArray(comment.reactionUsers))comment.reactionUsers={};
  if(budget.left<=0||depth>=6){
   comment.hiddenReplyCount=Math.max(Number(comment.hiddenReplyCount)||0,comment.replies.length);
   comment.repliesTruncated=true;
@@ -802,13 +817,26 @@ function shortCommentAge(comment){
  const days=Math.floor(hours/24);
  return days+' ي';
 }
+function commentReactionState(comment){
+ const rx=comment&&comment.rx&&typeof comment.rx==='object'&&!Array.isArray(comment.rx)?comment.rx:{};
+ const counts={};
+ REX.forEach(kind=>{const count=Math.max(0,Math.floor(Number(rx[kind])||0));if(count)counts[kind]=count});
+ const my=REX.includes(comment&&comment.my)?comment.my:(comment&&comment.likedByMe?'أعجبني':null);
+ if(my&&!counts[my])counts[my]=1;
+ const entries=REX.map(kind=>[kind,counts[kind]||0]).filter(([,count])=>count>0);
+ return {counts,my,total:entries.reduce((sum,item)=>sum+item[1],0),entries};
+}
 function commentMarkup(p,comment,depth=0,parentComment=null){
- const mine=Number(comment.u)===0,liked=!!comment.likedByMe,likes=Math.max(0,Number(comment.likes)||0),pinned=!!comment.pinned;
+ const mine=Number(comment.u)===0,pinned=!!comment.pinned;
+ const reactions=commentReactionState(comment);
  const authorName=String(U(comment.u).n||'مستخدم');
  const replyTarget=parentComment?String(U(parentComment.u).n||'مستخدم'):String(comment.replyToName||'');
  const mention=depth>0&&replyTarget?'<span class="comment-mention">@'+esc(replyTarget)+'</span> ':'';
- const voice=comment.audio?'<div class="voice-comment-bubble"><div class="voice-wave" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--wave:'+(3+((i*7+Math.floor(i/3)*5)%13))+'px"></i>').join('')+'</div><audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio></div>':'';
- const primaryActions='<div class="comment-actions"><time class="comment-time">'+shortCommentAge(comment)+'</time><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="'+(liked?'on':'')+'">'+(liked?'أعجبني':'أعجبني')+(likes?' · '+likes:'')+'</button><button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>';
+ const voice=comment.audio?'<div class="voice-comment-bubble"><div class="voice-wave">'+Array.from({length:24},(_,i)=>'<i style="--wave:'+(3+((i*7+Math.floor(i/3)*5)%13))+'px"></i>').join('')+'</div><audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio></div>':'';
+ const badges=reactions.entries.slice().sort((a,b)=>b[1]-a[1]).slice(0,3).map(([kind])=>'<span class="comment-reaction-badge" aria-hidden="true">'+reactionIcon(kind,13)+'</span>').join('');
+ const reactionSummary=reactions.total?'<span class="comment-reaction-summary" aria-label="'+reactions.total+' تفاعلاً">'+badges+'<b>'+reactions.total+'</b></span>':'';
+ const reactionButton='<div class="rw comment-reaction-wrap"><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="comment-like-action '+(reactions.my?'on':'')+'" aria-label="'+esc(reactions.my||'أعجبني')+'" aria-expanded="false"><span class="comment-like-symbol">'+reactionIcon(reactions.my||'أعجبني',15)+'</span><span class="comment-like-label">'+esc(reactions.my||'أعجبني')+'</span></button><div class="rx comment-rx" role="group" aria-label="اختيار التفاعل على التعليق">'+REX.map(kind=>'<button type="button" data-a="comment-rx" data-comment-id="'+esc(comment.id)+'" data-r="'+esc(kind)+'" aria-label="'+esc(kind)+'" title="'+esc(kind)+'" class="'+(reactions.my===kind?'selected':'')+'" aria-pressed="'+(reactions.my===kind?'true':'false')+'"><span>'+reactionIcon(kind,21)+'</span><small>'+esc(kind)+'</small></button>').join('')+'</div></div>';
+ const primaryActions='<div class="comment-actions"><time class="comment-time">'+shortCommentAge(comment)+'</time>'+reactionButton+reactionSummary+'<button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>';
  const extraActions=(mine?'<div class="comment-extra-actions"><button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button></div>':'<div class="comment-extra-actions"><button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button></div>')+
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
  const nested=Array.isArray(comment.replies)?comment.replies:[];
@@ -1621,14 +1649,6 @@ const TENT_COLOR_OPTIONS=[
  {key:'white',label:'الخيمة البيضاء',file:'tent-white-user.png'},
  {key:'black',label:'الخيمة السوداء',file:'tent-black-user.png'}
 ];
-const TENT_HOST_OPTIONS=[
- {key:'male',label:'المضيف القديم',file:'host-male.webp'},
- {key:'female',label:'المضيفة القديمة',file:'host-female.webp'},
- {key:'man-turban',label:'الرجل بالعمامة',file:'character-male.png'},
- {key:'man-blue',label:'الرجل بالدراعة الزرقاء',file:'character-male-blue-cutout.svg'},
- {key:'woman-blue',label:'المرأة بالزي الأزرق',file:'character-female.png'},
- {key:'woman-blue-close',label:'المرأة بالنقاب الأزرق',file:'character-female-close.png'}
-];
 const TENT_ITEM_OPTIONS=[
  {key:'mattress',label:'الفراش الأحمر',file:'mattress-red.webp'},
  {key:'cushions',label:'الوسائد',file:'cushions.webp'},
@@ -1647,13 +1667,11 @@ function normalizeTentSetup(value){
   return (aliases[key]||[key]).some(alias=>sources.some(value=>value&&((value[alias]===true)||(Array.isArray(value)&&value.includes(alias)))));
  };
  TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=enabled(item.key,item.key)});
- const validHosts=TENT_HOST_OPTIONS.map(item=>item.key);
- const hostValue=source.host||source.character||source.hostKey||'none';
  const colorValue=source.color||source.tentColor||'none';
  return Object.assign({},source,{
   color:TENT_COLOR_OPTIONS.some(item=>item.key===colorValue)?colorValue:'none',
-  host:validHosts.includes(hostValue)?hostValue:'none',
-  traveler:source.traveler===true||source.saddle===true||source.travelerSaddle===true||source.rahil===true,
+  host:'none',
+  traveler:false,
   items
  });
 }
@@ -1662,24 +1680,15 @@ function renderTentScene(value,person,options={}){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
  const tentOption=TENT_COLOR_OPTIONS.find(item=>item.key===config.color);
- const hostOption=TENT_HOST_OPTIONS.find(item=>item.key===config.host);
  const tentMarkup=tentOption&&tentOption.file?
   '<img class="tent-stage-tent" src="'+TENT_ASSET_ROOT+tentOption.file+'" alt="'+tentOption.label+'" loading="lazy" decoding="async">':'';
- const femaleHostKeys=['female','woman-blue','woman-blue-close'];
- const viewerIsMale=options.viewerGender==='male'||options.viewerGender==='ذكر';
- const hostAllowed=!!hostOption&&!(viewerIsMale&&femaleHostKeys.includes(hostOption.key));
- const hostMarkup=hostAllowed?
-  '<img class="tent-stage-character" src="'+TENT_ASSET_ROOT+hostOption.file+'" alt="'+hostOption.label+'" loading="lazy" decoding="async">':'';
- const travelerMarkup=config.traveler?
-  '<img class="tent-stage-traveler" src="'+TENT_ASSET_ROOT+'traveler-saddle.png" alt="سرج الرحالة" loading="lazy" decoding="async">':'';
  const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
   '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
  ).join('');
  const nameplate='<div class="tent-stage-nameplate"><strong>خيمة '+esc(name)+'</strong>'+(options.isVisitor?'<span>'+translateLabel('حيّاك الله، تفضل')+'</span>':'')+'</div>';
  return '<div class="tent-stage" data-tent-theme="'+config.color+'">'+
   '<img class="tent-stage-scene" src="'+TENT_ASSET_ROOT+TENT_SCENE_FILE+'" alt="مشهد طبيعي ثابت من الخيام" decoding="async">'+
-  tentMarkup+hostMarkup+travelerMarkup+
-  (objects?'<div class="tent-stage-objects" aria-label="مقتنيات الخيمة">'+objects+'</div>':'')+
+  tentMarkup+(objects?'<div class="tent-stage-objects" aria-label="مقتنيات الخيمة">'+objects+'</div>':'')+
   nameplate+
  '</div>';
 }
@@ -1692,24 +1701,16 @@ function openTentCustomizer(){
   const colorChoice=item=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===item.key?'is-selected':'')+'" data-tent-color="'+item.key+'" aria-pressed="'+(draft.color===item.key)+'">'+
    (item.file?'<img src="'+TENT_ASSET_ROOT+item.file+'" alt="">':'<span class="tent-no-image">المشهد الطبيعي</span>')+
    '<span>'+item.label+'</span></button>';
-  const hostChoice=item=>'<button type="button" class="tent-choice tent-host-choice '+(draft.host===item.key?'is-selected':'')+'" data-tent-host="'+item.key+'" aria-pressed="'+(draft.host===item.key)+'">'+
-   '<img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span></button>';
   const itemChoice=item=>'<button type="button" class="tent-choice tent-item-choice '+(draft.items[item.key]?'is-selected':'')+'" data-tent-item="'+item.key+'" aria-pressed="'+draft.items[item.key]+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span><i aria-hidden="true">'+(draft.items[item.key]?'✓':'+')+'</i></button>';
-  const travelerChoice='<button type="button" class="tent-choice tent-traveler-choice '+(draft.traveler?'is-selected':'')+'" data-tent-traveler aria-pressed="'+draft.traveler+'"><img src="'+TENT_ASSET_ROOT+'traveler-saddle.png" alt=""><span>سرج الرحّالة</span><i aria-hidden="true">'+(draft.traveler?'✓':'+')+'</i></button>';
   overlay.innerHTML=
    '<button type="button" class="tent-customizer-backdrop" data-tent-cancel aria-label="إغلاق"></button>'+
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
-    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تكوين خيمتي</b><small>الخلفية الطبيعية ثابتة، وكل إضافة تختارها بمفردها</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
+    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تكوين خيمتي</b><small>اختر الخيمة والمقتنيات التراثية التي تناسب مجلسك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
      '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me,{viewerGender:S.me.gender})+'</div>'+
      '<section class="tent-customizer-section"><h3>الخيمة — اختيارية</h3><p>يمكنك إبقاء المكان مفتوحاً بلا خيمة.</p><div class="tent-choice-grid tent-color-grid">'+TENT_COLOR_OPTIONS.map(colorChoice).join('')+'</div></section>'+
-     '<section class="tent-customizer-section"><h3>شخصية الخيمة — اختيارية</h3><p>اختر شخصية واحدة أو اترك المشهد بلا شخصية.</p><div class="tent-choice-grid tent-host-grid">'+
-      '<button type="button" class="tent-choice tent-host-choice '+(draft.host==='none'?'is-selected':'')+'" data-tent-host="none" aria-pressed="'+(draft.host==='none')+'"><span class="tent-host-none">بدون</span><span>بدون شخصية</span></button>'+
-      TENT_HOST_OPTIONS.filter(item=>!(S.me.gender==='male'&&['female','woman-blue','woman-blue-close'].includes(item.key))).map(hostChoice).join('')+
-     '</div></section>'+
-     '<section class="tent-customizer-section"><h3>الرحّالة — إضافة مستقلة</h3><p>يمكن إظهار السرج أو إخفاؤه دون التأثير على الخيمة أو الشخصية.</p><div class="tent-choice-grid tent-traveler-grid">'+travelerChoice+'</div></section>'+
-     '<section class="tent-customizer-section"><h3>الأثاث والمقتنيات</h3><p>كل قطعة مستقلة ويمكن إضافتها أو إزالتها على حدة.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
-     '<p class="tent-customizer-note">لا يُحفظ أي تغيير عند الإلغاء. الحفظ يتم على هذا الجهاز عبر نظام حماية البيانات الحالي.</p>'+
+     '<section class="tent-customizer-section"><h3>الأثاث والمقتنيات التراثية</h3><p>اختر السجاد والوسائد وعدة الشاي والمبخرة، ويمكن إضافة القطع أو إزالتها كلٌّ على حدة.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
+     '<p class="tent-customizer-note">تخصيص الخيمة هنا مقتصر على الخيمة والأثاث والمقتنيات فقط. لا يُحفظ أي تغيير عند الإلغاء.</p>'+
     '</div>'+
     '<footer class="tent-customizer-footer"><button type="button" class="btn g" data-tent-cancel>إلغاء</button><button type="button" class="btn" data-tent-save>حفظ الخيمة</button></footer>'+
    '</section>';
@@ -1722,20 +1723,15 @@ function openTentCustomizer(){
  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
  render();
  overlay.addEventListener('click',event=>{
-  const target=event.target.closest('[data-tent-color],[data-tent-host],[data-tent-item],[data-tent-traveler],[data-tent-save],[data-tent-cancel]');
+  const target=event.target.closest('[data-tent-color],[data-tent-item],[data-tent-save],[data-tent-cancel]');
   if(!target)return;
   if(target.hasAttribute('data-tent-cancel')){close();return}
   if(target.hasAttribute('data-tent-color')){
    const next=target.dataset.tentColor;
    draft.color=TENT_COLOR_OPTIONS.some(item=>item.key===next)?next:'none';
-  }else if(target.hasAttribute('data-tent-host')){
-   const next=target.dataset.tentHost;
-   draft.host=next==='none'||TENT_HOST_OPTIONS.some(item=>item.key===next)?next:'none';
   }else if(target.hasAttribute('data-tent-item')){
    const key=target.dataset.tentItem;
    if(TENT_ITEM_OPTIONS.some(item=>item.key===key))draft.items[key]=!draft.items[key];
-  }else if(target.hasAttribute('data-tent-traveler')){
-   draft.traveler=!draft.traveler;
   }else if(target.hasAttribute('data-tent-save')){
    const previous=S.me.tent;
    S.me.tent=normalizeTentSetup(draft);
@@ -2171,6 +2167,41 @@ function react(p,r){
  }
  draw();
 }
+function reactComment(p,comment,kind){
+ if(!comment||!REX.includes(kind))return;
+ if(window._closeReactionMenu)window._closeReactionMenu();
+ const before=JSON.stringify(comment);
+ const state=commentReactionState(comment);
+ const counts=Object.assign({},state.counts);
+ if(state.my)counts[state.my]=Math.max(0,(Number(counts[state.my])||0)-1);
+ const next=state.my===kind?null:kind;
+ if(next)counts[next]=(Number(counts[next])||0)+1;
+ REX.forEach(value=>{if(!counts[value])delete counts[value]});
+ const users=Object.assign({},comment.reactionUsers&&typeof comment.reactionUsers==='object'?comment.reactionUsers:{});
+ REX.forEach(value=>{
+  if(!Array.isArray(users[value]))return;
+  users[value]=users[value].filter(user=>user&&String(user.id)!=='0');
+  if(!users[value].length)delete users[value];
+ });
+ if(next){
+  const owners=Array.isArray(users[next])?users[next]:[];
+  const mine={id:0,name:currentUserDisplayName()};
+  const mineIndex=owners.findIndex(user=>String(user&&user.id)==='0');
+  if(mineIndex>=0)owners[mineIndex]=mine;else owners.push(mine);
+  users[next]=owners;
+ }
+ comment.rx=counts;
+ comment.my=next;
+ comment.likes=Object.values(counts).reduce((sum,count)=>sum+(Number(count)||0),0);
+ comment.likedByMe=next==='أعجبني';
+ comment.reactionUsers=users;
+ if(!persistOrRollback(()=>{
+  const restored=JSON.parse(before);
+  Object.keys(comment).forEach(key=>delete comment[key]);
+  Object.assign(comment,restored);
+ },'تعذر حفظ التفاعل؛ لم يتغير التعليق.'))return;
+ draw();
+}
 function openReactionDetails(p){
  const total=tot(p);
  if(!total){toast('لا توجد تفاعلات على هذا المنشور بعد');return}
@@ -2415,7 +2446,8 @@ function bind(){
   else if(a==='sh'){const oldShares=Math.max(0,Number(p.sh)||0),oldNid=S.nid,shared={id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience,location:p.location||'',taggedUsers:p.taggedUsers||[]};p.sh=oldShares+1;S.posts.unshift(shared);if(!save()){S.posts.shift();p.sh=oldShares;S.nid=oldNid;toast('تعذر حفظ المشاركة؛ مساحة التخزين قد تكون غير كافية');return}S.feedMode='latest';toast('تمت مشاركة نسخة على صفحتك في هذا الهاتف');draw()}
   else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){if((p.c||[]).length>=500){toast('وصل المنشور إلى الحد الأقصى للتعليقات (500).');return}const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:i.value.trim().slice(0,2000),likes:0,replies:[],createdAt:Date.now()};p.c.push(item);if(!persistOrRollback(()=>{p.c=p.c.filter(x=>x!==item)},'تعذر حفظ التعليق؛ مساحة التخزين قد تكون ممتلئة.'))return;draw()}}
-  else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const oldLiked=!!comment.likedByMe,oldLikes=Number(comment.likes)||0;comment.likedByMe=!oldLiked;comment.likes=Math.max(0,oldLikes+(comment.likedByMe?1:-1));if(!persistOrRollback(()=>{comment.likedByMe=oldLiked;comment.likes=oldLikes},'تعذر حفظ التفاعل؛ لم يتغير التعليق.'))return;draw()}}
+  else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment)reactComment(p,comment,'أعجبني')}
+  else if(a==='comment-rx'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment)reactComment(p,comment,b.dataset.r)}
   else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){if((comment.replies||[]).length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}const reply=await appPrompt('اكتب ردك على التعليق:','',{multiline:true,maxLength:500,title:'الرد على تعليق'});if(reply&&reply.trim()){const oldReplies=Array.isArray(comment.replies)?comment.replies.slice():null,oldExpanded=!!p.showAllComments;comment.replies=comment.replies||[];const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:reply.trim().slice(0,500),replyToId:comment.id,replyToName:String(U(comment.u).n||''),likes:0,replies:[],createdAt:Date.now()};comment.replies.push(item);p.showAllComments=true;if(!persistOrRollback(()=>{comment.replies=oldReplies||[];p.showAllComments=oldExpanded},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return;draw()}}}
   else if(a==='comment-edit'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0){const next=await appPrompt('تعديل تعليقك:',comment.t||'',{multiline:true,maxLength:500,title:'تعديل التعليق'});if(next!==null&&next.trim()){const oldText=comment.t,oldEdited=comment.editedAt;comment.t=next.trim().slice(0,500);comment.editedAt=Date.now();if(!persistOrRollback(()=>{comment.t=oldText;comment.editedAt=oldEdited},'تعذر حفظ تعديل التعليق؛ أُعيد النص السابق.'))return;draw()}}}
   else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&await appConfirm('هل تريد حذف هذا التعليق نهائياً؟','حذف',true)){const oldComments=JSON.stringify(p.c),remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);if(!persistOrRollback(()=>{p.c=JSON.parse(oldComments)},'تعذر حفظ حذف التعليق؛ أُعيدت التعليقات.'))return;draw()}}
@@ -2451,7 +2483,7 @@ function bind(){
   document.addEventListener('pointerdown',dismiss,true);document.addEventListener('keydown',escape);
   window.addEventListener('resize',close,{once:true});window.addEventListener('scroll',close,true);
  };
- v.querySelectorAll('article[data-p] .like-action').forEach(button=>{
+ v.querySelectorAll('article[data-p] .like-action, article[data-p] .comment-like-action').forEach(button=>{
   let holdTimer=0,longPressed=false;
   const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=0}};
   button.addEventListener('pointerdown',event=>{
