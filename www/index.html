@@ -787,7 +787,7 @@ function toggleReelLike(id,item,index,button){
   S.likedReels=oldLiked;if(hadCount)S.reelLikeCounts[id]=oldCount;else delete S.reelLikeCounts[id];
   toast('تعذر حفظ التفاعل؛ لم يتغير المقطع.');return false;
  }
- if(button){button.classList.toggle('on',!wasLiked);const count=button.querySelector('span');if(count)count.textContent='♥ '+S.reelLikeCounts[id]}
+ if(button){button.classList.toggle('on',!wasLiked);const count=button.querySelector('.reel-action-count');if(count)count.textContent=String(S.reelLikeCounts[id])}
  return true;
 }
 function findCommentById(items,id){const stack=(Array.isArray(items)?items:[]).slice().reverse(),seen=new Set();let visited=0;while(stack.length&&visited<10000){const comment=stack.pop();if(!comment||typeof comment!=='object'||seen.has(comment))continue;seen.add(comment);visited++;if(String(comment.id)===String(id))return comment;if(Array.isArray(comment.replies)){for(let i=Math.min(comment.replies.length,100)-1;i>=0;i--)stack.push(comment.replies[i])}}return null}
@@ -883,9 +883,15 @@ function home(){const q=(window._q||'').trim();
  const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
  const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
- return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(currentUserDisplayName())}؟</button></div></div>
- <div class="c stories-section"><div class="stories"><div class="st" style="background:linear-gradient(155deg,#168a1f,#09551b)" data-id="0" data-story="قصتك"><b>${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<span class="story-video-thumb" aria-label="قصة فيديو" style="display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:21px">▶</span>'):ic('plus',22)}</b>${ownActiveStories.length?'قصتك':'أضف قصة'}</div>${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}</div></div>
- <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button><button data-t="preferences">تخصيص المحتوى</button></div>
+ return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(currentUserDisplayName())}؟</button><button type="button" id="composer-photo-open" class="composer-photo-open" aria-label="إضافة صورة أو فيديو">${ic("image",22)}</button></div></div>
+ <div class="stories-section"><div class="stories">
+  <div class="st st-own" data-id="0" data-story="قصتك">
+   <div class="st-own-cover">${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img class="st-own-media" src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" loading="lazy">':'<span class="story-video-thumb" aria-label="قصة فيديو">▶</span>'):av(0)}</div>
+   <div class="st-own-action"><span class="st-add-plus">${ic('plus',18)}</span><small>${ownActiveStories.length?'قصتك':'أضف قصة'}</small></div>
+  </div>
+  ${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}
+ </div></div>
+ <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button></div>
  ${paginatedPosts(ps,'home:'+S.feedMode+':'+(S.activeGroup||0)+':'+(S.activePage||0)+':'+q.toLocaleLowerCase(),'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>')}
  <div class="compose-layer" id="compose-layer" aria-hidden="true"><button class="compose-backdrop" id="compose-backdrop" aria-label="إغلاق"></button><section class="compose-sheet" role="dialog" aria-modal="true" aria-label="إنشاء منشور">
   <div class="compose-sheet-head"><b>إنشاء منشور</b><button type="button" id="compose-close" aria-label="إغلاق">×</button></div>
@@ -1246,16 +1252,16 @@ function reels(){
     '<p class="reel-caption">'+esc(item.t||'')+'</p>'+
    '</div>'+
    '<div class="reel-action-rail">'+
-    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span>♥ '+count+'</span><small>إعجاب</small></button>'+
-    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span>◯ '+comments+'</span><small>تعليق</small></button>'+
-    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span>↗</span><small>مشاركة</small></button>'+
+    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span class="reel-action-icon" aria-hidden="true">♥</span><small class="reel-action-count">'+count+'</small><small class="reel-action-label">إعجاب</small></button>'+
+    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span class="reel-action-icon" aria-hidden="true">'+ic('chat',22)+'</span><small class="reel-action-count">'+comments+'</small><small class="reel-action-label">تعليق</small></button>'+
+    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span class="reel-action-icon" aria-hidden="true">'+ic('share',22)+'</span><small class="reel-action-label">مشاركة</small></button>'+
     (item.video?'<button type="button" class="reel-action reel-play-toggle" data-reel-toggle-play="'+esc(id)+'" aria-label="إيقاف المقطع مؤقتاً"><span>Ⅱ</span><small>إيقاف</small></button><button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span>◖</span><small>الصوت</small></button>':'')+
    '</div>'+
    '<div class="reel-progress" aria-hidden="true"><i></i></div>'+
   '</article>';
  }).join('');
  return '<section class="reels-page" aria-label="مقاطع الخيام">'+
-  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">‹</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">＋</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
+  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">＋</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
   '<div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div>'+
   '<div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div>'+
  '</section>';
@@ -2352,7 +2358,7 @@ function bind(){
   window.scrollTo({top,behavior:'auto'});
  });
  const brand=$('#brandbar');if(brand)brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t,{root:ROOT_TABS.has(b.dataset.t)})});
- const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
+ const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);const openComposerMedia=$('#composer-photo-open');if(openComposerMedia)openComposerMedia.onclick=()=>{setComposer(true);const fileInput=$('#nfile');if(fileInput)fileInput.click()};
  ['compose-close','compose-cancel','compose-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=()=>setComposer(false)});
  const layer=$('#compose-layer');if(layer)layer.onclick=e=>{if(e.target===layer)setComposer(false)};
  const editLayer=$('#edit-post-layer');
