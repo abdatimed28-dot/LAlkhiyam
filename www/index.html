@@ -105,6 +105,11 @@ const LANGUAGE_TEXT={
  'المحفوظات':['Enregistrements','Saved'],'أرشيف القصص':['Archives des stories','Story archive'],'الإعدادات والخصوصية':['Paramètres et confidentialité','Settings & privacy'],
  'تخصيص المحتوى':['Personnaliser le contenu','Customize content'],'تخصيص ما يظهر في آخر الأخبار':['Personnaliser le fil','Customize your feed'],'فتح الإعدادات':['Ouvrir les paramètres','Open settings'],
  'المنشورات':['Publications','Posts'],'الصور':['Photos','Photos'],'الفيديوهات':['Vidéos','Videos'],'التعليقات':['Commentaires','Comments'],'تعليق':['Commenter','Comment'],'مشاركة':['Partager','Share'],
+ 'علّق صديقك':['Votre ami a commenté','Your friend commented'],
+ 'على هذا المنشور':['sur cette publication','on this post'],
+ 'إخفاء بقية التعليقات':['Masquer les autres commentaires','Hide remaining comments'],
+ 'إخفاء الردود':['Masquer les réponses','Hide replies'],
+ 'يوجد رد إضافي أو ردود أخرى لم تُعرض في هذه الطبقة.':['Des réponses supplémentaires sont masquées à ce niveau.','Additional replies are hidden at this level.'],
  'أعجبني':['J’aime','Like'],'أحببته':['J’adore','Love'],'أهتم':['Solidaire','Care'],'أضحكني':['Haha','Haha'],'أدهشني':['Wouah','Wow'],'أحزنني':['Triste','Sad'],'أغضبني':['Grr','Angry'],
  'إرسال':['Envoyer','Send'],'حفظ':['Enregistrer','Save'],'حفظ التعديلات':['Enregistrer les modifications','Save changes'],'إلغاء':['Annuler','Cancel'],'تأكيد':['Confirmer','Confirm'],'إغلاق':['Fermer','Close'],'حذف':['Supprimer','Delete'],'تعديل':['Modifier','Edit'],
  'إضافة':['Ajouter','Add'],'إنشاء':['Créer','Create'],'متابعة':['Suivre','Follow'],'تتابع':['Abonné','Following'],'انضمام':['Rejoindre','Join'],'انضممت':['Membre','Joined'],'قبول':['Accepter','Accept'],'رفض':['Refuser','Reject'],'إظهار':['Afficher','Show'],'إخفاء':['Masquer','Hide'],
@@ -209,6 +214,10 @@ function translateLabel(value){
  const clean=original.trim();
  const pair=LANGUAGE_TEXT[clean];
  if(pair)return pair[APP_LANG==='fr'?0:1]||clean;
+ const moreComments=clean.match(/^عرض بقية التعليقات \((\d+)\)$/);
+ if(moreComments)return (APP_LANG==='fr'?'Voir les autres commentaires ('+moreComments[1]+')':'See remaining comments ('+moreComments[1]+')');
+ const replyCountLabel=clean.match(/^عرض (\d+) (رداً|ردّين|ردود)$/);
+ if(replyCountLabel)return (APP_LANG==='fr'?'Voir '+replyCountLabel[1]+' réponses':'Show '+replyCountLabel[1]+' replies');
  let match=clean.match(/^الأصدقاء \((\d+)\)$/);
  if(match)return (APP_LANG==='fr'?'Amis ('+match[1]+')':'Friends ('+match[1]+')');
  match=clean.match(/^عرض المزيد من المنشورات \((\d+)\)$/);
@@ -873,7 +882,7 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  const repliesExpanded=expandedThreads.has(threadKey);
  const replies=canRenderReplies&&repliesExpanded?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
  const repliesToggle=replyCount>0
-  ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':'ردود'))+'</button>'
+  ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':replyCount===2?'ردّين':'ردود'))+'</button>'
   :'';
  const hasHiddenNestedReplies=commentTreeHasHiddenReplies(nested);
  const hiddenNote=(hiddenReplies||hasHiddenNestedReplies)?'<small class="comment-time comment-hidden-note">يوجد رد إضافي أو ردود أخرى لم تُعرض في هذه الطبقة.</small>':'';
@@ -904,7 +913,7 @@ function post(p){
   .sort((a,b)=>b.stamp-a.stamp||b.index-a.index)[0]||null;
  const shownComments=p.showAllComments?orderedComments:(latestFriendComment?[latestFriendComment.comment]:[]);
  const friendCommentContext=!p.showAllComments&&latestFriendComment
-  ?'<div class="friend-comment-context"><span class="friend-comment-context-dot"></span> علّق صديقك <b>'+esc(U(latestFriendComment.comment.u).n||'صديقك')+'</b> على هذا المنشور</div>'
+  ?'<div class="friend-comment-context"><span class="friend-comment-context-dot"></span><span>علّق صديقك</span> <b>'+esc(U(latestFriendComment.comment.u).n||'صديقك')+'</b> <span>على هذا المنشور</span></div>'
   :'';
  const commentsToggle=comments.length>shownComments.length
   ?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء بقية التعليقات':'عرض بقية التعليقات ('+(comments.length-shownComments.length)+')')+'</button>'
