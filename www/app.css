@@ -4295,7 +4295,7 @@ body.reels-active #v .reels-toolbar .reels-title{
 #v .friends-empty{margin:0!important;padding:16px 4px!important;color:var(--mu)!important;font-size:13px!important;text-align:right!important}
 @media(max-width:380px){
  #v .friends-page{padding-inline:10px!important}
- #v .friends-person-avatar,#v .friends-person-avatar>.av{width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;flex-basis:66px!important}
+ #v .friends-person-avatar,#v .friends-person-avatar>.av{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important;flex-basis:70px!important}
  #v .friend-person-card{gap:9px!important}
  #v .friend-person-copy>b{font-size:15px!important}
  #v .friend-card-actions{gap:5px!important}
