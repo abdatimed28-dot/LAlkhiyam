@@ -3817,3 +3817,11 @@ body.reels-active #v .reel-caption{
  body.reels-active #v .reel-action{width:50px!important;min-width:50px!important;max-width:50px!important}
  body.reels-active #v .reel-creator{left:68px!important;right:10px!important;gap:5px!important}
 }
+
+#v>.stories-section .st-name{
+ position:relative!important;z-index:2!important;display:block!important;
+ align-self:stretch!important;margin-top:auto!important;padding:0!important;
+ color:#fff!important;font-size:12px!important;font-weight:700!important;
+ line-height:1.3!important;text-align:right!important;white-space:nowrap!important;
+ text-shadow:0 1px 4px rgba(0,0,0,.85)!important;
+}
