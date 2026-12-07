@@ -1043,7 +1043,7 @@ function notificationPresentation(item){
   /طلب صداقة/.test(raw)?'friend':
   /تعليق|علّق/.test(raw)?'comment':'notice'
  ));
- const badge=type==='follow'?'＋':type==='love'?'♥':type==='friend'?'👥':type==='comment'?'💬':type==='notice'?'•':'👍';
+ const badge=type==='like'?reactionIcon('أعجبني',17):type==='follow'?'＋':type==='love'?'♥':type==='friend'?'👥':type==='comment'?'💬':type==='notice'?'•':'•';
  const time=Number(item&&item.createdAt)>0?postAge(item):String(item&&item.ts||'الآن');
  return {actorName,actorId,action,type,badge,time,search:(actorName+' '+action+' '+raw).toLocaleLowerCase()};
 }
