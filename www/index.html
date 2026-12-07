@@ -866,12 +866,12 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
  const nested=Array.isArray(comment.replies)?comment.replies:[];
  const canRenderReplies=depth<6&&!comment.repliesTruncated;
- const replies=repliesExpanded&&canRenderReplies?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
  const hiddenReplies=Math.max(0,Number(comment.hiddenReplyCount)||((depth>=6||comment.repliesTruncated)?nested.length:0));
  const replyCount=canRenderReplies?nested.length+hiddenReplies:Math.max(nested.length,hiddenReplies);
  const expandedThreads=window._expandedReplyThreads||(window._expandedReplyThreads=new Set());
  const threadKey=String(p.id)+':'+String(comment.id);
  const repliesExpanded=expandedThreads.has(threadKey);
+ const replies=canRenderReplies&&repliesExpanded?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
  const repliesToggle=replyCount>0
   ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':'ردود'))+'</button>'
   :'';
