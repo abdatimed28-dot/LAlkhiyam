@@ -4368,3 +4368,143 @@ body.reels-active #v .reels-toolbar .reels-add>.ic{
  display:block!important;flex:none!important;margin:0!important;
  width:24px!important;height:24px!important;transform:none!important;
 }
+
+
+/* ===== Focused finishing update: story rings, profile full-bleed media, vivid reactions and friend requests ===== */
+
+/* Story avatars: 2.5dp outer green ring, then 2dp white separator before the photo. */
+#v>.stories-section .st:not(.st-own)>b{
+ border:2.5px solid #168a35!important;
+ padding:2px!important;
+ background:#fff!important;
+ box-shadow:0 1px 5px rgba(0,0,0,.22)!important;
+}
+#v>.stories-section .st:not(.st-own)>b img{
+ display:block!important;width:100%!important;height:100%!important;
+ border:0!important;border-radius:50%!important;object-fit:cover!important;
+}
+
+/* Profile timeline: only its post media breaks out to the two physical screen edges. */
+#v .profile-content article.post-card{
+ position:relative!important;display:block!important;
+ left:50%!important;transform:translateX(-50%)!important;
+ width:100vw!important;min-width:100vw!important;max-width:100vw!important;
+ margin:14px 0 0!important;padding:13px 0!important;
+ box-sizing:border-box!important;border:0!important;border-top:1px solid #e0e9e2!important;
+ border-radius:0!important;background:#fff!important;box-shadow:none!important;
+ overflow:visible!important;direction:rtl!important;
+}
+#v .profile-content article.post-card>.post-author,
+#v .profile-content article.post-card>.pt,
+#v .profile-content article.post-card>.post-stats,
+#v .profile-content article.post-card>.acts,
+#v .profile-content article.post-card>.comment-list,
+#v .profile-content article.post-card>.comments-expand,
+#v .profile-content article.post-card>.comment-composer{
+ margin-inline:16px!important;
+}
+#v .profile-content article.post-card>.post-grid{
+ position:relative!important;left:auto!important;transform:none!important;
+ display:grid!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:10px 0 0!important;padding:0!important;gap:2px!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;
+ box-sizing:border-box!important;
+}
+#v .profile-content article.post-card>.post-grid img,
+#v .profile-content article.post-card>.post-grid video{
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#v .profile-content article.post-card>.post-grid.one img{
+ height:auto!important;max-height:none!important;object-fit:cover!important;
+}
+
+/* Flat, saturated reaction badges: blue Like, red Love, consistent circular faces. */
+#v .reaction-heart-badge,
+#v .reaction-face-badge{
+ display:inline-grid!important;place-items:center!important;flex:0 0 var(--reaction-size,18px)!important;
+ width:var(--reaction-size,18px)!important;height:var(--reaction-size,18px)!important;
+ min-width:var(--reaction-size,18px)!important;min-height:var(--reaction-size,18px)!important;
+ border-radius:50%!important;overflow:hidden!important;box-sizing:border-box!important;
+ line-height:1!important;vertical-align:middle!important;
+}
+#v .reaction-heart-badge{background:#e51f50!important;color:#fff!important}
+#v .reaction-heart-badge>.reaction-heart-svg{
+ display:block!important;width:70%!important;height:70%!important;
+ fill:#fff!important;stroke:none!important;
+}
+#v .reaction-face-badge{font-size:calc(var(--reaction-size,18px)*.78)!important}
+#v .reaction-face-care{background:#ffd28a!important}
+#v .reaction-face-laugh{background:#ffce65!important}
+#v .reaction-face-wow{background:#ffbf67!important}
+#v .reaction-face-sad{background:#f5cf86!important}
+#v .reaction-face-angry{background:#f28b70!important}
+#v .rx button>span>.reaction-like-badge,
+#v .rx button>span>.reaction-heart-badge,
+#v .rx button>span>.reaction-face-badge{
+ flex:0 0 23px!important;width:23px!important;height:23px!important;
+ min-width:23px!important;min-height:23px!important;
+}
+#v .comment-actions .comment-like-symbol>.reaction-like-badge{
+ --reaction-size:16px!important;width:16px!important;height:16px!important;
+ min-width:16px!important;min-height:16px!important;flex-basis:16px!important;
+}
+#v .comment-reaction-badge>.reaction-heart-badge,
+#v .comment-reaction-badge>.reaction-face-badge,
+#v .post-reaction-badge>.reaction-heart-badge,
+#v .post-reaction-badge>.reaction-face-badge{
+ vertical-align:middle!important;
+}
+
+/* Incoming friend requests: 72dp photo, right-aligned identity, mutual line and equal 38dp actions. */
+#v .friend-person-card.request{
+ align-items:center!important;gap:12px!important;
+}
+#v .friend-person-card.request .friends-person-avatar,
+#v .friend-person-card.request .friends-person-avatar>.av{
+ flex:0 0 72px!important;width:72px!important;height:72px!important;
+ min-width:72px!important;min-height:72px!important;
+}
+#v .friend-person-card.request .friend-person-copy{
+ align-items:stretch!important;justify-content:center!important;gap:4px!important;
+ min-width:0!important;text-align:right!important;
+}
+#v .friend-person-card.request .friend-person-copy>b{
+ display:block!important;width:100%!important;margin:0!important;
+ font-size:16px!important;font-weight:800!important;line-height:1.45!important;
+ text-align:right!important;
+}
+#v .friend-person-card.request .friend-mutual-count{
+ display:block!important;width:100%!important;min-width:0!important;
+ color:#858b93!important;font-size:13px!important;font-weight:400!important;
+ line-height:1.35!important;text-align:right!important;
+}
+#v .friend-person-card.request .friend-card-actions{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ gap:7px!important;width:100%!important;margin-top:3px!important;
+}
+#v .friend-person-card.request .friend-card-actions button{
+ display:flex!important;flex:1 1 0!important;width:auto!important;max-width:none!important;
+ min-width:0!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+ padding:5px 8px!important;border:0!important;border-radius:8px!important;
+ align-items:center!important;justify-content:center!important;
+ font-size:12px!important;font-weight:800!important;line-height:1.2!important;
+ white-space:nowrap!important;
+}
+#v .friend-person-card.request .friend-card-actions>.btn:first-child{
+ background:#168a35!important;color:#fff!important;
+}
+#v .friend-person-card.request .friend-card-actions>.btn:last-child{
+ background:#e4e6eb!important;color:#263238!important;
+}
+@media(max-width:380px){
+ #v .friend-person-card.request{gap:9px!important}
+ #v .friend-person-card.request .friends-person-avatar,
+ #v .friend-person-card.request .friends-person-avatar>.av{
+  flex-basis:72px!important;width:72px!important;height:72px!important;
+  min-width:72px!important;min-height:72px!important;
+ }
+ #v .friend-person-card.request .friend-person-copy>b{font-size:15px!important}
+ #v .friend-person-card.request .friend-mutual-count{font-size:12px!important}
+ #v .friend-person-card.request .friend-card-actions{gap:5px!important}
+}
