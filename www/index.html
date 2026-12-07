@@ -839,6 +839,18 @@ function commentReactionState(comment){
  const entries=REX.map(kind=>[kind,counts[kind]||0]).filter(([,count])=>count>0);
  return {counts,my,total:entries.reduce((sum,item)=>sum+item[1],0),entries};
 }
+function commentTreeHasHiddenReplies(items,depth=0,budget={left:1200}){
+ if(!Array.isArray(items)||!items.length)return false;
+ if(depth>=6)return true;
+ for(const item of items){
+  if(!item||typeof item!=='object')continue;
+  if(budget.left<=0)return true;
+  budget.left--;
+  if(Number(item.hiddenReplyCount)>0||item.repliesTruncated)return true;
+  if(commentTreeHasHiddenReplies(item.replies,depth+1,budget))return true;
+ }
+ return false;
+}
 function commentMarkup(p,comment,depth=0,parentComment=null){
  const mine=Number(comment.u)===0,pinned=!!comment.pinned;
  const reactions=commentReactionState(comment);
@@ -863,7 +875,8 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  const repliesToggle=replyCount>0
   ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':'ردود'))+'</button>'
   :'';
- const hiddenNote=hiddenReplies?'<small class="comment-time comment-hidden-note">يوجد رد إضافي أو ردود أخرى لم تُعرض في هذه الطبقة.</small>':'';
+ const hasHiddenNestedReplies=commentTreeHasHiddenReplies(nested);
+ const hiddenNote=(hiddenReplies||hasHiddenNestedReplies)?'<small class="comment-time comment-hidden-note">يوجد رد إضافي أو ردود أخرى لم تُعرض في هذه الطبقة.</small>':'';
  return '<div class="comment-card '+(pinned?'is-pinned':'')+'" style="--comment-depth:'+Math.min(depth,3)+'">'+(pinned?'<span class="comment-pinned-label">تعليق مثبت</span>':'')+
  '<div class="comment-main"><div class="comment-avatar-wrap">'+av(comment.u,'comment-avatar')+'</div><div class="comment-content"><div class="cm comment-bubble"><b class="comment-author">'+esc(authorName)+'</b><p class="comment-text">'+mention+esc(comment.t||'')+'</p></div>'+voice+primaryActions+extraActions+'</div></div>'+
  repliesToggle+(replies?'<div class="comment-replies" '+(repliesExpanded?'':'hidden')+'>'+replies+'</div>':'')+hiddenNote+'</div>';
