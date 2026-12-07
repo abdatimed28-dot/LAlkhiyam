@@ -853,12 +853,20 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
  const extraActions=(mine?'<div class="comment-extra-actions"><button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button></div>':'<div class="comment-extra-actions"><button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button></div>')+
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':'');
  const nested=Array.isArray(comment.replies)?comment.replies:[];
- const replies=depth<6&&!comment.repliesTruncated?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
+ const canRenderReplies=depth<6&&!comment.repliesTruncated;
+ const replies=canRenderReplies?nested.map(reply=>commentMarkup(p,reply,depth+1,comment)).join(''):'';
  const hiddenReplies=Math.max(0,Number(comment.hiddenReplyCount)||((depth>=6||comment.repliesTruncated)?nested.length:0));
- const hiddenNote=hiddenReplies?'<small class="comment-time comment-hidden-note">يوجد '+hiddenReplies+' رد إضافي لم يُعرض لتخفيف التحميل.</small>':'';
+ const replyCount=nested.length+hiddenReplies;
+ const expandedThreads=window._expandedReplyThreads||(window._expandedReplyThreads=new Set());
+ const threadKey=String(p.id)+':'+String(comment.id);
+ const repliesExpanded=expandedThreads.has(threadKey);
+ const repliesToggle=replyCount>0
+  ?'<button type="button" class="comment-replies-toggle" data-a="toggle-replies" data-comment-id="'+esc(comment.id)+'" aria-expanded="'+(repliesExpanded?'true':'false')+'">'+(repliesExpanded?'إخفاء الردود':'عرض '+replyCount+' '+(replyCount===1?'رداً':'ردود'))+'</button>'
+  :'';
+ const hiddenNote=hiddenReplies?'<small class="comment-time comment-hidden-note">توجد ردود إضافية لم تُعرض في هذه الطبقة.</small>':'';
  return '<div class="comment-card '+(pinned?'is-pinned':'')+'" style="--comment-depth:'+Math.min(depth,3)+'">'+(pinned?'<span class="comment-pinned-label">تعليق مثبت</span>':'')+
  '<div class="comment-main"><div class="comment-avatar-wrap">'+av(comment.u,'comment-avatar')+'</div><div class="comment-content"><div class="cm comment-bubble"><b class="comment-author">'+esc(authorName)+'</b><p class="comment-text">'+mention+esc(comment.t||'')+'</p></div>'+voice+primaryActions+extraActions+'</div></div>'+
- (replies?'<div class="comment-replies">'+replies+'</div>':'')+hiddenNote+'</div>';
+ repliesToggle+(replies?'<div class="comment-replies" '+(repliesExpanded?'':'hidden')+'>'+replies+'</div>':'')+hiddenNote+'</div>';
 }
 function post(p){
  const mine=p.u===0,u=U(p.u),sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3);
@@ -877,8 +885,17 @@ function post(p){
  const commentBudget={left:1000};
  comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
  const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
- const shownComments=p.showAllComments?orderedComments:orderedComments.filter(comment=>comment.pinned).concat(orderedComments.filter(comment=>!comment.pinned).slice(-1));
- const commentsToggle=comments.length>1?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء التعليقات السابقة':'عرض التعليقات السابقة ('+(comments.length-1)+')')+'</button>':'';
+ const friendIds=new Set((Array.isArray(S.friends)?S.friends:[]).map(Number));
+ const latestFriendComment=comments.map((comment,index)=>({comment,index,stamp:Number(comment.createdAt)||0}))
+  .filter(item=>friendIds.has(Number(item.comment.u)))
+  .sort((a,b)=>b.stamp-a.stamp||b.index-a.index)[0]||null;
+ const shownComments=p.showAllComments?orderedComments:(latestFriendComment?[latestFriendComment.comment]:[]);
+ const friendCommentContext=!p.showAllComments&&latestFriendComment
+  ?'<div class="friend-comment-context"><span class="friend-comment-context-dot"></span> علّق صديقك <b>'+esc(U(latestFriendComment.comment.u).n||'صديقك')+'</b> على هذا المنشور</div>'
+  :'';
+ const commentsToggle=comments.length>shownComments.length
+  ?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء بقية التعليقات':'عرض بقية التعليقات ('+(comments.length-shownComments.length)+')')+'</button>'
+  :'';
  const taggedNames=(p.taggedUsers||[]).filter(id=>!(Number(id)===0&&S.privacy.tagReview&&!p.tagApproved)).map(id=>U(id).n).filter(Boolean);
  const meta=postAge(p)+(p.demo?' · <span class="post-meta-demo">محتوى تجريبي</span>':'')+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>'+(p.location?' · '+ic('map-pin',13)+' <span class="post-meta-demo">'+esc(p.location)+'</span>':'')+(taggedNames.length?' · مع '+taggedNames.map(esc).join('، '):'');
  const ownerActions=mine?'<button type="button" data-a="edit">تعديل المنشور</button><button type="button" data-a="del">حذف المنشور</button>':'<button type="button" data-a="hide">إخفاء المنشور</button><button type="button" data-a="notinterested">لست مهتماً</button><button type="button" data-a="report">إبلاغ عن المنشور</button>';
@@ -887,8 +904,8 @@ function post(p){
  '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?(/أتاي|قهوة|صباح/.test(String(p.t||''))?'<div class="pimg tea-post-visual" role="img" aria-label="جلسة أتاي موريتاني صباحية"><div class="tea-visual-copy"><small>صباح الخير · نواكشوط</small><strong>أتاي الصباح</strong><span>جلسة هادئة قبل بداية اليوم</span></div><span class="tea-visual-cup" aria-hidden="true">🫖</span><span class="tea-visual-flag" aria-hidden="true">🇲🇷</span></div>':'<div class="pimg text-post-visual" role="img" aria-label="بطاقة منشور من الخيام"><strong>حكاية من الخيام</strong><span>تواصل · إبداع · استثمار</span></div>'):'')+
  '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14,true)+'</span>').join('')+'</span><span class="post-reaction-copy">'+(summaryName?'<b>'+esc(summaryName==='أنا'?'أنت':summaryName)+'</b>'+(t>1?' و '+String(t-1).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' آخرون':''):'<b>'+t+'</b> تفاعلاً')+'</span><b class="post-reaction-count" aria-hidden="true">'+t+'</b></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta"><span>'+comments.length+' تعليق</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span></div>'+
  '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+postActionReactionIcon(p.my)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span><span class="action-count">'+Math.max(0,Number(p.rx&&p.rx['أعجبني'])||0)+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" aria-label="'+esc(r)+'" title="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,21,true)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
- '<button type="button" data-a="cm" aria-label="التعليقات">'+ic('chat',18)+'<span class="post-action-label">تعليق</span><span class="action-count">'+comments.length+'</span></button><button type="button" data-a="sh" aria-label="مشاركة المنشور">'+ic('share',18)+'<span class="post-action-label">مشاركة</span></button></div>'+
- '<div class="comment-list">'+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
+ '<button type="button" data-a="cm" aria-label="عرض التعليقات">'+ic('chat',18)+'<span class="post-action-label">تعليق</span><span class="action-count">'+comments.length+'</span></button><button type="button" data-a="sh" aria-label="مشاركة المنشور">'+ic('share',18)+'<span class="post-action-label">مشاركة</span></button></div>'+
+ '<div class="comment-list">'+friendCommentContext+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
  '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',19)+'</button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 const POST_PAGE_SIZE=12;
@@ -919,7 +936,26 @@ function home(){const q=(window._q||'').trim();
  if(S.feedMode==='groups')ps=ps.filter(p=>p.groupId&&S.joinedGroups.includes(Number(p.groupId)));
  if(S.activeGroup&&S.feedMode==='groups')ps=ps.filter(p=>Number(p.groupId)===Number(S.activeGroup));
  if(S.activePage&&S.feedMode==='pages')ps=ps.filter(p=>Number(p.pageId)===Number(S.activePage));
- ps.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+ const friendIdsForRanking=new Set((Array.isArray(S.friends)?S.friends:[]).map(Number));
+ const friendCommentStamp=postItem=>{
+  const comments=Array.isArray(postItem.c)?postItem.c:[];
+  let newest=0;
+  comments.forEach((comment,index)=>{
+   if(!friendIdsForRanking.has(Number(comment&&comment.u)))return;
+   const stamp=Number(comment.createdAt)||Number(postItem.createdAt)||0;
+   newest=Math.max(newest,stamp||index+1);
+  });
+  return newest;
+ };
+ const feedNow=Date.now(),friendSignalWindow=48*60*60*1000;
+ ps.sort((a,b)=>{
+  const aComment=friendCommentStamp(a),bComment=friendCommentStamp(b);
+  const aSignal=!!aComment&&(aComment<1000000000000||feedNow-aComment<=friendSignalWindow);
+  const bSignal=!!bComment&&(bComment<1000000000000||feedNow-bComment<=friendSignalWindow);
+  if(aSignal!==bSignal)return aSignal?-1:1;
+  if(aSignal&&bSignal&&aComment!==bComment)return bComment-aComment;
+  return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);
+ });
  const groupDestinations=GROUPS.concat(S.myGroups||[]).filter(g=>S.joinedGroups.includes(Number(g.id)));
  const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
@@ -2463,6 +2499,28 @@ function installAppBackHandler(){
 }
 function bind(){
  const v=$('#v');
+ if(!window._alkhyamNavAutoHideBound){
+  window._alkhyamNavAutoHideBound=true;
+  let previousY=Math.max(0,window.scrollY||document.documentElement.scrollTop||0);
+  const revealNavigation=()=>document.body.classList.remove('alkhyam-nav-hidden');
+  window.addEventListener('scroll',()=>{
+   const currentY=Math.max(0,window.scrollY||document.documentElement.scrollTop||0);
+   if(currentY<80){previousY=currentY;revealNavigation();return}
+   const delta=currentY-previousY;
+   if(Math.abs(delta)<7)return;
+   previousY=currentY;
+   if(delta>0&&currentY>130)document.body.classList.add('alkhyam-nav-hidden');
+   else revealNavigation();
+  },{passive:true});
+  document.addEventListener('focusin',event=>{
+   const target=event.target;
+   if(target&&target.matches&&target.matches('input,textarea,select,[contenteditable="true"]'))revealNavigation();
+  });
+  document.addEventListener('pointerdown',event=>{
+   if(event.target&&event.target.closest&&event.target.closest('#nv'))revealNavigation();
+  },true);
+  window.addEventListener('orientationchange',revealNavigation);
+ }
  v.querySelectorAll('.av img').forEach(image=>{image.onerror=()=>{const avatar=image.closest('.av');if(!avatar||!image.isConnected)return;image.remove();avatar.textContent=avatar.dataset.initial||''}});
  v.querySelectorAll('[data-post-more]').forEach(button=>button.onclick=()=>{
   const key=String(button.dataset.postMore||'posts');
@@ -2523,6 +2581,21 @@ function bind(){
  v.querySelectorAll('.post-grid img').forEach(img=>{img.style.cursor='zoom-in';let lastTap=0,pendingTap=null;img.onclick=()=>{const now=Date.now();if(lastTap&&now-lastTap<310){if(pendingTap)clearTimeout(pendingTap);pendingTap=null;lastTap=0;const article=img.closest('article[data-p]'),p=article?find(article):null;if(p){react(p,'أعجبني');toast('أعجبك هذا المنشور')}return}lastTap=now;pendingTap=setTimeout(()=>{openPhotoViewer(img.src);pendingTap=null;lastTap=0},310)}});
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
   const p=find(b),a=b.dataset.a;
+  if(a==='toggle-replies'){
+   const comment=findCommentById(p.c,b.dataset.commentId);
+   if(!comment)return;
+   const expandedThreads=window._expandedReplyThreads||(window._expandedReplyThreads=new Set());
+   const threadKey=String(p.id)+':'+String(comment.id);
+   const expanded=!expandedThreads.has(threadKey);
+   if(expanded)expandedThreads.add(threadKey);else expandedThreads.delete(threadKey);
+   const card=b.closest('.comment-card');
+   const replies=card?Array.from(card.children).find(node=>node.classList.contains('comment-replies')):null;
+   if(replies)replies.hidden=!expanded;
+   b.setAttribute('aria-expanded',String(expanded));
+   const count=(Array.isArray(comment.replies)?comment.replies.length:0)+Math.max(0,Number(comment.hiddenReplyCount)||0);
+   b.textContent=expanded?'إخفاء الردود':'عرض '+count+' '+(count===1?'رداً':'ردود');
+   return;
+  }
   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
    
   if(a==='edit'){openPostEditor(p);return}
@@ -2534,11 +2607,30 @@ function bind(){
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const wasSaved=S.saved.some(id=>String(id)===String(p.id)),previous=S.saved.slice();S.saved=wasSaved?S.saved.filter(id=>String(id)!==String(p.id)):S.saved.concat([p.id]);if(!persistOrRollback(()=>{S.saved=previous},'تعذر تحديث المحفوظات.'))return;draw();toast(wasSaved?'أُزيل المنشور من المحفوظات':'حُفظ المنشور')}
   else if(a==='sh'){const oldShares=Math.max(0,Number(p.sh)||0),oldNid=S.nid,shared={id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience,location:p.location||'',taggedUsers:p.taggedUsers||[]};p.sh=oldShares+1;S.posts.unshift(shared);if(!save()){S.posts.shift();p.sh=oldShares;S.nid=oldNid;toast('تعذر حفظ المشاركة؛ مساحة التخزين قد تكون غير كافية');return}S.feedMode='latest';toast('تمت مشاركة نسخة على صفحتك في هذا الهاتف');draw()}
-  else if(a==='cm')b.closest('article').querySelector('[data-ci]').focus();
+  else if(a==='cm'){
+   const articleId='post-'+String(p.id);
+   if((p.c||[]).length){
+    p.showAllComments=true;
+    const oldTop=window.scrollY||0;
+    draw();
+    requestAnimationFrame(()=>{
+     window.scrollTo({top:oldTop,behavior:'auto'});
+     const article=document.getElementById(articleId);
+     const list=article&&article.querySelector('.comment-list');
+     if(list)list.scrollIntoView({behavior:'smooth',block:'nearest'});
+     const input=article&&article.querySelector('[data-ci]');
+     if(input)input.focus({preventScroll:true});
+    });
+   }else{
+    const input=b.closest('article')?.querySelector('[data-ci]');
+    if(input)input.focus();
+   }
+   return;
+  }
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i.value.trim()){if((p.c||[]).length>=500){toast('وصل المنشور إلى الحد الأقصى للتعليقات (500).');return}const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:i.value.trim().slice(0,2000),likes:0,replies:[],createdAt:Date.now()};p.c.push(item);if(!persistOrRollback(()=>{p.c=p.c.filter(x=>x!==item)},'تعذر حفظ التعليق؛ مساحة التخزين قد تكون ممتلئة.'))return;draw()}}
   else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment)reactComment(p,comment,'أعجبني')}
   else if(a==='comment-rx'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment)reactComment(p,comment,b.dataset.r)}
-  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){if((comment.replies||[]).length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}const reply=await appPrompt('اكتب ردك على التعليق:','',{multiline:true,maxLength:500,title:'الرد على تعليق'});if(reply&&reply.trim()){const oldReplies=Array.isArray(comment.replies)?comment.replies.slice():null,oldExpanded=!!p.showAllComments;comment.replies=comment.replies||[];const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:reply.trim().slice(0,500),replyToId:comment.id,replyToName:String(U(comment.u).n||''),likes:0,replies:[],createdAt:Date.now()};comment.replies.push(item);p.showAllComments=true;if(!persistOrRollback(()=>{comment.replies=oldReplies||[];p.showAllComments=oldExpanded},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return;draw()}}}
+  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){if((comment.replies||[]).length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}const reply=await appPrompt('اكتب ردك على التعليق:','',{multiline:true,maxLength:500,title:'الرد على تعليق'});if(reply&&reply.trim()){const oldReplies=Array.isArray(comment.replies)?comment.replies.slice():null,oldExpanded=!!p.showAllComments;comment.replies=comment.replies||[];const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:reply.trim().slice(0,500),replyToId:comment.id,replyToName:String(U(comment.u).n||''),likes:0,replies:[],createdAt:Date.now()};comment.replies.push(item);p.showAllComments=true;if(!persistOrRollback(()=>{comment.replies=oldReplies||[];p.showAllComments=oldExpanded},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return;const expandedThreads=window._expandedReplyThreads||(window._expandedReplyThreads=new Set());expandedThreads.add(String(p.id)+':'+String(comment.id));draw()}}}
   else if(a==='comment-edit'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0){const next=await appPrompt('تعديل تعليقك:',comment.t||'',{multiline:true,maxLength:500,title:'تعديل التعليق'});if(next!==null&&next.trim()){const oldText=comment.t,oldEdited=comment.editedAt;comment.t=next.trim().slice(0,500);comment.editedAt=Date.now();if(!persistOrRollback(()=>{comment.t=oldText;comment.editedAt=oldEdited},'تعذر حفظ تعديل التعليق؛ أُعيد النص السابق.'))return;draw()}}}
   else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&await appConfirm('هل تريد حذف هذا التعليق نهائياً؟','حذف',true)){const oldComments=JSON.stringify(p.c),remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);if(!persistOrRollback(()=>{p.c=JSON.parse(oldComments)},'تعذر حفظ حذف التعليق؛ أُعيدت التعليقات.'))return;draw()}}
   else if(a==='comment-pin'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(p.u)===0){const oldPins=p.c.map(x=>!!x.pinned);p.c.forEach(x=>x.pinned=false);comment.pinned=!oldPins[p.c.indexOf(comment)];if(!persistOrRollback(()=>p.c.forEach((x,index)=>{x.pinned=oldPins[index]}),'تعذر حفظ تثبيت التعليق.'))return;draw()}}
@@ -2561,17 +2653,27 @@ function bind(){
     if(comment)reactComment(p,comment,control.dataset.r);
    }));
   }
+  const viewport=window.visualViewport;
+  const viewportWidth=Math.max(160,Number(viewport&&viewport.width)||window.innerWidth);
+  const viewportHeight=Math.max(160,Number(viewport&&viewport.height)||window.innerHeight);
+  const viewportTop=Math.max(0,Number(viewport&&viewport.offsetTop)||0);
+  const width=Math.min(viewportWidth-16,420);
+  menu.style.position='fixed';menu.style.width=width+'px';menu.style.maxWidth=(viewportWidth-16)+'px';
+  menu.style.left='8px';menu.style.right='auto';menu.style.top=(viewportTop+8)+'px';menu.style.bottom='auto';
+  menu.style.transform='none';menu.style.boxSizing='border-box';menu.style.maxHeight=Math.max(110,viewportHeight-16)+'px';
+  menu.style.overflowY='auto';menu.style.overflowX='hidden';menu.style.visibility='hidden';menu.style.zIndex='500';
   menu.classList.add('open');
-  menu.style.position='fixed';menu.style.width=Math.min(window.innerWidth*.94,420)+'px';
-  menu.style.maxWidth='94vw';menu.style.left='12px';menu.style.right='auto';menu.style.top='12px';menu.style.bottom='auto';menu.style.transform='none';
   const rect=button.getBoundingClientRect(),box=menu.getBoundingClientRect();
-  const width=Math.min(window.innerWidth*.94,420),height=box.height||64;
-  const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left+rect.width/2-width/2));
-  const top=rect.top>=height+16?rect.top-height-8:Math.min(Math.max(10,window.innerHeight-height-10),rect.bottom+8);
-  menu.style.left=left+'px';menu.style.top=top+'px';button.setAttribute('aria-expanded','true');
+  const height=Math.min(box.height||120,Math.max(110,viewportHeight-16));
+  const left=Math.max(8,Math.min(viewportWidth-width-8,rect.left+rect.width/2-width/2));
+  const minimumTop=viewportTop+8,maximumBottom=viewportTop+viewportHeight-8;
+  const above=rect.top-height-8,below=rect.bottom+8;
+  const top=above>=minimumTop?above:(below+height<=maximumBottom?below:Math.max(minimumTop,Math.min(maximumBottom-height,below)));
+  menu.style.left=left+'px';menu.style.top=top+'px';menu.style.visibility='visible';
+  button.setAttribute('aria-expanded','true');
   const close=()=>{
    menu.classList.remove('open');
-   ['position','width','maxWidth','left','right','top','bottom','transform'].forEach(key=>menu.style[key]='');
+   ['position','width','maxWidth','left','right','top','bottom','transform','boxSizing','maxHeight','overflowY','overflowX','visibility','zIndex'].forEach(key=>menu.style[key]='');
    button.setAttribute('aria-expanded','false');
    document.removeEventListener('pointerdown',dismiss,true);document.removeEventListener('keydown',escape);
    window.removeEventListener('resize',close);window.removeEventListener('scroll',close,true);
