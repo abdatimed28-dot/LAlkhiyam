@@ -79,11 +79,15 @@ const MAURITANIA_WILAYAS=[
 const PROFILE_FIELDS=[{key:'tribe',label:'اسم القبيلة',max:70},{key:'wilaya',label:'الولاية',type:'wilaya',max:60},{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
 const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
 function reactionIcon(kind,size=18){
+ const dimension=Math.max(12,Number(size)||18);
  if(kind==='أعجبني'||kind==='all'){
-  const dimension=Math.max(12,Number(size)||18);
   return `<span class="reaction-like-badge" style="--reaction-size:${dimension}px" aria-label="إعجاب"><svg class="reaction-like-svg" width="${Math.round(dimension*.7)}" height="${Math.round(dimension*.7)}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V21H5V10H9zM9 10l4.3-7c1.2-.7 2.3.3 2 1.5L14.3 9H20c1.5 0 2.3 1.2 1.8 2.7l-2.4 7.1c-.3.7-1 1.2-1.8 1.2H9z"/></svg></span>`;
  }
- return REACTION_ICONS[kind]||'';
+ if(kind==='أحببته'){
+  return `<span class="reaction-heart-badge" style="--reaction-size:${dimension}px" aria-label="حب"><svg class="reaction-heart-svg" width="${Math.round(dimension*.7)}" height="${Math.round(dimension*.7)}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.4-5.4-9.8-10.2C1.1 7.2 3.2 4 6.8 4c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.2 4.6 6.8C20.4 15.6 12 21 12 21z"/></svg></span>`;
+ }
+ const faceClass={'أهتم':'care','أضحكني':'laugh','أدهشني':'wow','أحزنني':'sad','أغضبني':'angry'}[kind]||'care';
+ return `<span class="reaction-face-badge reaction-face-${faceClass}" style="--reaction-size:${dimension}px" aria-label="${kind}">${REACTION_ICONS[kind]||''}</span>`;
 }
 
 const LANGUAGE_OPTIONS=['auto','ar','fr','en'];
@@ -942,9 +946,17 @@ function friends(){
  const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id)&&!S.sentReqs.includes(f.id)&&!S.blockedUsers.includes(f.id));
  const personCard=(f,actions,kind='suggested')=>{
   if(!f)return '';
+  let mutualMarkup='';
+  if(kind==='request'){
+   const profile=S.friendProfiles&&S.friendProfiles[f.id];
+   const mutualCount=profile&&Array.isArray(profile.friends)
+    ?new Set(profile.friends.map(Number).filter(id=>Number.isSafeInteger(id)&&S.friends.includes(id))).size
+    :null;
+   mutualMarkup='<small class="friend-mutual-count">'+(mutualCount===null?'عدد الأصدقاء المشتركين غير متاح':mutualCount+' أصدقاء مشتركون')+'</small>';
+  }
   return '<article class="friend-person-card '+kind+'">'+
    '<div class="friends-person-avatar">'+av(f.id)+'</div>'+
-   '<div class="friend-person-copy"><b>'+esc(f.n)+'</b>'+
+   '<div class="friend-person-copy"><b>'+esc(f.n)+'</b>'+mutualMarkup+
    '<div class="friend-card-actions '+kind+'">'+actions+'</div></div></article>';
  };
  const requests=S.reqs.map(id=>personCard(FR.find(f=>f.id===id),
