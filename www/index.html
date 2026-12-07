@@ -52,7 +52,7 @@ const safeVideoSrc=value=>{const src=String(value||'').trim();return /^(https?:\
 const storyIsActive=item=>!item||!Number(item.createdAt)||Date.now()-Number(item.createdAt)<86400000;
 const postMatchesPreferences=post=>{const body=String(post&&post.t||'').toLocaleLowerCase();return !(S.notInterests||[]).some(term=>String(term||'').trim()&&body.includes(String(term).toLocaleLowerCase()))};
 const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
-const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',arrowRight:'M5 12h14M13 6l6 6-6 6',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const KEY='tweymirett_v2';
 const FR=[{id:1,n:'محمد الأمين ولد أحمد'},{id:2,n:'مريم بنت سيدي'},{id:3,n:'المختار ولد بونا'},{id:4,n:'خديجة منت محمد'},{id:5,n:'يحيى ولد المختار'},{id:6,n:'آمنة منت محمود'}];
@@ -876,7 +876,7 @@ function post(p){
  '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+reactionIcon(p.my||'أعجبني',18)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span><span class="action-count">'+Math.max(0,Number(p.rx&&p.rx['أعجبني'])||0)+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" aria-label="'+esc(r)+'" title="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,21)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
  '<button type="button" data-a="cm" aria-label="التعليقات">'+ic('chat',18)+'<span class="action-count">'+comments.length+'</span></button><button type="button" data-a="sh" aria-label="مشاركة المنشور">'+ic('share',18)+'</button></div>'+
  '<div class="comment-list">'+shownComments.map(comment=>commentMarkup(p,comment)).join('')+'</div>'+commentsToggle+
- '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',17)+'<span>صوت</span></button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
+ '<div class="comment-composer"><input placeholder="اكتب تعليقاً..." data-ci aria-label="اكتب تعليقاً"><button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',19)+'</button><button type="button" class="send-comment" data-a="send">إرسال</button></div></article>';
 }
 const POST_PAGE_SIZE=12;
 function paginatedPosts(items,key,emptyMarkup){
@@ -911,7 +911,7 @@ function home(){const q=(window._q||'').trim();
  const pageDestinations=PAGES.concat(S.myPages||[]).filter(p=>S.followedPages.includes(Number(p.id)));
  const composerDestination= S.feedMode==='groups'&&S.activeGroup?'group:'+S.activeGroup:S.feedMode==='pages'&&S.activePage?'page:'+S.activePage:'timeline';
  const destinationOptions='<option value="timeline" '+(composerDestination==='timeline'?'selected':'')+'>ملفي الشخصي</option>'+groupDestinations.map(g=>'<option value="group:'+Number(g.id)+'" '+(composerDestination==='group:'+g.id?'selected':'')+'>مجموعة: '+esc(g.n)+'</option>').join('')+pageDestinations.map(p=>'<option value="page:'+Number(p.id)+'" '+(composerDestination==='page:'+p.id?'selected':'')+'>صفحة: '+esc(p.n)+'</option>').join('');
- return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر يا ${esc(currentUserDisplayName())}؟</button><button type="button" id="composer-photo-open" class="composer-photo-open" aria-label="إضافة صورة أو فيديو">${ic("image",22)}</button></div></div>
+ return ` <div class="composer-launch c"><div class="row composer-trigger"><button type="button" class="avatar-profile-link composer-avatar-link" data-profile-open="0" aria-label="فتح ملفي الشخصي">${av(0)}</button><button type="button" id="composer-open" class="composer-entry">بماذا تفكر؟</button><button type="button" id="composer-photo-open" class="composer-photo-open" aria-label="إضافة صورة أو فيديو">${ic("image",22)}</button></div></div>
  <div class="stories-section"><div class="stories">
   <div class="st st-own" data-id="0" data-story="قصتك">
    <div class="st-own-cover">${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img class="st-own-media" src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" loading="lazy">':'<span class="story-video-thumb" aria-label="قصة فيديو">▶</span>'):av(0)}</div>
@@ -993,11 +993,51 @@ function chat(){
   '<div class="chat-local-note">قائمة محادثاتك على هذا الجهاز، مرتّبة حسب وقت آخر رسالة.</div>'+
   '<div class="chat-thread-list">'+(rows||'<div class="chat-inbox-empty">'+ic('message-circle',30)+'<b>لا توجد محادثات بعد</b><span>ابدأ محادثة مع أحد أصدقائك لتظهر هنا</span></div>')+'</div></section>';
 }
+function notificationPresentation(item){
+ const raw=String(item&&item.t||'إشعار من الخيام').trim();
+ const known=(FR||[]).slice().sort((a,b)=>String(b.n).length-String(a.n).length);
+ const match=known.find(person=>raw.includes(person.n));
+ const actorName=String(item&&item.actorName||match&&match.n||'عضو في الخيام');
+ const savedId=Number(item&&(item.actorId??item.userId));
+ const actorId=Number.isSafeInteger(savedId)&&savedId>0?savedId:(match?Number(match.id):null);
+ let action=String(item&&item.action||'').trim();
+ if(!action){
+  action=match?raw.replace(match.n,'').trim():raw.replace(actorName,'').trim();
+  if(/بدأ\\s*متابعتك|متابعتك/.test(raw))action='بدأ متابعتك';
+  else if(/أعجبت|أعجب|إعجاب/.test(raw))action='أعجبت بمشاركتك';
+  else if(/طلب صداقة/.test(raw))action='أرسل إليك طلب صداقة';
+  else if(/تعليق|علّق/.test(raw))action='تفاعل مع تعليقك';
+  if(!action)action='لديك إشعار جديد';
+ }
+ const type=String(item&&item.type||(
+  /متابعتك/.test(raw)?'follow':
+  /أعجبت|أعجب|إعجاب/.test(raw)?'like':
+  /أحب/.test(raw)?'love':
+  /طلب صداقة/.test(raw)?'friend':
+  /تعليق|علّق/.test(raw)?'comment':'notice'
+ ));
+ const badge=type==='follow'?'＋':type==='love'?'♥':type==='friend'?'👥':type==='comment'?'💬':type==='notice'?'•':'👍';
+ const time=Number(item&&item.createdAt)>0?postAge(item):String(item&&item.ts||'الآن');
+ return {actorName,actorId,action,type,badge,time,search:(actorName+' '+action+' '+raw).toLocaleLowerCase()};
+}
 function notifs(){
  const unread=S.notifs.filter(item=>!item.r).length;
- const controls=S.notifs.length?'<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:10px"><span class="mu">غير المقروء: '+unread+'</span><span class="row"><button type="button" class="btn g" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" class="btn g" data-notif-clear>مسح الكل</button></span></div>':'';
- const rows=S.notifs.map((item,index)=>'<div class="fr" style="align-items:center;opacity:'+(item.r?'.72':'1')+'"><span class="dot" style="opacity:'+(item.r?'.2':'1')+'"></span><span style="flex:1;min-width:0">'+esc(item.t)+'</span><span class="row"><button type="button" class="btn g" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'قراءة')+'</button><button type="button" class="btn g" data-notif-delete="'+index+'">حذف</button></span></div>').join('');
- return '<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>'+controls+(rows||'<p class="mu">لا توجد إشعارات.</p>')+'</div>';
+ const rows=S.notifs.map((item,index)=>{
+  const info=notificationPresentation(item);
+  const avatar=info.actorId!==null?av(info.actorId,'notification-avatar'):('<span class="notification-avatar-fallback">'+esc((info.actorName[0]||'خ').toUpperCase())+'</span>');
+  return '<article class="notification-row '+(!item.r?'unread':'read')+'" data-notification-row data-notification-search="'+esc(info.search)+'">'+
+   '<div class="notification-avatar-wrap">'+avatar+'<span class="notification-type-badge '+esc(info.type)+'">'+info.badge+'</span></div>'+
+   '<div class="notification-copy"><div class="notification-message"><b>'+esc(info.actorName)+'</b><span>'+esc(info.action)+'</span></div><time>'+esc(info.time)+'</time></div>'+
+   '<div class="notification-row-actions"><button type="button" data-notif-read="'+index+'" '+(item.r?'disabled':'')+' aria-label="تحديد كمقروء">✓</button><button type="button" data-notif-delete="'+index+'" aria-label="حذف الإشعار">×</button></div>'+
+  '</article>';
+ }).join('');
+ const controls=S.notifs.length?'<div class="notifications-controls"><span>'+unread+' غير مقروء</span><div><button type="button" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" data-notif-clear>مسح الكل</button></div></div>':'';
+ return '<section class="notifications-page" aria-label="الإشعارات">'+
+  '<header class="notifications-page-header"><div><h2>الإشعارات</h2><small>'+(unread?unread+' إشعارات غير مقروءة':'كل الإشعارات')+'</small></div><button type="button" data-notif-search-focus aria-label="البحث في الإشعارات">'+ic('search',21)+'</button></header>'+
+  '<label class="notifications-search"><span>'+ic('search',17)+'</span><input id="notifications-search-input" type="search" placeholder="ابحث في الإشعارات..." autocomplete="off"></label>'+
+  controls+
+  '<div class="notifications-list">'+(rows||'<div class="notifications-empty"><span>♧</span><b>لا توجد إشعارات حالياً</b><small>ستظهر الإشعارات هنا عند حدوث تفاعلات جديدة.</small></div>')+'</div>'+
+ '</section>';
 }
 function markNotificationRead(index){
  const item=S.notifs[Number(index)];if(!item||item.r)return false;
@@ -1289,7 +1329,7 @@ function reels(){
   '</article>';
  }).join('');
  return '<section class="reels-page" aria-label="مقاطع الخيام">'+
-  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">＋</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
+  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">'+ic('arrowRight',24)+'</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">'+ic('plus',24)+'</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
   '<div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div>'+
   '<div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div>'+
  '</section>';
@@ -2296,14 +2336,14 @@ async function recordVoiceComment(button,p){
   const session={postId:p.id,recorder,button,stream,timer:null,uiTimer:null,startedAt:Date.now()};
   window._voiceSession=session;
   button.classList.add('recording');
-  button.innerHTML=ic('mic',18)+'<i class="voice-live-dot"></i><span class="voice-timer">00:00</span>';session.uiTimer=setInterval(()=>{const elapsed=Math.floor((Date.now()-session.startedAt)/1000);const clock=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');const label=button.querySelector('.voice-timer');if(label)label.textContent=clock},1000);
+  button.innerHTML=ic('mic',19)+'<i class="voice-live-dot"></i>';
   toast('يتم التسجيل الآن… اضغط إيقاف عند الانتهاء');
-  recorder.onerror=()=>{if(session.uiTimer)clearInterval(session.uiTimer);stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');button.innerHTML=ic('mic',17)+'<span>صوت</span>';window._voiceSession=null;toast('تعذر تسجيل الصوت')};
+  recorder.onerror=()=>{if(session.uiTimer)clearInterval(session.uiTimer);stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');button.innerHTML=ic('mic',19);window._voiceSession=null;toast('تعذر تسجيل الصوت')};
   recorder.onstop=()=>{
    if(session.timer)clearTimeout(session.timer);if(session.uiTimer)clearInterval(session.uiTimer);
    stream.getTracks().forEach(t=>t.stop());
    button.classList.remove('recording');
-   button.innerHTML=ic('mic',17)+'<span>صوت</span>';
+   button.innerHTML=ic('mic',19);
    window._voiceSession=null;
    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
    if(!blob.size){toast('لم يتم التقاط صوت');return}
@@ -2321,7 +2361,7 @@ async function recordVoiceComment(button,p){
   session.timer=setTimeout(()=>{if(window._voiceSession===session&&recorder.state==='recording'){toast('انتهت مدة التسجيل القصوى');recorder.stop()}},25000);
  }catch(error){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  button.classList.remove('recording');button.innerHTML=ic('mic',17)+'<span>صوت</span>';
+  button.classList.remove('recording');button.innerHTML=ic('mic',19);
   window._voiceSession=null;
   const msg=error&&error.name==='NotAllowedError'?'اسمح للخيام باستخدام الميكروفون من إعدادات الهاتف.':'تعذر فتح الميكروفون؛ تحقق من إذن الصوت.';
   toast(msg);
@@ -2416,6 +2456,9 @@ function bind(){
  v.querySelectorAll('[data-notif-read-all]').forEach(b=>b.onclick=markAllNotificationsRead);
  v.querySelectorAll('[data-notif-delete]').forEach(b=>b.onclick=()=>deleteNotification(b.dataset.notifDelete));
  v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
+ const notificationSearch=$('#notifications-search-input');
+ if(notificationSearch)notificationSearch.oninput=()=>{const query=String(notificationSearch.value||'').trim().toLocaleLowerCase();v.querySelectorAll('[data-notification-row]').forEach(row=>{row.hidden=!!query&&!String(row.dataset.notificationSearch||'').includes(query)})};
+ v.querySelectorAll('[data-notif-search-focus]').forEach(button=>button.onclick=()=>{const input=$('#notifications-search-input');if(input){input.focus();input.scrollIntoView({block:'nearest',behavior:'smooth'})}});
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;draw()});
  v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';if(!save())return;if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
@@ -2741,14 +2784,7 @@ function openInstantSearch(){
  input.addEventListener('input',()=>renderInstantSearch(layer,input.value));
  input.focus();
 }
-function openNotificationsPanel(){
- const unread=(S.notifs||[]).filter(item=>!item.r).length;
- (S.notifs||[]).forEach(item=>item.r=true);
- if(!save())return;
- nav();
- const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span>'+esc(item.t||'إشعار من الخيام')+'</span></div>').join('');
- showFeatureLayer('<div class="feature-head"><div><b>الإشعارات</b><small>'+(unread?'تمت قراءة '+unread+' إشعارات جديدة':'كل الإشعارات مقروءة')+'</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="feature-notifications">'+(rows||'<p class="feature-empty">لا توجد إشعارات حالياً.</p>')+'</div>','feature-notifications-overlay');
-}
+function openNotificationsPanel(){go('notifs',{root:true});}
 function findMarketItem(id){
  return (MARKET_ITEMS||[]).concat(S.myListings||[]).find(item=>String(item.id)===String(id));
 }
