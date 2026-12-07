@@ -4140,3 +4140,231 @@ body.reels-active #v .reels-toolbar .reels-title{
  #v .notification-row-actions{gap:2px!important}
  #v .notification-row-actions button{width:24px!important;height:24px!important}
 }
+
+
+/* ===== Facebook-style finishing pass: unified Like badge, clean post actions, friends and notifications ===== */
+
+/* Like icon: official blue circle with a crisp white hand silhouette. */
+#v .reaction-like-badge{
+ display:inline-grid!important;place-items:center!important;flex:0 0 var(--reaction-size,18px)!important;
+ width:var(--reaction-size,18px)!important;height:var(--reaction-size,18px)!important;
+ min-width:var(--reaction-size,18px)!important;min-height:var(--reaction-size,18px)!important;
+ border-radius:50%!important;background:#1877F2!important;color:#fff!important;
+ line-height:0!important;vertical-align:middle!important;box-sizing:border-box!important;
+}
+#v .reaction-like-badge>.reaction-like-svg{
+ display:block!important;width:70%!important;height:70%!important;
+ fill:#fff!important;stroke:none!important;color:#fff!important;
+}
+#v .post-reaction-badge>.reaction-like-badge,
+#v .comment-reaction-badge>.reaction-like-badge{margin:0!important}
+#v .like-symbol>.reaction-like-badge{vertical-align:middle!important}
+#v .notification-type-badge.like{background:transparent!important;border-color:var(--solid)!important}
+#v .notification-type-badge.like>.reaction-like-badge{
+ --reaction-size:17px;width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;
+}
+
+/* Emoji palette: add the concise hint below the row without changing its reaction choices. */
+#v .rx::after{
+ content:"اضغط للتحديد";display:block;flex:0 0 100%;width:100%;
+ margin:2px 0 0;padding:3px 4px 0;border-top:1px solid #e7ebef;
+ color:#858b91;font-size:10px;line-height:1.35;text-align:center;
+}
+#v .rx{flex-wrap:wrap!important;align-items:center!important;justify-content:space-around!important}
+#v .rx button{flex:1 1 0!important;min-width:38px!important}
+#v .rx button>span{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#v .rx button>span>.reaction-like-badge{--reaction-size:23px!important}
+
+/* Post action bar: no gray pills; a thin top divider and clean icon + label controls. */
+#v article.post-card .acts{
+ display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+ gap:0!important;margin:8px 0 2px!important;padding:5px 0 0!important;
+ border:0!important;border-top:1px solid var(--bd)!important;border-radius:0!important;
+ background:#fff!important;direction:rtl!important;
+}
+#v article.post-card .acts>.rw,
+#v article.post-card .acts>button{
+ display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;min-width:0!important;height:40px!important;min-height:40px!important;
+ margin:0!important;padding:4px 3px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#687078!important;
+ font-size:12px!important;font-weight:500!important;white-space:nowrap!important;
+}
+#v article.post-card .acts>.rw{position:relative!important}
+#v article.post-card .acts .like-action{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:40px!important;min-height:40px!important;
+ margin:0!important;padding:4px 3px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#687078!important;gap:6px!important;
+}
+#v article.post-card .acts .like-action.on{color:#1877F2!important}
+#v article.post-card .acts .like-symbol{display:inline-flex!important;align-items:center!important;flex:none!important;color:inherit!important}
+#v article.post-card .acts .like-label{
+ position:static!important;display:inline!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow:visible!important;clip:auto!important;
+ white-space:nowrap!important;border:0!important;font-size:12px!important;line-height:1.25!important;
+ color:inherit!important;
+}
+#v article.post-card .acts .action-count{display:inline-flex!important;min-width:0!important;color:inherit!important;font-size:10px!important}
+#v article.post-card .acts>button .ic{
+ display:block!important;flex:none!important;width:18px!important;height:18px!important;
+ color:inherit!important;stroke:currentColor!important;fill:none!important;stroke-width:1.7!important;
+}
+#v article.post-card .acts>button:active,
+#v article.post-card .acts .like-action:active{background:transparent!important;opacity:.72!important}
+#v article.post-card .acts .rx{z-index:10020!important}
+@media(max-width:360px){
+ #v article.post-card .acts>.rw,#v article.post-card .acts>button{gap:4px!important;padding-inline:1px!important;font-size:11px!important}
+ #v article.post-card .acts .like-label{font-size:11px!important}
+}
+
+/* Friends screen: clean quick navigation and 70dp circular profile cards. */
+#v .friends-page{
+ display:block!important;width:100%!important;max-width:760px!important;min-width:0!important;
+ margin:0 auto!important;padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px))!important;
+ box-sizing:border-box!important;background:var(--solid)!important;color:var(--tx)!important;
+}
+#v .friends-quick-nav{
+ position:sticky!important;top:0!important;z-index:5!important;
+ display:flex!important;align-items:center!important;gap:9px!important;
+ width:100%!important;min-width:0!important;margin:0 0 16px!important;padding:7px 0 12px!important;
+ background:var(--solid)!important;border-bottom:1px solid var(--bd)!important;
+}
+#v .friends-quick-nav button{
+ display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;min-height:40px!important;padding:7px 10px!important;
+ border:1px solid var(--bd)!important;border-radius:22px!important;
+ background:#eef1f4!important;color:#27313b!important;font-size:12px!important;font-weight:700!important;
+ white-space:nowrap!important;
+}
+#v .friends-quick-nav button.active{background:#e7f1ff!important;border-color:#c4ddff!important;color:#1877F2!important}
+#v .friends-section{display:block!important;min-width:0!important;margin:0 0 20px!important;scroll-margin-top:68px!important}
+#v .friends-section>h2{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ margin:0 0 8px!important;padding:0 2px 8px!important;
+ border-bottom:1px solid var(--bd)!important;font-size:19px!important;font-weight:900!important;
+}
+#v .friends-section>h2>b{
+ display:inline-grid!important;place-items:center!important;min-width:22px!important;height:22px!important;
+ padding:0 5px!important;border-radius:50%!important;background:#e7f1ff!important;color:#1877F2!important;
+ font-size:12px!important;
+}
+#v .friend-person-card{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:center!important;
+ gap:12px!important;width:100%!important;min-width:0!important;padding:12px 2px!important;
+ border-bottom:1px solid var(--bd)!important;box-sizing:border-box!important;background:transparent!important;
+}
+#v .friends-person-avatar{
+ display:block!important;flex:0 0 70px!important;width:70px!important;height:70px!important;
+ min-width:70px!important;min-height:70px!important;border-radius:50%!important;overflow:hidden!important;
+ background:var(--hv)!important;
+}
+#v .friends-person-avatar>.av{
+ display:block!important;width:70px!important;height:70px!important;min-width:70px!important;
+ min-height:70px!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;
+}
+#v .friends-person-avatar>.av img{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;border-radius:50%!important;
+}
+#v .friend-person-copy{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:center!important;gap:9px!important;
+ min-width:0!important;text-align:right!important;
+}
+#v .friend-person-copy>b{
+ display:block!important;min-width:0!important;color:var(--tx)!important;
+ font-size:16px!important;font-weight:800!important;line-height:1.45!important;
+ text-align:right!important;overflow-wrap:anywhere!important;
+}
+#v .friend-card-actions{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#v .friend-card-actions button{
+ display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;min-height:39px!important;margin:0!important;padding:7px 9px!important;
+ border:0!important;border-radius:10px!important;font-size:12px!important;font-weight:800!important;
+ line-height:1.3!important;white-space:nowrap!important;
+}
+#v .friend-card-actions.request>.btn{width:calc(50% - 4px)!important;max-width:calc(50% - 4px)!important}
+#v .friend-card-actions.request>.btn:first-child{background:#1877F2!important;color:#fff!important}
+#v .friend-card-actions.request>.btn:last-child{background:#e4e6eb!important;color:#263238!important}
+#v .friend-card-actions.suggested>.btn{width:100%!important;max-width:100%!important;background:#1877F2!important;color:#fff!important}
+#v .friend-card-actions.sent>.btn,#v .friend-card-actions.friend>.btn{background:#e4e6eb!important;color:#263238!important}
+#v .friends-empty{margin:0!important;padding:16px 4px!important;color:var(--mu)!important;font-size:13px!important;text-align:right!important}
+@media(max-width:380px){
+ #v .friends-page{padding-inline:10px!important}
+ #v .friends-person-avatar,#v .friends-person-avatar>.av{width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;flex-basis:66px!important}
+ #v .friend-person-card{gap:9px!important}
+ #v .friend-person-copy>b{font-size:15px!important}
+ #v .friend-card-actions{gap:5px!important}
+}
+
+/* Notifications: transparent search icon, optional compact search, RTL copy and left-side ellipsis menu. */
+#v .notifications-page-header>button{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;
+ width:38px!important;height:38px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;color:var(--tx)!important;
+}
+#v .notifications-page-header>button:active{background:transparent!important;opacity:.65!important}
+#v .notifications-search[hidden]{display:none!important}
+#v .notifications-search:not([hidden]){margin-top:-4px!important}
+#v .notification-row{direction:rtl!important;text-align:right!important}
+#v .notification-copy{align-items:flex-start!important;text-align:right!important;direction:rtl!important}
+#v .notification-message{
+ display:flex!important;flex-flow:row wrap!important;align-items:baseline!important;
+ justify-content:flex-start!important;gap:2px 7px!important;min-width:0!important;
+ direction:rtl!important;text-align:right!important;
+}
+#v .notification-message>b{
+ display:inline-flex!important;flex:0 0 auto!important;margin:0!important;
+ font-size:15px!important;font-weight:800!important;text-align:right!important;
+}
+#v .notification-message>span{
+ display:inline!important;flex:0 1 auto!important;font-size:13px!important;
+ font-weight:400!important;text-align:right!important;
+}
+#v .notification-row-actions{
+ position:relative!important;display:flex!important;flex:0 0 34px!important;
+ align-items:center!important;justify-content:flex-start!important;min-width:34px!important;
+ margin-inline-start:auto!important;
+}
+#v .notification-row-actions .notification-menu-toggle{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:32px!important;height:32px!important;min-width:32px!important;
+ padding:0 0 5px!important;border:0!important;border-radius:50%!important;
+ background:transparent!important;color:var(--mu)!important;
+ font-family:Arial,sans-serif!important;font-size:20px!important;font-weight:900!important;
+ line-height:1!important;letter-spacing:1px!important;
+}
+#v .notification-row-actions .notification-menu-toggle:active{background:var(--hv)!important}
+#v .notification-menu{
+ display:none!important;position:absolute!important;left:0!important;top:34px!important;z-index:30!important;
+ width:154px!important;padding:5px!important;border:1px solid var(--bd)!important;
+ border-radius:12px!important;background:var(--solid)!important;box-shadow:0 7px 24px #0002!important;
+}
+#v .notification-row-actions.open .notification-menu{display:flex!important;flex-direction:column!important;gap:2px!important}
+#v .notification-menu button{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-height:34px!important;padding:7px 9px!important;
+ border:0!important;border-radius:8px!important;background:transparent!important;
+ color:var(--tx)!important;font-size:11px!important;text-align:right!important;
+}
+#v .notification-menu button:disabled{opacity:.45!important}
+@media(max-width:380px){
+ #v .notification-row{gap:7px!important}
+ #v .notification-row-actions{flex-basis:30px!important;min-width:30px!important}
+ #v .notification-row-actions .notification-menu-toggle{width:28px!important;min-width:28px!important}
+}
+
+/* Keep the Reels plus glyph centered optically and geometrically inside its green circle. */
+body.reels-active #v .reels-toolbar .reels-add{
+ display:grid!important;place-items:center!important;text-align:center!important;
+ padding:0!important;line-height:0!important;
+}
+body.reels-active #v .reels-toolbar .reels-add>.ic{
+ display:block!important;flex:none!important;margin:0!important;
+ width:24px!important;height:24px!important;transform:none!important;
+}
