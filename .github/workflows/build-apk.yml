@@ -375,12 +375,17 @@ jobs:
               raise SystemExit("ERROR: alkhiyam-tent-assets-final.zip is missing from the repository root.")
 
           expected = {
-              "tent-white.png", "tent-black.png", "host-male.png", "host-female.png",
+              "tent-white.png", "tent-black.png", "host-female.png",
               "mattress-red.png", "cushions.png", "carpet.png", "tea-set.png", "mabkhara.png"
           }
           destination = Path("www/assets/tent-world")
           destination.mkdir(parents=True, exist_ok=True)
           records = []
+
+          legacy_host = destination / "host-male.webp"
+          if legacy_host.exists():
+              legacy_host.unlink()
+              print("Removed obsolete male tent-host artwork:", legacy_host)
 
           with ZipFile(archive) as zf:
               files = {}
@@ -390,7 +395,7 @@ jobs:
                   name = PurePosixPath(info.filename.replace("\\\\", "/"))
                   if name.is_absolute() or ".." in name.parts or len(name.parts) != 1:
                       raise SystemExit(f"ERROR: Unexpected or unsafe file path in tent pack: {info.filename}")
-                  if name.name == "README-assets.txt":
+                  if name.name in ("README-assets.txt", "host-male.png"):
                       continue
                   if name.name not in expected:
                       raise SystemExit(f"ERROR: Unexpected file in tent pack: {name.name}")
@@ -436,7 +441,7 @@ jobs:
               json.dumps({"assets": records}, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
-          print("Validated and installed all nine tent assets.")
+          print("Validated and installed all eight remaining tent assets.")
           PY
 
           git config user.name "github-actions[bot]"
