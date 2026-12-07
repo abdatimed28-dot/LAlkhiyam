@@ -889,7 +889,7 @@ function home(){const q=(window._q||'').trim();
    <div class="st-own-cover">${ownActiveStories.length?(ownActiveStories[ownActiveStories.length-1].img?'<img class="st-own-media" src="'+esc(safeSrc(ownActiveStories[ownActiveStories.length-1].img))+'" alt="" loading="lazy">':'<span class="story-video-thumb" aria-label="قصة فيديو">▶</span>'):av(0)}</div>
    <div class="st-own-action"><span class="st-add-plus">${ic('plus',18)}</span><small>${ownActiveStories.length?'قصتك':'أضف قصة'}</small></div>
   </div>
-  ${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b>${esc(f.n.split(' ')[0])}</div>`).join('')}
+  ${FR.map(f=>`<div class="st" style="background-image:linear-gradient(0deg,#06140b99,transparent 68%),url('${(STORY_MEDIA[f.id]||[{img:photo(f.id)}])[0].img}')" data-id="${f.id}" data-story="${esc(f.n)}"><b><img src="${photo(f.id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></b><span class="st-name">${esc(f.n.split(' ')[0])}</span></div>`).join('')}
  </div></div>
  <div class="feed-tools home-feed-filters"><button data-feed="latest" class="${S.feedMode==='latest'?'on':''}">الأحدث</button><button data-feed="friends" class="${S.feedMode==='friends'?'on':''}">الأصدقاء</button><button data-feed="suggested" class="${S.feedMode==='suggested'?'on':''}">مقترح لك</button></div>
  ${paginatedPosts(ps,'home:'+S.feedMode+':'+(S.activeGroup||0)+':'+(S.activePage||0)+':'+q.toLocaleLowerCase(),'<div class="c mu">لا توجد منشورات مطابقة. جرّب كلمة أخرى.</div>')}
