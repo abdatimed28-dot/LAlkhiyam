@@ -1030,7 +1030,7 @@ function notificationPresentation(item){
  let action=String(item&&item.action||'').trim();
  if(!action){
   action=match?raw.replace(match.n,'').trim():raw.replace(actorName,'').trim();
-  if(/بدأ\\s*متابعتك|متابعتك/.test(raw))action='بدأ متابعتك';
+  if(/بدأ\s*متابعتك|متابعتك/.test(raw))action='بدأ متابعتك';
   else if(/أعجبت|أعجب|إعجاب/.test(raw))action='أعجبت بمشاركتك';
   else if(/طلب صداقة/.test(raw))action='أرسل إليك طلب صداقة';
   else if(/تعليق|علّق/.test(raw))action='تفاعل مع تعليقك';
