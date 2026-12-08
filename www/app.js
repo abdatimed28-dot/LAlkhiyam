@@ -1502,17 +1502,15 @@ function openTentCustomizer(){
  const overlay=document.createElement('div');
  overlay.className='tent-customizer-overlay';
  const render=()=>{
-  const colorChoice=(color,label,file)=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===color?'is-selected':'')+'" data-tent-color="'+color+'" aria-pressed="'+(draft.color===color)+'"><img src="'+TENT_ASSET_ROOT+file+'" alt=""><span>'+label+'</span></button>';
   const itemChoice=item=>'<button type="button" class="tent-choice tent-item-choice '+(draft.items[item.key]?'is-selected':'')+'" data-tent-item="'+item.key+'" aria-pressed="'+draft.items[item.key]+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span><i aria-hidden="true">'+(draft.items[item.key]?'✓':'+')+'</i></button>';
   overlay.innerHTML=
    '<button type="button" class="tent-customizer-backdrop" data-tent-cancel aria-label="إغلاق"></button>'+
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
-    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر لون الخيمة والأثاث والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
+    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر الأثاث والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
      '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me)+'</div>'+
-     '<section class="tent-customizer-section"><h3>اختر لون الخيمة</h3><div class="tent-choice-grid tent-color-grid">'+colorChoice('white','الخيمة البيضاء','tent-white.webp')+colorChoice('black','الخيمة السوداء','tent-black.webp')+'</div></section>'+
      '<section class="tent-customizer-section"><h3>أثاث ومقتنيات الخيمة</h3><p>اختر ما تريد عرضه في مقدمة مجلسك.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
-     '<p class="tent-customizer-note">هذه نسخة أولية: تُحفظ اختيارات الخيمة على هذا الجهاز، والمضيف هنا صورة ثابتة بلا صوت أو حركة بعد.</p>'+
+     '<p class="tent-customizer-note">تُحفظ اختيارات الأثاث والمقتنيات على هذا الجهاز.</p>'+
     '</div>'+
     '<footer class="tent-customizer-footer"><button type="button" class="btn g" data-tent-cancel>إلغاء</button><button type="button" class="btn" data-tent-save>حفظ الخيمة</button></footer>'+
    '</section>';
@@ -1525,11 +1523,10 @@ function openTentCustomizer(){
  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
  render();
  overlay.addEventListener('click',event=>{
-  const target=event.target.closest('[data-tent-color],[data-tent-item],[data-tent-save],[data-tent-cancel]');
+  const target=event.target.closest('[data-tent-item],[data-tent-save],[data-tent-cancel]');
   if(!target)return;
   if(target.hasAttribute('data-tent-cancel')){close();return}
-  if(target.hasAttribute('data-tent-color'))draft.color=target.dataset.tentColor==='black'?'black':'white';
-  else if(target.hasAttribute('data-tent-item')){
+  if(target.hasAttribute('data-tent-item')){
    const key=target.dataset.tentItem;
    if(TENT_ITEM_OPTIONS.some(item=>item.key===key))draft.items[key]=!draft.items[key];
   }else if(target.hasAttribute('data-tent-save')){
