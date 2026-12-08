@@ -1,0 +1,251 @@
+diff --git a/www/app.css b/www/app.css
+index 4b1cc05..f0807be 100644
+--- a/www/app.css
++++ b/www/app.css
+@@ -3869,3 +3869,24 @@ body.reels-active #v{
+  #v .reel-avatar{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+  #v .reel-caption{font-size:13px!important}
+ }
++
++/* Dark mode: feed surfaces must follow the theme variables (they were forced to light colors). */
++:root[data-theme="dark"] #v{background:var(--bg)!important}
++:root[data-theme="dark"] #v>article.post-card,
++:root[data-theme="dark"] #v article.post-card{background:var(--solid)!important}
++
++/* Polls: composer and post card */
++.compose-poll-row{margin:8px 0}
++.compose-poll-row summary{cursor:pointer;font-weight:700;color:var(--pr)}
++.compose-poll-options{display:grid;gap:8px;margin-top:8px}
++.compose-poll-options input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--solid);color:var(--tx);font:inherit}
++.post-poll{display:grid;gap:8px;margin:10px 0 4px}
++.post-poll-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--solid);color:var(--tx);font:inherit;text-align:start;cursor:pointer}
++.post-poll-option i{position:absolute;top:0;bottom:0;inset-inline-start:0;background:var(--hv);transition:width .25s ease}
++.post-poll-option span,.post-poll-option b{position:relative}
++.post-poll-option.is-mine{border-color:var(--pr)}
++.post-poll-total{font-size:12px;color:var(--mu)}
++#v article.post-card>.post-poll{margin-inline:14px}
++
++/* Close friends toggle */
++.close-friend-toggle.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+diff --git a/www/index.html b/www/index.html
+index af670e4..a73b2b2 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -37,7 +37,7 @@
+  <section class="compose-sheet" role="dialog" aria-modal="true" aria-label="تعديل المنشور">
+   <div class="compose-sheet-head"><b>تعديل المنشور</b><button type="button" id="edit-post-close" aria-label="إغلاق">×</button></div>
+   <textarea id="edit-post-text" rows="5" placeholder="عدّل نص منشورك..."></textarea>
+-  <label class="compose-select" style="display:block;margin-top:12px"><span>من يمكنه رؤية المنشور؟</span><select id="edit-post-audience"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="أنا فقط">أنا فقط</option></select></label>
++  <label class="compose-select" style="display:block;margin-top:12px"><span>من يمكنه رؤية المنشور؟</span><select id="edit-post-audience"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="المقربون">المقربون</option><option value="أنا فقط">أنا فقط</option></select></label>
+   <div class="compose-footer"><button type="button" class="btn g" id="edit-post-cancel">إلغاء</button><button type="button" class="btn" id="edit-post-save">حفظ التعديلات</button></div>
+  </section>
+ </div>
+@@ -52,13 +52,27 @@ const storyIsActive=item=>!item||!Number(item.createdAt)||Date.now()-Number(item
+ const postMatchesPreferences=post=>{const body=String(post&&post.t||'').toLocaleLowerCase();return !(S.notInterests||[]).some(term=>String(term||'').trim()&&body.includes(String(term).toLocaleLowerCase()))};
+ const tag=t=>esc(t).replace(/#([\p{L}\d_]+)/gu,'<b class="ht">#$1</b>');
+ const P={home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',chat:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',user:'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-4.5-4.5',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',heart:'M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z',share:'M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5',bm:'M6 3h12v18l-6-4-6 4z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',leaf:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',plus:'M12 5v14M5 12h14',video:'M4 5h11a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2M17 10l5-3v10l-5-3',bag:'M4 8h16l1 13H3L4 8M9 8V6a3 3 0 016 0v2',menu:'M4 6h16M4 12h16M4 18h16',group:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17 8h4M19 6v4',calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',star:'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',settings:'M12 8a4 4 0 100 8 4 4 0 000-8M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.2l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.8-.2l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 00.3-1.9l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.2-1.8l-.1-.2 3.1-1.8.1.1a1.7 1.7 0 001.9.3l.2-.1h3.6l.1.2a1.7 1.7 0 001.8.2l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 00-.3 1.9l.1.2v3.6z',mic:'M12 18a4 4 0 004-4V6a4 4 0 00-8 0v8a4 4 0 004 4zM19 10v4a7 7 0 01-14 0v-4M12 21v-3M8 21h8'};
++Object.assign(P,{
++ 'map-pin':'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
++ 'chevron-right':'M9 6l6 6-6 6',
++ 'chevron-left':'M15 6l-6 6 6 6',
++ 'message-circle':'M7.9 20A9 9 0 104 16.1L2 22z',
++ 'bookmark':'M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z',
++ 'send':'M22 2L11 13M22 2l-7 20-4-9-9-4z',
++ 'volume-2':'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',
++ 'volume-x':'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
++ 'lock':'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
++ 'list':'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
++ 'clock':'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'
++});
+ const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+ const KEY='tweymirett_v2';
+ const FR=[{id:1,n:'محمد الأمين ولد أحمد'},{id:2,n:'مريم بنت سيدي'},{id:3,n:'المختار ولد بونا'},{id:4,n:'خديجة منت محمد'},{id:5,n:'يحيى ولد المختار'},{id:6,n:'آمنة منت محمود'}];
+ const COL=['#2fb800','#1677ff','#0a8f6a','#e0a020','#0a6b2a','#3aa0ff'];
+ const AV=[['#dff5dd','#17801c'],['#dcebff','#1561c9'],['#fff1cf','#a86a00'],['#e2f7f1','#0c7a62'],['#ecf8d4','#4d7c0f']];
+ const REX=['أعجبني','أحببته','أهتم','أضحكني','أدهشني','أحزنني','أغضبني'];
+-const PROFILE_FIELDS=[{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
++const WILAYAS=['انواكشوط الغربية','انواكشوط الشمالية','انواكشوط الجنوبية','داخلت نواذيبو','الحوض الشرقي','الحوض الغربي','العصابة','كوركول','البراكنة','الترارزة','آدرار','تكانت','كيدي ماغا','تيرس زمور','إينشيري'];
++const PROFILE_FIELDS=[{key:'bio',label:'نبذة عنك',type:'textarea',max:140},{key:'work',label:'العمل',max:80},{key:'education',label:'التعليم',max:80},{key:'city',label:'المدينة الحالية',max:70},{key:'hometown',label:'مسقط الرأس',max:70},{key:'tribe',label:'القبيلة',max:60},{key:'wilaya',label:'الولاية',type:'wilaya',max:40},{key:'relationship',label:'الحالة الاجتماعية',type:'relationship',max:40},{key:'website',label:'الموقع أو الرابط',max:120},{key:'birthday',label:'تاريخ الميلاد',type:'date',max:10},{key:'hobbies',label:'الهوايات والاهتمامات',max:120}];
+ const REACTION_ICONS={'أعجبني':'','أحببته':'❤️','أهتم':'🤗','أضحكني':'😂','أدهشني':'😮','أحزنني':'😢','أغضبني':'😡'};
+ function reactionIcon(kind,size=18){
+  if(kind==='أعجبني'||kind==='all')return `<svg class="reaction-like-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 10.1 11.7 4.5a1.75 1.75 0 0 1 3.02 1.57L14 9.9h4.45a2.1 2.1 0 0 1 2.02 2.67l-1.78 6.36a2.2 2.2 0 0 1-2.12 1.6H8.6"/><path d="M3.25 10.1h3.9v10.42h-3.9a1.25 1.25 0 0 1-1.25-1.25v-7.92a1.25 1.25 0 0 1 1.25-1.25Z"/></svg>`;
+@@ -372,10 +386,11 @@ if(!S.me.profileVisibility||typeof S.me.profileVisibility!=='object')S.me.profil
+ PROFILE_FIELDS.forEach(field=>{if(!S.me.profileVisibility[field.key])S.me.profileVisibility[field.key]='عام';if(typeof S.me[field.key]!=='string')S.me[field.key]=field.key==='bio'?(S.me.bio||''):''});
+ if(!S.privacy||typeof S.privacy!=='object'||Array.isArray(S.privacy))S.privacy={};
+ S.privacy=Object.assign({defaultAudience:'عام',storyAudience:'الأصدقاء',profileAudience:'عام',friendsAudience:'الأصدقاء',allowMessages:true,tagReview:true,timelineReview:true},S.privacy);
+-const validAudiences=['عام','الأصدقاء','أنا فقط'];
++const validAudiences=['عام','الأصدقاء','المقربون','أنا فقط'];
+ for(const key of ['defaultAudience','storyAudience','profileAudience','friendsAudience'])if(!validAudiences.includes(S.privacy[key]))S.privacy[key]=key==='storyAudience'?'الأصدقاء':'عام';
+ for(const key of ['allowMessages','tagReview','timelineReview'])S.privacy[key]=!(S.privacy[key]===false||S.privacy[key]===0||S.privacy[key]==='false'||S.privacy[key]==='0');
+ if(typeof S.previewProfile!=='boolean')S.previewProfile=false;
++if(!Array.isArray(S.closeFriends))S.closeFriends=[];S.closeFriends=S.closeFriends.map(Number).filter(Number.isSafeInteger);
+ 
+ /* Realistic sample content and persistent local feature settings */
+ const DEMO_PHOTOS={
+@@ -661,6 +676,14 @@ function commentMarkup(p,comment,depth=0,parentComment=null){
+  '<div class="comment-main"><div class="comment-avatar-wrap">'+av(comment.u,'comment-avatar')+'</div><div class="comment-content"><div class="cm comment-bubble"><b class="comment-author">'+esc(authorName)+'</b><p class="comment-text">'+mention+esc(comment.t||'')+'</p></div>'+voice+primaryActions+extraActions+'</div></div>'+
+  (replies?'<div class="comment-replies">'+replies+'</div>':'')+hiddenNote+'</div>';
+ }
++function pollMarkup(p){
++ if(!p.poll||!Array.isArray(p.poll.options)||p.poll.options.length<2)return '';
++ const opts=p.poll.options,total=opts.reduce((n,o)=>n+(Number(o.v)||0),0),my=Number.isInteger(p.poll.my)?p.poll.my:null;
++ return '<div class="post-poll" role="group" aria-label="استطلاع رأي">'+opts.map((o,i)=>{
++  const v=Number(o.v)||0,pct=total?Math.round(v*100/total):0;
++  return '<button type="button" class="post-poll-option'+(my===i?' is-mine':'')+'" data-poll-vote="'+i+'" aria-pressed="'+(my===i)+'">'+(my!==null?'<i style="width:'+pct+'%"></i>':'')+'<span>'+esc(o.t)+(my===i?' ✓':'')+'</span>'+(my!==null?'<b>'+pct+'٪</b>':'')+'</button>';
++ }).join('')+'<div class="post-poll-total">'+total+' '+(total===1?'صوت':'أصوات')+(my!==null?' · اضغط على اختيارك لإلغاء التصويت':'')+'</div></div>';
++}
+ function post(p){
+  const mine=p.u===0,u=U(p.u),sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3);
+  const firstReactionUser=REX.flatMap(kind=>Array.isArray(p.reactionUsers&&p.reactionUsers[kind])?p.reactionUsers[kind]:[]).find(user=>user&&String(user.name||'').trim());
+@@ -673,7 +696,7 @@ function post(p){
+   return type==='video'?'<video src="'+esc(src)+'" controls playsinline preload="none" aria-label="فيديو المنشور"></video>':'<img src="'+esc(src)+'" loading="lazy" decoding="async" alt="صورة منشور">';
+  }).join('')+'</div>':'';
+  const audience=p.audience||'عام';
+- const audienceIcon=audience==='أنا فقط'?'lock':audience==='الأصدقاء'?'users':'globe';
++ const audienceIcon=audience==='أنا فقط'?'lock':audience==='المقربون'?'star':audience==='الأصدقاء'?'users':'globe';
+  const comments=Array.isArray(p.c)?p.c:[];
+  const commentBudget={left:1000};
+  comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
+@@ -685,7 +708,7 @@ function post(p){
+  const ownerActions=mine?'<button type="button" data-a="edit">تعديل المنشور</button><button type="button" data-a="del">حذف المنشور</button>':'<button type="button" data-a="hide">إخفاء المنشور</button><button type="button" data-a="notinterested">لست مهتماً</button><button type="button" data-a="report">إبلاغ عن المنشور</button>';
+  return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'"><div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+p.u+'" aria-label="فتح ملف '+esc(u.n)+'">'+av(p.u)+'</button><div style="flex:1;min-width:0"><button type="button" class="post-author-name" data-profile-open="'+p.u+'">'+esc(u.n)+'</button><div class="mu row post-meta-line" style="gap:5px;min-width:0">'+meta+'</div></div>'+
+  '<div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div>'+
+- '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+media+(p.i&&!items.length?(/أتاي|قهوة|صباح/.test(String(p.t||''))?'<div class="pimg tea-post-visual" role="img" aria-label="جلسة أتاي موريتاني صباحية"><div class="tea-visual-copy"><small>صباح الخير · نواكشوط</small><strong>أتاي الصباح</strong><span>جلسة هادئة قبل بداية اليوم</span></div><span class="tea-visual-cup" aria-hidden="true">🫖</span><span class="tea-visual-flag" aria-hidden="true">🇲🇷</span></div>':'<div class="pimg text-post-visual" role="img" aria-label="بطاقة منشور من الخيام"><strong>حكاية من الخيام</strong><span>تواصل · إبداع · استثمار</span></div>'):'')+
++ '</div><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(p.t||'')+'</p>'+pollMarkup(p)+media+(p.i&&!items.length?(/أتاي|قهوة|صباح/.test(String(p.t||''))?'<div class="pimg tea-post-visual" role="img" aria-label="جلسة أتاي موريتاني صباحية"><div class="tea-visual-copy"><small>صباح الخير · نواكشوط</small><strong>أتاي الصباح</strong><span>جلسة هادئة قبل بداية اليوم</span></div><span class="tea-visual-cup" aria-hidden="true">🫖</span><span class="tea-visual-flag" aria-hidden="true">🇲🇷</span></div>':'<div class="pimg text-post-visual" role="img" aria-label="بطاقة منشور من الخيام"><strong>حكاية من الخيام</strong><span>تواصل · إبداع · استثمار</span></div>'):'')+
+  '<div class="post-stats">'+(t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,14)+'</span>').join('')+'</span><span class="post-reaction-copy">'+(summaryName?'<b>'+esc(summaryName==='أنا'?'أنت':summaryName)+'</b>'+(t>1?' و '+String(t-1).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' آخرون':''):'<b>'+t+'</b> تفاعلاً')+'</span><b class="post-reaction-count" aria-hidden="true">'+t+'</b></button>':'<span class="post-reaction-empty"></span>')+'<span class="post-stat-meta"><span>'+comments.length+' تعليق</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span></div>'+
+  '<div class="acts"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+reactionIcon(p.my||'أعجبني',18)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span><span class="action-count">'+Math.max(0,Number(p.rx&&p.rx['أعجبني'])||0)+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" aria-label="'+esc(r)+'" title="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,21)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
+  '<button type="button" data-a="cm" aria-label="التعليقات">'+ic('chat',18)+'<span class="action-count">'+comments.length+'</span></button><button type="button" data-a="sh" aria-label="مشاركة المنشور">'+ic('share',18)+'</button></div>'+
+@@ -736,13 +759,15 @@ function home(){const q=(window._q||'').trim();
+   <div class="compose-options">
+    <label class="compose-action" for="nfile">${ic('image',20)}<span>إضافة صور وفيديو</span><input type="file" id="nfile" accept="image/*,video/*" multiple hidden></label>
+    <label class="compose-select"><span>${ic('heart',18)} الشعور</span><select id="nf" aria-label="الشعور"><option value="">اختر شعورك</option><option value="سعيد">سعيد</option><option value="ممتن">ممتن</option><option value="متحمس">متحمس</option><option value="متعب">متعب</option><option value="يحتفل">يحتفل</option><option value="يستمع إلى الموسيقى">يستمع إلى الموسيقى</option></select></label>
+-   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام" ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option value="الأصدقاء" ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option value="أنا فقط" ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></label>
++   <label class="compose-select"><span>${ic('globe',18)} الجمهور</span><select id="post-audience" aria-label="من يمكنه رؤية المنشور"><option value="عام" ${S.privacy.defaultAudience==='عام'?'selected':''}>عام</option><option value="الأصدقاء" ${S.privacy.defaultAudience==='الأصدقاء'?'selected':''}>الأصدقاء</option><option value="المقربون" ${S.privacy.defaultAudience==='المقربون'?'selected':''}>المقربون</option><option value="أنا فقط" ${S.privacy.defaultAudience==='أنا فقط'?'selected':''}>أنا فقط</option></select></label>
+    <label class="compose-select"><span>نشر إلى</span><select id="post-destination" aria-label="مكان نشر المنشور">${destinationOptions}</select></label>
+   </div>
+   <div class="compose-location-row"><label for="post-location">⌖ الموقع</label><input id="post-location" type="text" maxlength="70" placeholder="مثلاً: نواكشوط، تفرغ زينة"></div>
+   <div class="compose-tag-row"><details><summary>الإشارة إلى أصدقاء</summary><div class="compose-tag-options" id="post-tags">${S.friends.filter(id=>!S.blockedUsers.includes(id)).map(id=>'<label><input type="checkbox" value="'+id+'"><span>'+esc(U(id).n)+'</span></label>').join('')||'<small class="mu">أضف أصدقاء أولاً</small>'}</div></details></div>
++  <div class="compose-poll-row"><details><summary>إضافة استطلاع رأي</summary><div class="compose-poll-options" id="post-poll-options"><small class="mu">اكتب سؤالك في المنشور، ثم أضف خيارين على الأقل.</small><input type="text" maxlength="50" data-poll-option placeholder="الخيار الأول"><input type="text" maxlength="50" data-poll-option placeholder="الخيار الثاني"><input type="text" maxlength="50" data-poll-option placeholder="الخيار الثالث (اختياري)"><input type="text" maxlength="50" data-poll-option placeholder="الخيار الرابع (اختياري)"></div></details></div>
+   <div class="compose-footer"><button type="button" class="btn g" id="compose-cancel">إلغاء</button><button type="button" class="btn" id="pub">نشر</button></div>
+  </section></div>`}
++const isCloseFriend=id=>Array.isArray(S.closeFriends)&&S.closeFriends.includes(Number(id));
+ function friends(){
+  const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id)&&!S.sentReqs.includes(f.id)&&!S.blockedUsers.includes(f.id));
+  const row=(f,b)=>f?'<div class="fr">'+av(f.id)+'<b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div>':'';
+@@ -752,8 +777,8 @@ function friends(){
+   (S.sentReqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-cancel-request="'+id+'">إلغاء الطلب</button>')).join('')||'<p class="mu">لا توجد طلبات مرسلة.</p>')+'</div>'+
+   '<div class="c"><h3>أشخاص قد تعرفهم</h3>'+
+   (sug.map(f=>row(f,'<button class="btn" data-add="'+f.id+'">إضافة</button>')).join('')||'<p class="mu">لا توجد اقتراحات جديدة.</p>')+'</div>'+
+-  '<div class="c"><h3>أصدقاؤك ('+S.friends.length+')</h3>'+
+-  (S.friends.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-msg="'+id+'">رسالة</button><button class="btn g" data-rm="'+id+'">إزالة</button>')).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>')+'</div>';
++  '<div class="c"><h3>أصدقاؤك ('+S.friends.length+')</h3><p class="mu">المقربون: '+S.friends.filter(isCloseFriend).length+' · اختر «المقربون» من الجمهور لتنشر لهم وحدهم.</p>'+
++  (S.friends.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-msg="'+id+'">رسالة</button><button class="btn g close-friend-toggle'+(isCloseFriend(id)?' on':'')+'" data-close="'+id+'" aria-pressed="'+isCloseFriend(id)+'">'+(isCloseFriend(id)?'★ مقرّب':'☆ مقرّب')+'</button><button class="btn g" data-rm="'+id+'">إزالة</button>')).join('')||'<p class="mu">ابدأ بإضافة أصدقاء.</p>')+'</div>';
+ }
+ function chat(){
+  const id=Number(S.chat)||0,allowMessages=!!S.privacy.allowMessages;
+@@ -1116,7 +1141,7 @@ function settings(){
+   (S.privacy.timelineReview?'<h3>منشورات تنتظر الظهور على ملفك ('+timeline.length+')</h3>'+(timeline.map(p=>'<div class="privacy-block-row"><span>'+esc(U(p.u).n)+' · '+esc(String(p.t||'').slice(0,100))+'</span><span><button class="btn" data-review-timeline="'+esc(p.id)+'">إظهار</button><button class="btn g" data-hide-timeline="'+esc(p.id)+'">إخفاء</button></span></div>').join('')||'<p class="mu">لا توجد منشورات تنتظر المراجعة على هذا الجهاز.</p>'):'');
+  return '<div class="c app-language-card"><h3>لغة التطبيق</h3><div class="privacy-setting-row"><label for="app-language">لغة التطبيق</label><select id="app-language" aria-label="لغة التطبيق"><option value="auto" '+(S.language==='auto'?'selected':'')+'>تلقائي حسب لغة الهاتف</option><option value="ar" '+(S.language==='ar'?'selected':'')+'>العربية</option><option value="fr" '+(S.language==='fr'?'selected':'')+'>الفرنسية</option><option value="en" '+(S.language==='en'?'selected':'')+'>الإنجليزية</option></select></div><p class="mu">يُستخدم هذا الاختيار للواجهة وشاشة الترحيب. اتركه تلقائياً ليتبع لغة هاتفك.</p></div>'+
+  '<div class="feed-title"><b>الإعدادات والخصوصية</b><span>تحكم في من يرى معلوماتك وكيف يتفاعل معك</span></div>'+
+- '<div class="c"><h3>الجمهور والخصوصية</h3><div class="privacy-setting-row"><label for="audience">الجمهور الافتراضي لمنشوراتي</label><select id="audience"><option value="عام" '+(S.privacy.defaultAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.defaultAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.defaultAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
++ '<div class="c"><h3>الجمهور والخصوصية</h3><div class="privacy-setting-row"><label for="audience">الجمهور الافتراضي لمنشوراتي</label><select id="audience"><option value="عام" '+(S.privacy.defaultAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.defaultAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="المقربون" '+(S.privacy.defaultAudience==='المقربون'?'selected':'')+'>المقربون</option><option value="أنا فقط" '+(S.privacy.defaultAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+  '<div class="privacy-setting-row"><label for="story-audience">من يستطيع مشاهدة قصصي</label><select id="story-audience"><option value="عام" '+(S.privacy.storyAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.storyAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.storyAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+  '<div class="privacy-setting-row"><label for="profile-audience">الرؤية الافتراضية لمعلومات ملفي</label><select id="profile-audience"><option value="عام" '+(S.privacy.profileAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.profileAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.profileAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+  '<div class="privacy-setting-row"><label for="friends-audience">من يستطيع رؤية قائمة أصدقائي</label><select id="friends-audience"><option value="عام" '+(S.privacy.friendsAudience==='عام'?'selected':'')+'>عام</option><option value="الأصدقاء" '+(S.privacy.friendsAudience==='الأصدقاء'?'selected':'')+'>الأصدقاء</option><option value="أنا فقط" '+(S.privacy.friendsAudience==='أنا فقط'?'selected':'')+'>أنا فقط</option></select></div>'+
+@@ -1312,7 +1337,7 @@ function profilePhotoSources(ownerId=0){
+ }
+ function canSeeProfileAudience(ownerId,audience,isMine){
+  if(isMine)return true;
+- if(audience==='أنا فقط')return false;
++ if(audience==='أنا فقط'||audience==='المقربون')return false;
+  if(audience==='الأصدقاء')return ownerId!==0&&S.friends.includes(Number(ownerId));
+  return true;
+ }
+@@ -1321,7 +1346,8 @@ function profileCompletionData(){
+  const checks=[
+   {key:'name',label:'الاسم الظاهر',done:!!String(S.me.n||'').trim()},
+   {key:'avatar',label:'الصورة الشخصية',done:!!S.me.avatar},
+-  {key:'cover',label:'صورة الغلاف',done:!!S.me.cover},
++  {key:'tribe',label:'القبيلة',done:!!String(S.me.tribe||'').trim()},
++   {key:'wilaya',label:'الولاية',done:!!String(S.me.wilaya||'').trim()},
+   {key:'bio',label:'النبذة الشخصية',done:!!String(S.me.bio||'').trim()},
+   {key:'city',label:'المدينة الحالية',done:!!String(S.me.city||'').trim()},
+   {key:'work',label:'العمل',done:!!String(S.me.work||'').trim()},
+@@ -1339,7 +1365,8 @@ function openProfileEditor(){
+  const d=document.createElement('div');d.className='profile-editor-overlay';
+  const photos=profilePhotoSources(0),featured=S.me.featuredPhotos||[];
+  const groups=[
+-  {title:'المعلومات الشخصية',description:'المعلومات الأساسية التي تساعد الناس على التعرف عليك',keys:['bio','city','hometown','birthday','relationship']},
++  {title:'هوية الخيمة',description:'القبيلة والولاية اللتان تميّزان خيمتك بين الخيام',keys:['tribe','wilaya']},
++   {title:'المعلومات الشخصية',description:'المعلومات الأساسية التي تساعد الناس على التعرف عليك',keys:['bio','city','hometown','birthday','relationship']},
+   {title:'العمل والتعليم',description:'أضف خبراتك ودراستك باختصار',keys:['work','education']},
+   {title:'الاهتمامات والروابط',description:'شارك اهتماماتك ورابط موقعك إن وجد',keys:['hobbies','website']}
+  ];
+@@ -1349,7 +1376,9 @@ function openProfileEditor(){
+   const id='profile-field-'+field.key;
+   let control='';
+   if(field.type==='textarea')control='<textarea id="'+id+'" data-profile-field="'+field.key+'" maxlength="'+field.max+'" rows="3" placeholder="'+(field.key==='bio'?'اكتب نبذة قصيرة وواضحة عن نفسك...':field.label)+'">'+esc(value)+'</textarea>';
+-  else if(field.type==='relationship'){
++  else if(field.type==='wilaya'){
++    control='<select id="'+id+'" data-profile-field="'+field.key+'"><option value="">اختر ولايتك</option>'+WILAYAS.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select>';
++   }else if(field.type==='relationship'){
+    const options=['','أعزب','متزوج','مخطوب','منفصل','أفضل عدم الإجابة'];
+    control='<select id="'+id+'" data-profile-field="'+field.key+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?'selected':'')+'>'+(option?esc(option):'اختر الحالة الاجتماعية')+'</option>').join('')+'</select>';
+   }else control='<input id="'+id+'" data-profile-field="'+field.key+'" type="'+(field.type==='date'?'date':'text')+'" maxlength="'+field.max+'" value="'+esc(value)+'" placeholder="'+(field.key==='city'?'مثلاً: نواكشوط':field.key==='work'?'المسمى الوظيفي أو جهة العمل':field.key==='education'?'المؤسسة أو مجال الدراسة':field.key==='website'?'https://example.com':field.label)+'">';
+@@ -1572,7 +1601,9 @@ function profile(){
+  const storyHighlights=canShowHighlights?(storyOwner.storyHighlights||[]).map(id=>storyPool.find(item=>String(item.id)===String(id))).filter(Boolean):[];
+  const storyHighlightsMarkup=storyHighlights.length?'<div class="profile-featured-strip profile-stories-strip"><div class="profile-featured-title">قصص مميزة</div><div class="profile-featured-list">'+storyHighlights.map((item,index)=>'<button type="button" data-profile-story-highlight="'+index+'">'+((item.video||item.type==='video')?'<span class="profile-story-video">'+ic('play',22)+'</span>':'<img src="'+esc(safeImageSrc(item.img||''))+'" alt="قصة مميزة">')+'<span>'+esc(item.text||'قصة '+(index+1))+'</span></button>').join('')+'</div></div>':'';
+  const featuredMarkup=featured.length?'<div class="profile-featured-strip"><div class="profile-featured-title">صور مميزة</div><div class="profile-featured-list">'+featured.map((src,index)=>'<button type="button" data-featured-photo="'+index+'"><img src="'+esc(safeImageSrc(src))+'" alt="صورة مميزة"><span>صورة '+(index+1)+'</span></button>').join('')+'</div></div>':'';
+- const intro=PROFILE_FIELDS.filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,3).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(profileData[field.key])+'</span>').join('');
++ const introFirst=field=>field.key==='tribe'||field.key==='wilaya'?1:0;
++  const introText=field=>(field.key==='tribe'?'قبيلة ':field.key==='wilaya'?'ولاية ':'')+profileData[field.key];
++  const intro=PROFILE_FIELDS.slice().sort((a,b)=>introFirst(b)-introFirst(a)).filter(field=>profileData[field.key]&&canSeeProfileAudience(profileId,(profileData.profileVisibility||{})[field.key]||'عام',isMine)).slice(0,4).map(field=>'<span class="profile-intro-item">'+ic('info',14)+esc(introText(field))+'</span>').join('');
+  const username=profileData.username?'<p class="profile-username">@'+esc(profileData.username)+'</p>':'';
+  const stats=isMine?[
+   [S.friends.length,'الأصدقاء'],[S.following.length,'يتابعهم'],[memberPosts.length,'المنشورات']
+@@ -2171,6 +2202,20 @@ function bind(){
+  v.querySelectorAll('[data-profile-open]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openUserProfile(b.dataset.profileOpen)});
+  v.querySelectorAll('[data-profile-message]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=Number(b.dataset.profileMessage)||1;go('chat')});
+  v.querySelectorAll('.post-grid img').forEach(img=>{img.style.cursor='zoom-in';let lastTap=0,pendingTap=null;img.onclick=()=>{const now=Date.now();if(lastTap&&now-lastTap<310){if(pendingTap)clearTimeout(pendingTap);pendingTap=null;lastTap=0;const article=img.closest('article[data-p]'),p=article?find(article):null;if(p){react(p,'أعجبني');toast('أعجبك هذا المنشور')}return}lastTap=now;pendingTap=setTimeout(()=>{openPhotoViewer(img.src);pendingTap=null;lastTap=0},310)}});
++ v.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{
++  const id=Number(b.dataset.close),old=(S.closeFriends||[]).slice();
++  S.closeFriends=old.includes(id)?old.filter(x=>x!==id):[...old,id];
++  if(!save()){S.closeFriends=old;toast('تعذر حفظ قائمة المقربين');return}
++  draw();
++ });
++ v.querySelectorAll('[data-poll-vote]').forEach(b=>b.onclick=()=>{
++  const p=find(b),i=Number(b.dataset.pollVote);if(!p||!p.poll||!p.poll.options[i])return;
++  const prev=Number.isInteger(p.poll.my)?p.poll.my:null,oldPoll=JSON.stringify(p.poll);
++  if(prev!==null&&p.poll.options[prev])p.poll.options[prev].v=Math.max(0,(Number(p.poll.options[prev].v)||0)-1);
++  if(prev===i)p.poll.my=null;else{p.poll.options[i].v=(Number(p.poll.options[i].v)||0)+1;p.poll.my=i}
++  if(!save()){p.poll=JSON.parse(oldPoll);toast('تعذر حفظ صوتك');return}
++  draw();
++ });
+  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+   const p=find(b),a=b.dataset.a;
+   if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
+@@ -2274,18 +2319,22 @@ function bind(){
+  };
+  const pub=$('#pub');if(pub)pub.onclick=()=>{
+   const field=$('#nt'),t=field.value.trim(),feeling=$('#nf').value,media=window._postMedia||[];
+-  if(!t&&!media.length){toast('اكتب شيئاً أو أرفق صورة أو فيديو قبل النشر');return}
++   const pollTexts=[...document.querySelectorAll('#post-poll-options [data-poll-option]')].map(i=>i.value.trim().slice(0,50)).filter(Boolean);
++   if(pollTexts.length===1){toast('أضف خيارين على الأقل للاستطلاع');return}
++   const poll=pollTexts.length>=2?{options:pollTexts.map(x=>({t:x,v:0})),my:null}:null;
++  if(!t&&!media.length&&!poll){toast('اكتب شيئاً أو أرفق صورة أو فيديو قبل النشر');return}
+   const imgs=media.filter(item=>item.type==='image').map(item=>item.src);
+   const taggedUsers=[...document.querySelectorAll('#post-tags input:checked')].map(input=>Number(input.value));
+   const destination=(($('#post-destination')||{}).value||'timeline'),groupMatch=/^group:(\d+)$/.exec(destination),pageMatch=/^page:(\d+)$/.exec(destination),groupId=groupMatch?Number(groupMatch[1]):null,pageId=pageMatch?Number(pageMatch[1]):null;
+   const entry={id:S.nid++,u:0,t:t+(feeling?'\n— يشعر بأنه '+feeling:''),i:0,img:imgs[0]||'',imgs,media,rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:($('#post-audience')||{}).value||S.privacy.defaultAudience||'عام',location:(($('#post-location')||{}).value||'').trim().slice(0,70),taggedUsers,groupId,pageId};
++   if(poll)entry.poll=poll;
+   S.posts.unshift(entry);
+   S.hiddenPosts=S.hiddenPosts.filter(id=>id!==entry.id);
+   if(!save()){S.posts=S.posts.filter(p=>p!==entry);S.nid=Math.max(200,S.nid-1);toast('لم يُحفظ المنشور: مساحة الهاتف غير كافية. قلّل عدد الصور أو حجمها ثم أعد المحاولة.');return}
+   if(groupId){S.feedMode='groups';S.activeGroup=groupId;S.activePage=null;S.tab='feeds';window._pageStack=['feeds']}
+   else if(pageId){S.feedMode='pages';S.activePage=pageId;S.activeGroup=null;S.tab='feeds';window._pageStack=['feeds']}
+   else{S.feedMode='latest';S.activeGroup=null;S.activePage=null;S.tab='home';window._pageStack=['home']}
+-  window._postMedia=[];nf.value='';
++  window._postMedia=[];nf.value='';document.querySelectorAll('#post-poll-options [data-poll-option]').forEach(i=>{i.value=''});
+   setComposer(false);toast('تم نشر المنشور في آخر الأخبار وعلى ملفك الشخصي');draw();window.scrollTo({top:0,behavior:'smooth'});
+  };
+  v.querySelectorAll('[data-story]').forEach(x=>x.onclick=()=>openStory(x));
