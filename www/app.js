@@ -675,7 +675,8 @@ function post(p){
   const verified=!!(p.verified||profile.verified||profile.isVerified||(Array.isArray(S.verifiedUsers)&&S.verifiedUsers.map(Number).includes(authorId)));
   const isLive=!!(p.live||p.isLive||profile.live||profile.isLive);
   const authorName=String(u.n||'مستخدم');
-  const followMarkup=!mine&&!isFollowing?'<button type="button" class="post-follow-btn" data-profile-follow="'+authorId+'">متابعة</button>':'';\n  const followSeparator=followMarkup?'<span class="post-name-dot">·</span>':'';
+  const followMarkup=!mine&&!isFollowing?'<button type="button" class="post-follow-btn" data-profile-follow="'+authorId+'">متابعة</button>':'';
+  const followSeparator=followMarkup?'<span class="post-name-dot">·</span>':'';
   const verifiedMarkup=verified?'<span class="post-verified-badge" title="حساب موثّق" aria-label="حساب موثّق">✓</span>':'';
   const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
   const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
