@@ -564,7 +564,7 @@ const appPrompt=(message,initial='',options={})=>appDialog({mode:'text',title:op
 const appConfirm=(message,acceptText='تأكيد',danger=false)=>appDialog({mode:'confirm',title:'تأكيد الإجراء',message,acceptText,danger});
 const appShowCopy=(value)=>appDialog({mode:'readonly',title:'نسخ نص المنشور',message:'اضغط زر النسخ، أو اضغط مطولاً على النص لتحديده.',value,multiline:true,acceptText:'نسخ النص'});
 function theme(){const d=S.dark===null?matchMedia('(prefers-color-scheme:dark)').matches:S.dark;document.documentElement.dataset.theme=d?'dark':'light';const th=$('#th');if(th)th.innerHTML=ic(d?'sun':'moon',18)}
-const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile']);
+const ROOT_TABS=new Set(['home','reels','friends','marketplace','chat','profile','notifs']);
 window._pageStack=window._pageStack&&window._pageStack.length?window._pageStack:[S.tab||'home'];
 function go(t,options={}){
  if(!t)return;
@@ -807,14 +807,30 @@ function chat(){
 }
 function notifs(){
  const unread=S.notifs.filter(item=>!item.r).length;
- const controls=S.notifs.length?'<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:10px"><span class="mu">غير المقروء: '+unread+'</span><span class="row"><button type="button" class="btn g" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" class="btn g" data-notif-clear>مسح الكل</button></span></div>':'';
- const rows=S.notifs.map((item,index)=>'<div class="fr notification-page-row" style="align-items:center;opacity:'+(item.r?'.72':'1')+'"><span class="dot" style="opacity:'+(item.r?'.2':'1')+'"></span><span class="notification-page-copy">'+notificationMessageMarkup(item)+'</span><span class="row"><button type="button" class="btn g" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'قراءة')+'</button><button type="button" class="btn g" data-notif-delete="'+index+'">حذف</button></span></div>').join('');
- return '<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>'+controls+(rows||'<p class="mu">لا توجد إشعارات.</p>')+'</div>';
+ const controls=S.notifs.length?'<div class="notifications-toolbar"><span class="notifications-unread">غير المقروء: <b>'+unread+'</b></span><span class="notifications-toolbar-actions"><button type="button" class="btn g" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" class="btn g" data-notif-clear>مسح الكل</button></span></div>':'';
+ const rows=S.notifs.map((item,index)=>{
+  const info=notificationActorInfo(item),avatar=notificationAvatarMarkup(item,info);
+  return '<article class="notification-page-row '+(item.r?'is-read':'is-unread')+'" data-notification-row="'+index+'">'+
+   avatar+
+   '<div class="notification-page-copy" dir="rtl"><b class="notification-page-actor">'+esc(info.actor)+'</b><span class="notification-page-action">'+esc(info.action)+'</span></div>'+
+   '<div class="notification-menu-anchor"><button type="button" class="notification-menu-trigger" data-notif-menu="'+index+'" aria-label="خيارات الإشعار" aria-expanded="false">•••</button>'+
+    '<div class="notification-options" role="menu"><button type="button" role="menuitem" data-notif-toggle-read="'+index+'">'+(item.r?'وضع كغير مقروء':'وضع كمقروء')+'</button><button type="button" role="menuitem" data-notif-delete="'+index+'">حذف الإشعار</button></div></div>'+
+  '</article>';
+ }).join('');
+ return '<section class="notifications-screen" aria-labelledby="notifications-title">'+
+  '<header class="notifications-header"><div><h1 id="notifications-title">الإشعارات</h1><p>آخر التفاعلات والنشاط في الخيام</p></div><button type="button" class="notifications-back" data-notif-back aria-label="العودة إلى الرئيسية">'+ic('arrow-right',20)+'</button></header>'+
+  controls+'<div class="notification-page-list">'+(rows||'<div class="notifications-empty"><span>'+ic('bell',30)+'</span><b>لا توجد إشعارات</b><p>ستظهر هنا التفاعلات والنشاطات الجديدة</p></div>')+'</div></section>';
 }
 function markNotificationRead(index){
  const item=S.notifs[Number(index)];if(!item||item.r)return false;
  item.r=true;
  if(!persistOrRollback(()=>{item.r=false},'تعذر حفظ حالة الإشعار.'))return false;
+ draw();return true;
+}
+function toggleNotificationRead(index){
+ const item=S.notifs[Number(index)];if(!item)return false;
+ const previous=!!item.r;item.r=!previous;
+ if(!persistOrRollback(()=>{item.r=previous},'تعذر حفظ حالة الإشعار.'))return false;
  draw();return true;
 }
 function markAllNotificationsRead(){
@@ -2141,7 +2157,7 @@ function bind(){
  if(brand){
   brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t,{root:ROOT_TABS.has(b.dataset.t)})});
   const topNotifications=brand.querySelector('[data-top-notifs]');
-  if(topNotifications)topNotifications.onclick=e=>{e.preventDefault();openNotificationsPanel()};
+  if(topNotifications)topNotifications.onclick=e=>{e.preventDefault();go('notifs',{root:true})};
  }
  const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
  const composerPhotoOpen=$('#composer-photo-open');if(composerPhotoOpen)composerPhotoOpen.onclick=()=>{setComposer(true);const mediaInput=$('#nfile');if(mediaInput)mediaInput.click()};
@@ -2171,6 +2187,15 @@ function bind(){
  v.querySelectorAll('[data-notif-read-all]').forEach(b=>b.onclick=markAllNotificationsRead);
  v.querySelectorAll('[data-notif-delete]').forEach(b=>b.onclick=()=>deleteNotification(b.dataset.notifDelete));
  v.querySelectorAll('[data-notif-clear]').forEach(b=>b.onclick=clearNotifications);
+ v.querySelectorAll('[data-notif-menu]').forEach(b=>b.onclick=e=>{
+  e.preventDefault();e.stopPropagation();
+  const row=b.closest('.notification-page-row');if(!row)return;
+  const wasOpen=row.classList.contains('menu-open');
+  v.querySelectorAll('.notification-page-row.menu-open').forEach(other=>{other.classList.remove('menu-open');const trigger=other.querySelector('[data-notif-menu]');if(trigger)trigger.setAttribute('aria-expanded','false')});
+  if(!wasOpen){row.classList.add('menu-open');b.setAttribute('aria-expanded','true')}
+ });
+ v.querySelectorAll('[data-notif-toggle-read]').forEach(b=>b.onclick=()=>toggleNotificationRead(b.dataset.notifToggleRead));
+ v.querySelectorAll('[data-notif-back]').forEach(b=>b.onclick=()=>go('home',{root:true}));
  v.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feed;S.tab='home';window._pageStack=['home'];draw()});
  v.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{S.feedMode=b.dataset.feedMode;S.activeGroup=null;S.activePage=null;draw()});
  v.querySelectorAll('[data-group-open]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.groupOpen);if(!S.joinedGroups.includes(id))S.joinedGroups.push(id);S.feedMode='groups';S.activeGroup=id;S.activePage=null;S.tab='feeds';save({rollback:false});if(window._pageStack[window._pageStack.length-1]!=='feeds')window._pageStack.push('feeds');draw()});
@@ -2497,27 +2522,42 @@ function openInstantSearch(){
  input.addEventListener('input',()=>renderInstantSearch(layer,input.value));
  input.focus();
 }
-function notificationMessageMarkup(item){
- const raw=String(item&&item.t||'إشعار من الخيام').trim();
- const explicitActor=String(item&&item.actor||'').trim();
- if(explicitActor&&raw.startsWith(explicitActor)){
-  const remainder=raw.slice(explicitActor.length).trim();
-  return '<b class="feature-notification-actor">'+esc(explicitActor)+'</b>'+(remainder?' <span class="feature-notification-action">'+esc(remainder)+'</span>':'');
+function notificationActorInfo(item){
+ const raw=String(item&&item.t||item&&item.message||'إشعار من الخيام').trim();
+ const explicitActor=String(item&&item.actor||item&&item.actorName||'').trim();
+ let actorId=null;
+ for(const key of ['actorId','userId','fromId','uid','from','u']){
+  const value=item&&item[key];
+  if(value===undefined||value===null||String(value).trim()==='')continue;
+  const id=Number(value);
+  if(Number.isSafeInteger(id)&&(id===0||FR.some(friend=>Number(friend.id)===id))){actorId=id;break}
  }
- const actorPattern=/^(.{1,64}?)\s+(?=(?:أعجبت|أعجب|أحبّت|أحبت|أحب|علّقت|علقت|علّق|علق|ردّت|ردت|ردّ|رد|شاركت|شارك|تابعت|تابع|ذكرتك|أشارت إليك|أشار إليك)(?:\s|$))/u;
- const match=raw.match(actorPattern);
- if(!match)return '<span class="feature-notification-action">'+esc(raw)+'</span>';
- const actor=match[1].trim(),action=raw.slice(match[0].length).trim();
- return '<b class="feature-notification-actor">'+esc(actor)+'</b> <span class="feature-notification-action">'+esc(action)+'</span>';
+ let actor=explicitActor||(actorId!==null?String(U(actorId).n||''):'');
+ let action=String(item&&item.action||item&&item.verb||'').trim();
+ if(actor&&!action&&raw.startsWith(actor))action=raw.slice(actor.length).trim();
+ if(!actor){
+  const actorPattern=/^(.{1,64}?)\s+(?=(?:أعجبت|أعجب|أحبّت|أحبت|أحب|علّقت|علقت|علّق|علق|ردّت|ردت|ردّ|رد|شاركت|شارك|تابعت|تابع|بدأت|بدأ|ذكرتك|أشارت إليك|أشار إليك)(?:\s|$))/u;
+  const match=raw.match(actorPattern);
+  if(match){actor=match[1].trim();action=raw.slice(match[0].length).trim()}
+ }
+ if(actorId===null){
+  if(actor===String(S.me&&S.me.n||''))actorId=0;
+  else{const friend=FR.find(person=>String(person.n).trim()===actor);if(friend)actorId=Number(friend.id)}
+ }
+ if(!action)action=actor&&raw.startsWith(actor)?raw.slice(actor.length).trim():raw;
+ return {actor:actor||'إشعار من الخيام',action:action||'لديك نشاط جديد',actorId};
 }
-function openNotificationsPanel(){
- const unread=(S.notifs||[]).filter(item=>!item.r).length;
- (S.notifs||[]).forEach(item=>item.r=true);
- save({rollback:false});
- nav();
- const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span class="feature-notification-copy">'+notificationMessageMarkup(item)+'</span></div>').join('');
- showFeatureLayer('<div class="feature-head"><div><b>الإشعارات</b><small>'+(unread?'تمت قراءة '+unread+' إشعارات جديدة':'كل الإشعارات مقروءة')+'</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="feature-notifications">'+(rows||'<p class="feature-empty">لا توجد إشعارات حالياً.</p>')+'</div>','feature-notifications-overlay');
+function notificationMessageMarkup(item){
+ const info=notificationActorInfo(item);
+ return '<b class="feature-notification-actor">'+esc(info.actor)+'</b><span class="feature-notification-action">'+esc(info.action)+'</span>';
 }
+function notificationAvatarMarkup(item,info){
+ if(item&&typeof item.avatar==='string'&&item.avatar.trim()){
+  return '<span class="notification-page-avatar"><img src="'+esc(safeImageSrc(item.avatar))+'" alt="'+esc(info.actor)+'" loading="lazy"></span>';
+ }
+ return '<span class="notification-page-avatar">'+(info.actorId!==null?av(info.actorId):'<span class="notification-avatar-fallback">'+esc(ini(info.actor||'?'))+'</span>')+'</span>';
+}
+function openNotificationsPanel(){go('notifs',{root:true});}
 function findMarketItem(id){
  return (MARKET_ITEMS||[]).concat(S.myListings||[]).find(item=>String(item.id)===String(id));
 }
@@ -2642,7 +2682,7 @@ function handleFeatureClick(event){
  if(topButton){
   const tab=topButton.dataset.t;
   if(tab==='search'){event.preventDefault();event.stopImmediatePropagation();openInstantSearch();return}
-  if(tab==='notifs'){event.preventDefault();event.stopImmediatePropagation();openNotificationsPanel();return}
+  if(tab==='notifs'){event.preventDefault();event.stopImmediatePropagation();go('notifs',{root:true});return}
  }
  const close=target.closest('[data-feature-close-button]');
  if(close){event.preventDefault();event.stopImmediatePropagation();closeFeatureLayer();return}

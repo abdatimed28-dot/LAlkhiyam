@@ -4123,3 +4123,50 @@ img{background:var(--hv)}
 #v .comment-replies .comment-text{font-size:13px!important;line-height:1.55!important}
 #v .comment-replies .cm.comment-bubble{font-size:13px!important;padding:5px 8px!important;border-radius:14px!important}
 @media(max-width:380px){#v .friend-comment-placeholder{font-size:11.5px!important}#v .comment-replies .comment-card{margin-inline-start:36px!important}}
+
+
+/* Full-screen notifications page: right-side avatar, RTL copy, overflow menu at far left. */
+body.full-screen-page main#v{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+#v .notifications-screen{width:100%;min-height:calc(100dvh - 78px - env(safe-area-inset-bottom,0px));padding:18px 14px 24px;background:var(--bg);direction:rtl}
+#v .notifications-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px;padding:2px 1px}
+#v .notifications-header h1{margin:0;color:var(--tx);font-size:21px;font-weight:800;line-height:1.35}
+#v .notifications-header p{margin:3px 0 0;color:var(--mu);font-size:12px;font-weight:400}
+#v .notifications-back{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--bd);border-radius:50%;background:var(--solid);color:var(--tx)}
+#v .notifications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:0 1px}
+#v .notifications-unread{color:var(--mu);font-size:12px;font-weight:500}
+#v .notifications-unread b{color:#1877f2;font-weight:800}
+#v .notifications-toolbar-actions{display:flex;align-items:center;gap:7px}
+#v .notifications-toolbar-actions .btn{min-height:34px;padding:6px 11px;font-size:11px}
+#v .notification-page-list{display:flex;flex-direction:column;gap:3px;width:100%;direction:rtl}
+#v .notification-page-row{position:relative;display:flex!important;align-items:center!important;gap:11px!important;width:100%;min-height:78px;padding:12px 7px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--bd)!important;border-radius:0!important;background:transparent!important;direction:rtl!important;opacity:1!important;overflow:visible!important}
+#v .notification-page-row.is-unread{background:var(--hv)!important}
+#v .notification-page-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border-radius:50%}
+#v .notification-page-avatar .av{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:50%!important;overflow:hidden!important}
+#v .notification-page-avatar>img{display:block;width:48px;height:48px;object-fit:cover;border-radius:50%}
+#v .notification-page-avatar .av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#v .notification-avatar-fallback{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--hv);color:var(--pr);font-size:15px;font-weight:800}
+#v .notification-page-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;padding:0!important;text-align:right!important;direction:rtl!important;line-height:1.5!important}
+#v .notification-page-actor{display:block!important;width:100%;margin:0!important;color:var(--tx)!important;font-size:15px!important;font-weight:800!important;line-height:1.45!important;text-align:right!important}
+#v .notification-page-action{display:block!important;width:100%;margin-top:4px!important;color:var(--mu)!important;font-size:13px!important;font-weight:400!important;line-height:1.55!important;text-align:right!important}
+#v .notification-menu-anchor{position:relative;display:flex;flex:0 0 36px;align-items:center;justify-content:center;width:36px;height:40px;margin-inline-start:auto}
+#v .notification-menu-trigger{display:grid;place-items:center;width:34px;height:34px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--mu)!important;font-size:18px!important;font-weight:800!important;letter-spacing:1px!important;line-height:1!important}
+#v .notification-menu-trigger:active,#v .notification-page-row.menu-open .notification-menu-trigger{background:var(--hv)!important;color:var(--tx)!important}
+#v .notification-options{position:absolute;top:38px;left:0;z-index:25;display:none;min-width:150px;padding:6px;border:1px solid var(--bd);border-radius:12px;background:var(--solid);box-shadow:0 8px 24px #0002;direction:rtl}
+#v .notification-page-row.menu-open .notification-options{display:flex;flex-direction:column;gap:2px}
+#v .notification-options button{width:100%;min-height:38px;padding:7px 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--tx)!important;text-align:right!important;font-size:12px!important;font-weight:600!important;white-space:nowrap}
+#v .notification-options button:active{background:var(--hv)!important}
+#v .notifications-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42vh;padding:24px 16px;text-align:center;color:var(--mu)}
+#v .notifications-empty>span{display:grid;place-items:center;width:58px;height:58px;margin-bottom:13px;border-radius:50%;background:var(--hv);color:var(--pr)}
+#v .notifications-empty>b{color:var(--tx);font-size:15px;font-weight:800}
+#v .notifications-empty>p{margin:5px 0 0;font-size:12px}
+@media(max-width:380px){
+ #v .notifications-screen{padding-inline:11px}
+ #v .notification-page-row{gap:8px!important;min-height:74px;padding-inline:5px!important}
+ #v .notification-page-avatar,#v .notification-avatar-fallback{width:44px;height:44px;flex-basis:44px}
+ #v .notification-page-avatar .av{width:44px!important;height:44px!important;flex-basis:44px!important}
+ #v .notification-page-avatar>img{width:44px;height:44px}
+ #v .notification-page-actor{font-size:15px!important}
+ #v .notification-page-action{font-size:13px!important}
+ #v .notification-menu-anchor{flex-basis:32px;width:32px}
+ #v .notification-menu-trigger{width:30px;height:32px}
+}
