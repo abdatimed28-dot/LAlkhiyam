@@ -1,0 +1,52 @@
+<!-- Official application artwork sources: user-approved header PNG and square launcher PNG. -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0878f5">
+<meta name="description" content="الخيام — تواصل اجتماعي بروح موريتانية: منشورات، قصص، مقاطع، سوق، ومجموعات.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>الخيام Lekhyam</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="launch-splash" role="button" tabindex="0" aria-label="اضغط للدخول إلى تطبيق الخيام">
+ <img src="assets/alkhiyam-welcome-ar.png" alt="الخيام — اضغط للدخول" decoding="async" fetchpriority="high">
+ <div id="launch-locale" hidden>
+  <div id="launch-locale-title">El KhiyaM</div>
+  <div class="launch-locale-divider"><i></i></div>
+  <div id="launch-locale-subtitle">Welcome under the Tents</div>
+  <div id="launch-locale-tagline">Connect ... Innovate ... Invest</div>
+ </div>
+</div>
+<div id="bg"></div>
+
+<header id="brandbar">
+ <img class="brand-artwork" src="assets/alkhiyam-header.png" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+ <div class="brand-name"><strong id="brand-title">الخيام</strong></div>
+ <div class="brand-actions">
+  <button type="button" data-t="search" aria-label="البحث"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button type="button" data-t="chat" aria-label="الرسائل"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg><b id="top-message-unread" hidden></b></button>
+  <button type="button" data-t="menu" aria-label="المزيد"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ </div>
+</header>
+<main id="v"></main>
+<nav id="nv"></nav>
+<div class="compose-layer" id="edit-post-layer" aria-hidden="true">
+ <button class="compose-backdrop" id="edit-post-backdrop" aria-label="إغلاق"></button>
+ <section class="compose-sheet" role="dialog" aria-modal="true" aria-label="تعديل المنشور">
+  <div class="compose-sheet-head"><b>تعديل المنشور</b><button type="button" id="edit-post-close" aria-label="إغلاق">×</button></div>
+  <textarea id="edit-post-text" rows="5" placeholder="عدّل نص منشورك..."></textarea>
+  <label class="compose-select" style="display:block;margin-top:12px"><span>من يمكنه رؤية المنشور؟</span><select id="edit-post-audience"><option value="عام">عام</option><option value="الأصدقاء">الأصدقاء</option><option value="المقربون">المقربون</option><option value="أنا فقط">أنا فقط</option></select></label>
+  <div class="compose-footer"><button type="button" class="btn g" id="edit-post-cancel">إلغاء</button><button type="button" class="btn" id="edit-post-save">حفظ التعديلات</button></div>
+ </section>
+</div>
+<button id="fab" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+<script src="app.js" defer></script>
+<!-- Rebuild after correcting newline handling in the Gradle Maven mirror fallback. -->
+
+<!-- Build the five-tab navigation with the Messages shortcut in the upper toolbar. -->
+</body>
+</html>
