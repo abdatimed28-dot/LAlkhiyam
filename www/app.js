@@ -670,7 +670,7 @@ function pollMarkup(p){
   return '<button type="button" class="post-poll-option'+(my===i?' is-mine':'')+'" data-poll-vote="'+i+'" aria-pressed="'+(my===i)+'">'+(my!==null?'<i style="width:'+pct+'%"></i>':'')+'<span>'+esc(o.t)+(my===i?' ✓':'')+'</span>'+(my!==null?'<b>'+pct+'٪</b>':'')+'</button>';
  }).join('')+'<div class="post-poll-total">'+total+' '+(total===1?'صوت':'أصوات')+(my!==null?' · اضغط على اختيارك لإلغاء التصويت':'')+'</div></div>';
 }
-function post(p){
+function post(p,options={}){
   const mine=Number(p.u)===0,authorId=Number(p.u)||0,u=U(authorId),profile=(S.friendProfiles&&S.friendProfiles[String(authorId)])||{},sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3);
   const isFollowing=authorId>0&&(Array.isArray(S.following)&&S.following.includes(authorId));
   const verified=!!(p.verified||profile.verified||profile.isVerified||(Array.isArray(S.verifiedUsers)&&S.verifiedUsers.map(Number).includes(authorId)));
@@ -718,10 +718,10 @@ function post(p){
   const reactionSummary=t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,16)+'</span>').join('')+'</span><span class="post-reaction-copy">'+esc(peopleLabel||(''+arabicDigits(t)+' تفاعلاً'))+'</span></button>':'<span class="post-reaction-empty"></span>';
   const statLabels=[];if(comments.length)statLabels.push(formatComments(comments.length));const shareTotal=Math.max(0,Number(p.sh)||0);if(shareTotal)statLabels.push(formatShares(shareTotal));
   const statMeta=statLabels.length?'<span class="post-stat-meta">'+statLabels.map(label=>'<span>'+label+'</span>').join('')+'</span>':'';
-  return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'">'+
-   '<div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+authorId+'" aria-label="فتح ملف '+esc(authorName)+'"><span class="post-avatar-wrap">'+av(authorId)+(isLive?'<span class="post-live-badge">LIVE</span>':'')+'</span></button>'+
+  const authorHeader=options.hideAuthor?'':'<div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+authorId+'" aria-label="فتح ملف '+esc(authorName)+'"><span class="post-avatar-wrap">'+av(authorId)+(isLive?'<span class="post-live-badge">LIVE</span>':'')+'</span></button>'+
    '<div class="post-author-main"><div class="post-author-title"><button type="button" class="post-author-name" data-profile-open="'+authorId+'">'+esc(authorName)+'</button>'+verifiedMarkup+followSeparator+followMarkup+'</div><div class="post-meta-line"><time>'+esc(postAgeCompact(p))+'</time><span class="post-meta-separator">·</span><span class="post-meta-globe" title="'+esc(audience)+'">'+ic('globe',14)+'</span></div></div>'+
-   '<div class="post-head-actions"><div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div><button type="button" class="post-hide-btn" data-a="hide" aria-label="إخفاء المنشور" title="إخفاء المنشور">×</button></div></div>'+
+   '<div class="post-head-actions"><div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div><button type="button" class="post-hide-btn" data-a="hide" aria-label="إخفاء المنشور" title="إخفاء المنشور">×</button></div></div>';
+  return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'">'+authorHeader+
    textMarkup+poll+media+fallbackVisual+
    '<div class="post-stats">'+reactionSummary+statMeta+'</div>'+
    '<div class="acts post-action-bar"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+reactionIcon(p.my||'أعجبني',19)+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" aria-label="'+esc(r)+'" title="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,21)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
@@ -741,7 +741,8 @@ function paginatedPosts(items,key,emptyMarkup){
  }
  const limit=Math.max(POST_PAGE_SIZE,Math.min(5000,Math.floor(Number(limits[id])||POST_PAGE_SIZE)));
  const visible=list.slice(0,limit),remaining=Math.max(0,list.length-visible.length);
- let markup=visible.map(post).join('');
+ const profileKey=/^profile:(\d+):/.exec(id),profileOwnerId=profileKey?Number(profileKey[1]):null;
+  let markup=visible.map(item=>post(item,{hideAuthor:profileOwnerId!==null&&Number(item.u)===profileOwnerId})).join('');
  if(remaining){
   markup+='<div class="post-load-more"><button type="button" class="btn" data-post-more="'+esc(id)+'">عرض المزيد من المنشورات ('+Math.min(POST_PAGE_SIZE,remaining)+')</button><small>عُرض '+visible.length+' من '+list.length+' منشوراً</small></div>';
  }
