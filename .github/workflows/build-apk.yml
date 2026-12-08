@@ -3,7 +3,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, DDD]
   workflow_dispatch:
 
 permissions:
@@ -1410,6 +1410,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
