@@ -679,8 +679,8 @@ function post(p){
  comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
  const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
  const friendComments=orderedComments.filter(comment=>Number(comment.u)===0||S.friends.includes(Number(comment.u)));
- const shownComments=p.showAllComments?orderedComments:friendComments.filter(comment=>comment.pinned).concat(friendComments.filter(comment=>!comment.pinned).slice(-1));
- const commentsToggle=comments.length>1?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء التعليقات السابقة':'عرض التعليقات السابقة ('+(comments.length-1)+')')+'</button>':'';
+ const shownComments=p.showAllComments?friendComments:friendComments.filter(comment=>comment.pinned).concat(friendComments.filter(comment=>!comment.pinned).slice(-1));
+ const commentsToggle=friendComments.length>1?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="'+(p.showAllComments?'true':'false')+'">'+(p.showAllComments?'إخفاء التعليقات السابقة':'عرض التعليقات السابقة ('+(friendComments.length-1)+')')+'</button>':'';
  const taggedNames=(p.taggedUsers||[]).filter(id=>!(Number(id)===0&&S.privacy.tagReview&&!p.tagApproved)).map(id=>U(id).n).filter(Boolean);
  const meta=postAge(p)+(p.demo?' · <span class="post-meta-demo">محتوى تجريبي</span>':'')+' · '+ic(audienceIcon,13)+' <span class="post-meta-demo">'+esc(audience)+'</span>'+(p.location?' · '+ic('map-pin',13)+' <span class="post-meta-demo">'+esc(p.location)+'</span>':'')+(taggedNames.length?' · مع '+taggedNames.map(esc).join('، '):'');
  const ownerActions=mine?'<button type="button" data-a="edit">تعديل المنشور</button><button type="button" data-a="del">حذف المنشور</button>':'<button type="button" data-a="hide">إخفاء المنشور</button><button type="button" data-a="notinterested">لست مهتماً</button><button type="button" data-a="report">إبلاغ عن المنشور</button>';
