@@ -27,7 +27,21 @@ Object.assign(P,{
  'volume-x':'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
  'lock':'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
  'list':'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
- 'clock':'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'
+ 'clock':'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
+ 'camera':'M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3zM12 11a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
+ 'edit':'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+ 'eye':'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
+ 'images':'M5 7h12a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2zM8 3h13v13M3 17l4-4 4 4 2-2 6 6',
+ 'award':'M12 14a6 6 0 100-12 6 6 0 000 12zM8.2 13.9L7 22l5-3 5 3-1.2-8.1',
+ 'flag':'M4 22V4M4 4h12l-2 4 2 4H4',
+ 'slash':'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
+ 'user-minus':'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM17 8h6',
+ 'user-plus':'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM20 8v6M23 11h-6',
+ 'user-round':'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+ 'play':'M7 4v16l13-8z',
+ 'info':'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01',
+ 'rotate-cw':'M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5',
+ 'refresh-ccw':'M3 12a9 9 0 019-9 9.8 9.8 0 016.7 2.8L21 8M21 3v5h-5M21 12a9 9 0 01-9 9 9.8 9.8 0 01-6.7-2.8L3 16M3 21v-5h5'
 });
 const ic=(n,s=20,f)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const KEY='tweymirett_v2';
@@ -1500,6 +1514,9 @@ function openProfileEditor(){
 
 const TENT_ASSET_ROOT='assets/tent-world/';
 const TENT_ITEM_OPTIONS=[
+ {key:'tentWhite',label:'الخيمة البيضاء',file:'tent-white-blue.webp',kind:'tent'},
+ {key:'tentBlack',label:'الخيمة السوداء',file:'tent-black-woven.webp',kind:'tent'},
+ {key:'saddle',label:'السرج الموريتاني',file:'saddle.webp'},
  {key:'mattress',label:'الفراش الأحمر',file:'mattress-red.webp'},
  {key:'cushions',label:'الوسائد',file:'cushions.webp'},
  {key:'carpet',label:'الزربية',file:'carpet.webp'},
@@ -1511,23 +1528,32 @@ function normalizeTentSetup(value){
  const rawItems=source.items&&typeof source.items==='object'&&!Array.isArray(source.items)?source.items:{};
  const items={};
  TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=rawItems[item.key]===true});
+ if(rawItems.tentWhite===undefined&&rawItems.tentBlack===undefined){
+  const legacyBlack=source.color==='black';
+  items.tentWhite=!legacyBlack;items.tentBlack=legacyBlack;
+ }
  return {
-  color:source.color==='black'?'black':'white',
-  host:'none',
+  color:items.tentBlack&&!items.tentWhite?'black':'white',
+  host:source.host==='female'?'female':'none',
   items
  };
 }
 function renderTentScene(value,person){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
- const scene=TENT_ASSET_ROOT+'tent-'+config.color+'.webp';
- const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
-  '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
+ const host=config.host==='female'?'host-female.webp':'';
+ const hostMarkup=host?'<img class="tent-host-figure" src="'+TENT_ASSET_ROOT+host+'" alt="مضيف افتراضي داخل الخيمة" loading="lazy" decoding="async" draggable="false">':'';
+ const tents=TENT_ITEM_OPTIONS.filter(item=>item.kind==='tent'&&config.items[item.key]);
+ const tentMarkup=tents.map(item=>'<img class="tent-piece tent-piece-'+item.key+'" src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" decoding="async" draggable="false">').join('');
+ const objects=TENT_ITEM_OPTIONS.filter(item=>item.kind!=='tent'&&config.items[item.key]).map(item=>
+  '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async" draggable="false"></div>'
  ).join('');
- return '<div class="tent-stage" data-tent-theme="'+config.color+'">'+
-  '<div class="tent-stage-ground" aria-hidden="true"></div>'+
-  '<img class="tent-stage-scene" src="'+scene+'" alt="الخيمة الموريتانية" decoding="async">'+
+ const greeting=host?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
+ return '<div class="tent-stage" data-tent-theme="'+config.color+'" data-tent-count="'+tents.length+'">'+
+  '<img class="tent-stage-bg" src="'+TENT_ASSET_ROOT+'scene-oasis.webp" alt="" aria-hidden="true" decoding="async" draggable="false">'+
+  (tentMarkup?'<div class="tent-stage-tents" aria-label="خيام صاحب الخيمة">'+tentMarkup+'</div>':'')+
   '<div class="tent-stage-nameplate">خيمة '+esc(name)+'</div>'+
+  hostMarkup+greeting+
   (objects?'<div class="tent-stage-objects" aria-label="مقتنيات الخيمة">'+objects+'</div>':'')+
  '</div>';
 }
@@ -1537,15 +1563,18 @@ function openTentCustomizer(){
  const overlay=document.createElement('div');
  overlay.className='tent-customizer-overlay';
  const render=()=>{
+  const colorChoice=(color,label,file)=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===color?'is-selected':'')+'" data-tent-color="'+color+'" aria-pressed="'+(draft.color===color)+'"><img src="'+TENT_ASSET_ROOT+file+'" alt=""><span>'+label+'</span></button>';
+  const hostChoice=(host,label,file)=>'<button type="button" class="tent-choice tent-host-choice '+(draft.host===host?'is-selected':'')+'" data-tent-host="'+host+'" aria-pressed="'+(draft.host===host)+'">'+(file?'<img src="'+TENT_ASSET_ROOT+file+'" alt="">':'<span class="tent-host-none">بدون</span>')+'<span>'+label+'</span></button>';
   const itemChoice=item=>'<button type="button" class="tent-choice tent-item-choice '+(draft.items[item.key]?'is-selected':'')+'" data-tent-item="'+item.key+'" aria-pressed="'+draft.items[item.key]+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span><i aria-hidden="true">'+(draft.items[item.key]?'✓':'+')+'</i></button>';
   overlay.innerHTML=
    '<button type="button" class="tent-customizer-backdrop" data-tent-cancel aria-label="إغلاق"></button>'+
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
-    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر الأثاث والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
+    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر المشهد والمضيف والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
      '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me)+'</div>'+
-     '<section class="tent-customizer-section"><h3>أثاث ومقتنيات الخيمة</h3><p>اختر ما تريد عرضه في مقدمة مجلسك.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
-     '<p class="tent-customizer-note">تُحفظ اختيارات الأثاث والمقتنيات على هذا الجهاز.</p>'+
+     '<section class="tent-customizer-section"><h3>مضيف الخيمة الافتراضي</h3><p>اختياري؛ يمكنك إبقاء الخيمة دون شخصية.</p><div class="tent-choice-grid tent-host-grid">'+hostChoice('none','بدون مضيف','')+hostChoice('female','مضيفة امرأة','host-female.webp')+'</div></section>'+
+     '<section class="tent-customizer-section"><h3>مقتنيات الخيمة</h3><p>أضف أيًّا منها كما تشاء: الخيمتين والسرج والأثاث. مشهد العشب والنخيل ثابت لا يتغير.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
+     '<p class="tent-customizer-note">هذه نسخة أولية: تُحفظ اختيارات الخيمة على هذا الجهاز، والمضيف هنا صورة ثابتة بلا صوت أو حركة بعد.</p>'+
     '</div>'+
     '<footer class="tent-customizer-footer"><button type="button" class="btn g" data-tent-cancel>إلغاء</button><button type="button" class="btn" data-tent-save>حفظ الخيمة</button></footer>'+
    '</section>';
@@ -1558,10 +1587,12 @@ function openTentCustomizer(){
  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
  render();
  overlay.addEventListener('click',event=>{
-  const target=event.target.closest('[data-tent-item],[data-tent-save],[data-tent-cancel]');
+  const target=event.target.closest('[data-tent-color],[data-tent-host],[data-tent-item],[data-tent-save],[data-tent-cancel]');
   if(!target)return;
   if(target.hasAttribute('data-tent-cancel')){close();return}
-  if(target.hasAttribute('data-tent-item')){
+  if(target.hasAttribute('data-tent-color'))draft.color=target.dataset.tentColor==='black'?'black':'white';
+  else if(target.hasAttribute('data-tent-host'))draft.host=target.dataset.tentHost==='female'?'female':'none';
+  else if(target.hasAttribute('data-tent-item')){
    const key=target.dataset.tentItem;
    if(TENT_ITEM_OPTIONS.some(item=>item.key===key))draft.items[key]=!draft.items[key];
   }else if(target.hasAttribute('data-tent-save')){

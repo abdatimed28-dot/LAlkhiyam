@@ -3913,6 +3913,66 @@ img{background:var(--hv)}
 :root[data-theme="dark"] .story-archive-grid b{color:var(--tx)}
 @media (prefers-reduced-motion:reduce){#v *{scroll-behavior:auto!important}}
 
+/* الخيمة: حاوية المشهد تتبع ارتفاع المشهد نفسه، فلا يغطي الاسمَ والجزء العلوي من بطاقة صاحب الخيمة */
+body.profile-focus #v .khayma-profile .khayma-cover-art,
+#v .khayma-profile .khayma-cover-art{height:auto!important;min-height:0!important;overflow:hidden!important}
+#v .khayma-profile .khayma-profile-about{position:relative;z-index:2}
+
+/* الصورة الفارغة في بطاقة الخيمة: أيقونة شخص بدل نص صغير مقطوع (زر «أضف صورتي» يؤدي الغرض) */
+#v .khayma-owner-avatar-empty>small{display:none!important}
+
+/* مشهد الخيمة: خلفية العشب والنخيل ثابتة دائمًا، والخيمتان والسرج مقتنيات يضيفها المستخدم كما يشاء */
+#v .tent-stage-bg{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center bottom!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none;animation:none!important;transform:none!important;transition:none!important}
+#v .tent-stage-tents{position:absolute;z-index:2;inset:0;pointer-events:none}
+#v .tent-piece{position:absolute;display:block;height:auto;max-width:none;filter:drop-shadow(0 4px 5px #1b241b55);user-select:none;-webkit-user-drag:none}
+#v .tent-stage[data-tent-count="1"] .tent-piece{width:80%;left:50%;transform:translateX(-50%);bottom:17%}
+#v .tent-stage[data-tent-count="2"] .tent-piece{width:62%;bottom:19%}
+#v .tent-stage[data-tent-count="2"] .tent-piece-tentWhite{left:0;z-index:1}
+#v .tent-stage[data-tent-count="2"] .tent-piece-tentBlack{right:0;z-index:2;bottom:16%}
+#v .tent-object-saddle{max-width:24%}
+.tent-customizer-preview .tent-stage-bg{object-position:center bottom}
+/* الصور الشفافة في المشهد لا تأخذ خلفية الصور العامة */
+#v .tent-piece,#v .tent-host-figure,#v .tent-object:not(.tent-object-tea) img{background:transparent!important}
+
+/* ===== المعاينة داخل نافذة التخصيص: نفس قواعد المشهد لأنها خارج #v ===== */
+/* (نسخة للمعاينة داخل نافذة التخصيص) Personal tent studio: isolated scene, optional host and selectable keepsakes. */
+.tent-customizer-preview .tent-stage{
+ position:relative!important;width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;
+ overflow:hidden!important;isolation:isolate!important;line-height:normal!important;
+ background:linear-gradient(180deg,#bfe5f5 0%,#e7f0df 65%,#95c76b 66%,#679d43 100%)!important;
+}
+.tent-customizer-preview .tent-stage-ground{position:absolute;z-index:0;inset-inline:0;bottom:0;height:23%;background:linear-gradient(180deg,#8fbd5c,#6a9d43 85%,#5b8e39);pointer-events:none}
+.tent-customizer-preview .tent-stage-scene{position:absolute!important;z-index:1!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center center!important;padding:0 2%!important;margin:0!important;border:0!important;border-radius:0!important;filter:drop-shadow(0 8px 7px #27341d42)!important}
+.tent-customizer-preview .tent-stage-nameplate{position:absolute;z-index:6;top:3%;inset-inline-start:3%;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 11px;border:1px solid #fff9;border-radius:999px;background:#fffdf1e8;color:#674b26;font-size:11px;font-weight:900;box-shadow:0 3px 12px #24351c20}
+.tent-customizer-preview .tent-host-figure{position:absolute!important;z-index:3!important;bottom:17%!important;left:50%!important;transform:translateX(-50%)!important;width:25%!important;max-width:26%!important;height:57%!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 5px 5px #1c241b4a)!important;pointer-events:none!important}
+.tent-customizer-preview .tent-host-greeting{position:absolute;z-index:5;bottom:31%;inset-inline-start:3%;max-width:36%;padding:6px 9px;border:1px solid #ffffffbb;border-radius:12px 12px 12px 3px;background:#fffdf0ed;color:#5f482d;font-size:10px;font-weight:800;box-shadow:0 4px 13px #25321b22;pointer-events:none}
+.tent-customizer-preview .tent-stage-objects{position:absolute;z-index:5;inset-inline:2%;bottom:2%;height:22%;display:flex;align-items:flex-end;justify-content:center;gap:5px;pointer-events:none}
+.tent-customizer-preview .tent-object{flex:1 1 0;min-width:0;max-width:20%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.tent-customizer-preview .tent-object img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 3px #1b241b55)}
+.tent-customizer-preview .tent-object-tea img{background:#fff;border:2px solid #fff;border-radius:9px;box-shadow:0 3px 9px #1b241b38}
+.tent-customizer-preview .khayma-cover-art{background:transparent!important;line-height:normal!important}
+@media(max-width:390px){
+ .tent-customizer-preview .tent-stage-nameplate{font-size:10px;padding:5px 8px}
+ .tent-customizer-preview .tent-host-figure{width:27%!important;max-width:28%!important;height:54%!important}
+ .tent-customizer-preview .tent-host-greeting{font-size:9px;padding:5px 7px}
+ .tent-customizer-preview .tent-stage-objects{gap:2px;height:20%}
+}
+
+/* (نسخة للمعاينة) مشهد الخيمة: خلفية العشب والنخيل ثابتة دائمًا، والخيمتان والسرج مقتنيات يضيفها المستخدم كما يشاء */
+.tent-customizer-preview .tent-stage-bg{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center bottom!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none;animation:none!important;transform:none!important;transition:none!important}
+.tent-customizer-preview .tent-stage-tents{position:absolute;z-index:2;inset:0;pointer-events:none}
+.tent-customizer-preview .tent-piece{position:absolute;display:block;height:auto;max-width:none;filter:drop-shadow(0 4px 5px #1b241b55);user-select:none;-webkit-user-drag:none}
+.tent-customizer-preview .tent-stage[data-tent-count="1"] .tent-piece{width:80%;left:50%;transform:translateX(-50%);bottom:17%}
+.tent-customizer-preview .tent-stage[data-tent-count="2"] .tent-piece{width:62%;bottom:19%}
+.tent-customizer-preview .tent-stage[data-tent-count="2"] .tent-piece-tentWhite{left:0;z-index:1}
+.tent-customizer-preview .tent-stage[data-tent-count="2"] .tent-piece-tentBlack{right:0;z-index:2;bottom:16%}
+.tent-customizer-preview .tent-object-saddle{max-width:24%}
+.tent-customizer-preview .tent-stage-bg{object-position:center bottom}
+/* الصور الشفافة في المشهد لا تأخذ خلفية الصور العامة */
+.tent-customizer-preview .tent-piece,.tent-customizer-preview .tent-host-figure,.tent-customizer-preview .tent-object:not(.tent-object-tea) img{background:transparent!important}
+/* صور المقتنيات في شاشة التخصيص شفافة أيضًا */
+.tent-item-choice img{background:transparent!important}
+
 
 /* Facebook-inspired top controls: clean icons directly on the blue sky. */
 #brandbar .brand-artwork{display:none!important}
