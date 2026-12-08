@@ -3912,3 +3912,84 @@ img{background:var(--hv)}
 #v .post-grid video{background:#000}
 :root[data-theme="dark"] .story-archive-grid b{color:var(--tx)}
 @media (prefers-reduced-motion:reduce){#v *{scroll-behavior:auto!important}}
+
+
+/* Facebook-inspired top controls: clean icons directly on the blue sky. */
+#brandbar .brand-artwork{display:none!important}
+#brandbar .brand-actions{
+ position:absolute!important;top:7px!important;left:9px!important;right:auto!important;
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ gap:3px!important;margin:0!important;padding:0!important;
+ direction:ltr!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;z-index:5!important;
+}
+#brandbar .brand-actions button,
+#brandbar .brand-menu{
+ position:relative!important;display:grid!important;place-items:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;
+ background:transparent!important;background-color:transparent!important;
+ color:#fff!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ outline-offset:2px!important;
+}
+#brandbar .brand-actions button .ic,
+#brandbar .brand-menu .ic{width:23px!important;height:23px!important;color:#fff!important;stroke:#fff!important}
+#brandbar .brand-actions button:active,
+#brandbar .brand-menu:active{background:transparent!important;transform:scale(.94)!important}
+#brandbar .brand-menu{
+ position:absolute!important;top:7px!important;right:9px!important;left:auto!important;
+ z-index:5!important;
+}
+#brandbar>.brand-name{
+ position:absolute!important;top:12px!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;width:max-content!important;
+ max-width:calc(100% - 170px)!important;text-align:center!important;
+ z-index:4!important;
+}
+#brandbar .brand-name strong{font-size:26px!important}
+#brandbar #top-unread:not([hidden]),
+#brandbar #top-message-unread:not([hidden]){
+ position:absolute!important;top:-1px!important;right:-1px!important;inset-inline-end:-1px!important;
+ width:18px!important;min-width:18px!important;height:18px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:1.5px solid #0878f5!important;border-radius:50%!important;
+ background:#e52d42!important;color:#fff!important;font-size:9px!important;
+ font-weight:800!important;line-height:1!important;
+}
+@media(max-width:380px){
+ #brandbar .brand-actions{top:6px!important;left:5px!important;gap:0!important}
+ #brandbar .brand-actions button{flex-basis:35px!important;width:35px!important;min-width:35px!important;height:38px!important}
+ #brandbar .brand-menu{top:6px!important;right:5px!important;flex-basis:35px!important;width:35px!important;min-width:35px!important}
+ #brandbar>.brand-name{max-width:calc(100% - 148px)!important;top:12px!important}
+ #brandbar .brand-name strong{font-size:23px!important}
+}
+
+/* Profile photo takes the exact bottom-navigation slot previously used by the menu glyph. */
+#nv button .nav-profile-avatar{
+ display:block!important;flex:0 0 31px!important;
+ width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;
+ margin:0!important;border:1.6px solid #151515!important;
+ border-radius:50%!important;overflow:hidden!important;background:#fff!important;
+ box-shadow:none!important;
+}
+#nv button .nav-profile-avatar img{display:block!important;width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important}
+#nv button:has(.nav-profile-avatar)>span{font-size:10px!important}
+#nv button.on:has(.nav-profile-avatar){background:transparent!important;color:#111!important}
+
+/* Replies are visually subordinate to their parent comment. */
+#v .comment-replies .comment-bubble{padding:6px 9px!important}
+#v .comment-replies .comment-author{font-size:11px!important;font-weight:700!important}
+#v .comment-replies .comment-text{font-size:12px!important;line-height:1.5!important}
+#v .comment-replies .comment-actions,
+#v .comment-replies .comment-extra-actions{font-size:10px!important}
+#v .comment-replies .comment-avatar{width:29px!important;height:29px!important}
+
+/* Notification actor names stand out from the action phrase. */
+.feature-notification-copy,.notification-page-copy{display:block!important;flex:1 1 auto!important;min-width:0!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+.feature-notification-actor{font-weight:900!important;color:var(--tx)!important}
+.feature-notification-action{font-weight:400!important;color:var(--tx)!important}
+.feature-notification{font-size:14px!important;line-height:1.65!important}
+.notification-page-row{align-items:flex-start!important}
+.notification-page-copy{padding-top:2px!important}
