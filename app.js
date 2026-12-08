@@ -675,7 +675,7 @@ function post(p){
   const verified=!!(p.verified||profile.verified||profile.isVerified||(Array.isArray(S.verifiedUsers)&&S.verifiedUsers.map(Number).includes(authorId)));
   const isLive=!!(p.live||p.isLive||profile.live||profile.isLive);
   const authorName=String(u.n||'مستخدم');
-  const followMarkup=!mine&&!isFollowing?'<button type="button" class="post-follow-btn" data-profile-follow="'+authorId+'">متابعة</button>':'';
+  const followMarkup=!mine&&!isFollowing?'<button type="button" class="post-follow-btn" data-profile-follow="'+authorId+'">متابعة</button>':'';\n  const followSeparator=followMarkup?'<span class="post-name-dot">·</span>':'';
   const verifiedMarkup=verified?'<span class="post-verified-badge" title="حساب موثّق" aria-label="حساب موثّق">✓</span>':'';
   const items=(Array.isArray(p.media)&&p.media.length?p.media:(p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).map(src=>({type:'image',src}))).slice(0,4);
   const media=items.length?'<div class="post-grid '+(items.length===1?'one':items.length===3?'three':items.length===4?'four':'')+'">'+items.map(item=>{
@@ -710,7 +710,7 @@ function post(p){
   const statMeta='<span class="post-stat-meta"><span>'+comments.length+' تعليقاً</span><span>'+Math.max(0,Number(p.sh)||0)+' مشاركة</span></span>';
   return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'">'+
    '<div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+authorId+'" aria-label="فتح ملف '+esc(authorName)+'"><span class="post-avatar-wrap">'+av(authorId)+(isLive?'<span class="post-live-badge">LIVE</span>':'')+'</span></button>'+
-   '<div class="post-author-main"><div class="post-author-title"><button type="button" class="post-author-name" data-profile-open="'+authorId+'">'+esc(authorName)+'</button>'+verifiedMarkup+'<span class="post-name-dot">·</span>'+followMarkup+'</div><div class="post-meta-line"><time>'+esc(postAgeCompact(p))+'</time><span class="post-meta-separator">·</span><span class="post-meta-globe" title="'+esc(audience)+'">'+ic('globe',14)+'</span></div></div>'+
+   '<div class="post-author-main"><div class="post-author-title"><button type="button" class="post-author-name" data-profile-open="'+authorId+'">'+esc(authorName)+'</button>'+verifiedMarkup+followSeparator+followMarkup+'</div><div class="post-meta-line"><time>'+esc(postAgeCompact(p))+'</time><span class="post-meta-separator">·</span><span class="post-meta-globe" title="'+esc(audience)+'">'+ic('globe',14)+'</span></div></div>'+
    '<div class="post-head-actions"><div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div><button type="button" class="post-hide-btn" data-a="hide" aria-label="إخفاء المنشور" title="إخفاء المنشور">×</button></div></div>'+
    textMarkup+poll+media+fallbackVisual+
    '<div class="post-stats">'+reactionSummary+statMeta+'</div>'+
