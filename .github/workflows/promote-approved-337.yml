@@ -32,13 +32,13 @@ jobs:
           curl --fail --location --silent --show-error --retry 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/15961427892/zip" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16123483466/zip" \
             --output "$archive"
-          echo "befcc2315fe5b2f9258bb3567e2c6becf60cc2be8baeced5182b31fe002abb6a  $archive" | sha256sum --check
+          echo "5509d26731108bc1522edd79af170d40cc2b540399d64277d692301160a948d6  $archive" | sha256sum --check
           unzip -q "$archive" -d "$RUNNER_TEMP/approved-337"
           apk="$RUNNER_TEMP/approved-337/alkhiyam.apk"
           test -s "$apk"
-          echo "7ef9d4cd2f69f35f9594810a26270980775c83bb9e07fe5f13becddc30a12bac  $apk" | sha256sum --check
+          echo "18b29da6d8ce24c3cc6a77cde25be018fed67d24113b97d632ebad5c64ffbde2  $apk" | sha256sum --check
           echo "APPROVED_APK=$apk" >> "$GITHUB_ENV"
 
       - name: Point the official latest tag at build 337
@@ -47,23 +47,25 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag --force latest 98e90850afaed4e5cbe583db04c23ed56de5df69
+          git tag --force latest 17bd029e50fac801674a31d2084b9d63b73c370c
           git push --force origin refs/tags/latest
 
       - name: Publish build 337 as the one official Alkhiyam release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          target_commitish: 98e90850afaed4e5cbe583db04c23ed56de5df69
+          target_commitish: 17bd029e50fac801674a31d2084b9d63b73c370c
           name: الخيام - الإصدار المعتمد رقم 337
           body: |
-            الإصدار المعتمد لتطبيق الخيام: البناء رقم 337.
+            الإصدار المعتمد لتطبيق الخيام: رقم 337، بعد تطبيق إصلاحات الاستطلاعات وجمهور «المقربون» من النسخة الاختبارية على المصدر الرسمي.
+
+            تم بناء APK من المصدر 17bd029e50fac801674a31d2084b9d63b73c370c، في تشغيل GitHub Actions رقم 379. لم يتغير رقم الإصدار الرسمي 337.
 
             SHA-256 لملف أثر البناء الأصلي:
-            `befcc2315fe5b2f9258bb3567e2c6becf60cc2be8baeced5182b31fe002abb6a`
+            `5509d26731108bc1522edd79af170d40cc2b540399d64277d692301160a948d6`
 
             SHA-256 لملف APK المستخرج:
-            `7ef9d4cd2f69f35f9594810a26270980775c83bb9e07fe5f13becddc30a12bac`
+            `18b29da6d8ce24c3cc6a77cde25be018fed67d24113b97d632ebad5c64ffbde2`
 
             تم اعتماد هذا الإصدار بطلب صريح من مالك المشروع.
           files: ${{ env.APPROVED_APK }}
