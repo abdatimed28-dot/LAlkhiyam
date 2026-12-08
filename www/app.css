@@ -3897,3 +3897,72 @@ body.reels-active #v{
 .profile-preview-visitor{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700}
 .profile-preview-visitor select{max-width:190px;min-width:118px;min-height:32px;padding:4px 8px;border:1px solid #bfdaf4;border-radius:9px;background:#fff;color:#135f9b;font:inherit}
 @media(max-width:420px){.profile-preview-visitor{flex:1 1 100%}.profile-preview-visitor select{flex:1;max-width:100%}}
+
+
+/* Profile scene: approved fixed artwork from version 337, with DDD card structure retained. */
+#v .khayma-profile{border-bottom:0!important;overflow:visible!important}
+#v .khayma-cover-art{
+ position:relative!important;display:block!important;width:100%!important;max-width:100%!important;
+ height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ isolation:isolate!important;border:0!important;border-bottom:1px solid #d6dce1!important;
+ border-radius:0!important;background:#dce8d2!important;box-shadow:none!important;line-height:0!important
+}
+#v .khayma-cover-art::before,#v .khayma-cover-art::after{display:none!important;content:none!important}
+#v .khayma-cover-art .tent-stage{
+ position:relative!important;display:block!important;width:100%!important;max-width:100%!important;
+ height:clamp(230px,35vh,330px)!important;min-height:230px!important;margin:0!important;padding:0!important;
+ aspect-ratio:auto!important;overflow:hidden!important;isolation:isolate!important;border:0!important;
+ border-radius:0!important;background:#9ebd7e!important;box-shadow:none!important;line-height:normal!important
+}
+#v .tent-stage-scene,.tent-customizer-preview .tent-stage-scene{
+ position:absolute!important;z-index:0!important;inset:0!important;display:block!important;width:100%!important;
+ height:100%!important;max-width:100%!important;object-fit:cover!important;object-position:center center!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;filter:none!important;
+ pointer-events:none!important
+}
+#v .tent-stage-tent,.tent-customizer-preview .tent-stage-tent{
+ position:absolute!important;z-index:2!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;
+ display:block!important;width:98%!important;max-width:98%!important;height:84%!important;object-fit:contain!important;
+ object-position:center bottom!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ filter:drop-shadow(0 7px 6px #27341d55)!important;pointer-events:none!important
+}
+#v .tent-stage-character,.tent-customizer-preview .tent-stage-character{
+ position:absolute!important;z-index:4!important;inset-inline-start:12%!important;bottom:4%!important;
+ display:block!important;width:20%!important;max-width:24%!important;height:62%!important;object-fit:contain!important;
+ object-position:center bottom!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ filter:drop-shadow(0 5px 5px #1c241b55)!important;pointer-events:none!important
+}
+#v .tent-stage-nameplate,.tent-customizer-preview .tent-stage-nameplate{z-index:9!important}
+#v .tent-stage-objects,.tent-customizer-preview .tent-stage-objects{z-index:7!important}
+.tent-customizer-preview .tent-stage{
+ position:relative!important;width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;
+ height:auto!important;min-height:0!important;overflow:hidden!important;isolation:isolate!important;background:#9ebd7e!important
+}
+#v .khayma-profile-about{padding-top:12px!important;margin-top:0!important}
+#v .khayma-owner-card{
+ border:1px solid #c9b58f!important;border-radius:17px!important;
+ box-shadow:0 5px 18px #3b2b160d!important
+}
+#v .khayma-owner-identity{align-items:center!important;gap:12px!important}
+#v .khayma-owner-photo-wrap{
+ flex:0 0 82px!important;width:82px!important;height:82px!important;min-width:82px!important
+}
+#v .khayma-owner-avatar{
+ cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important
+}
+#v .khayma-owner-avatar:focus-visible{outline:2px solid #245982!important;outline-offset:3px!important}
+#v .khayma-owner-details{flex:1 1 auto!important;min-width:0!important}
+#v .khayma-owner-details h2{max-width:100%!important;overflow-wrap:anywhere!important}
+#v .khayma-owner-details .profile-bio{
+ max-width:100%!important;line-height:1.65!important;overflow-wrap:anywhere!important;word-break:normal!important
+}
+#v .khayma-profile-about .profile-intro-list{align-items:center!important;line-height:1.55!important}
+#v .khayma-profile-about .profile-buttons{align-items:stretch!important;gap:8px!important}
+#v .khayma-scene-edit{
+ border:1px solid #c7b58f!important;border-radius:11px!important;background:#fbf8f1!important;box-shadow:none!important
+}
+@media(max-width:390px){
+ #v .khayma-cover-art .tent-stage{height:clamp(220px,33vh,285px)!important;min-height:220px!important}
+ #v .khayma-profile-about{padding-top:10px!important}
+ #v .khayma-owner-identity{gap:9px!important}
+}
