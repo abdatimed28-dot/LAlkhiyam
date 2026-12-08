@@ -3869,3 +3869,20 @@ body.reels-active #v{
  #v .reel-avatar{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
  #v .reel-caption{font-size:13px!important}
 }
+
+/* Inline comment and reply refresh */
+#v .comment-composer-wrap{margin-top:9px;padding-top:0}
+#v .comment-composer{margin-top:0}
+#v .comment-card{margin:8px 0 0;background:transparent}
+#v .comment-bubble{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#v .comment-text{margin:2px 0 0;color:var(--tx);font-size:13px;line-height:1.55}
+#v .comment-replies{margin-inline-start:36px;padding-inline-start:0;border:0}
+#v .comment-replies .comment-avatar{width:24px!important;height:24px!important;min-width:24px!important}
+#v .comment-replies .comment-text{font-size:13px}
+#v .comment-replies .comment-author{font-size:12px}
+#v .comment-replies .comment-card{margin-top:7px}
+#v .replying-to{display:flex;align-items:center;gap:4px;margin:0 0 6px;padding-inline:4px;color:var(--mu);font-size:12px}
+#v .replying-to b{color:var(--tx);font-weight:800}
+#v .replying-to button{border:0;background:none;color:#1877f2;font-size:12px;font-weight:700;padding:2px 4px}
+#v .reaction-like-svg{display:block}
+#v .like-symbol{display:inline-flex;align-items:center;justify-content:center}
