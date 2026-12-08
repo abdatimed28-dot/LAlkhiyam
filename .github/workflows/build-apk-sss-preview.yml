@@ -164,7 +164,7 @@ jobs:
           )
           for permission in permissions:
               if permission not in source:
-                  source = source.replace("<application", permission + "\\n    <application", 1)
+                  source = source.replace("<application", permission + "\n    <application", 1)
           path.write_text(source, encoding="utf-8")
           for permission in permissions:
               if permission not in source:
@@ -185,8 +185,8 @@ jobs:
           root = Path("android")
           gradle_files = list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts"))
           mirrors = (
-              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n"
-              "maven { url 'https://repo1.maven.org/maven2/' }\\n"
+              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\n"
+              "maven { url 'https://repo1.maven.org/maven2/' }\n"
           )
           changed = 0
           for path in gradle_files:
