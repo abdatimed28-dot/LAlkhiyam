@@ -585,9 +585,19 @@ function openUserProfile(id){go('profile',{profileId:Number(id)||0})}
 
 function chatUnreadCount(){return Object.values(S.chats||{}).reduce((total,messages)=>total+(Array.isArray(messages)?messages.filter(message=>message&&message.f&&!message.read).length:0),0)}
 function markChatRead(id){const messages=Array.isArray(S.chats&&S.chats[id])?S.chats[id]:[];let changed=false;messages.forEach(message=>{if(message&&message.f&&!message.read){message.read=true;changed=true}});return changed}
-function nav(){const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length,chatUn=chatUnreadCount();
- const bottomNav=$('#nv');if(bottomNav){bottomNav.innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['notifs','bell','الإشعارات',un],['profile','menu','خيمتي',0]].map(([k,i,l,b])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}${b?'، '+b+' تنبيهات':''}">${ic(i,24)}<span>${l}</span>${b?`<b class="bd" role="status" aria-label="${b} تنبيهات" title="${b} تنبيهات">${b}</b>`:''}</button>`).join('');bottomNav.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||!bottomNav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})}}
- const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}const messageBadge=$('#top-message-unread');if(messageBadge){messageBadge.textContent=chatUn>9?'9+':String(chatUn);messageBadge.hidden=!chatUn}
+function nav(){
+ const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length,chatUn=chatUnreadCount();
+ const bottomNav=$('#nv');
+ if(bottomNav){
+  bottomNav.innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['notifs','bell','الإشعارات',un],['profile','menu','خيمتي',0]].map(([k,i,l,b])=>{
+   const visual=k==='profile'?av(0,'nav-profile-avatar'):ic(i,24);
+   return `<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}${b?'، '+b+' تنبيهات':''}">${visual}<span>${l}</span>${b?`<b class="bd" role="status" aria-label="${b} تنبيهات" title="${b} تنبيهات">${b}</b>`:''}</button>`;
+  }).join('');
+  bottomNav.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||!bottomNav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})};
+  bottomNav.querySelectorAll('.nav-profile-avatar img').forEach(image=>{image.onerror=()=>{const avatar=image.closest('.nav-profile-avatar');if(!avatar||!image.isConnected)return;image.remove();avatar.textContent=avatar.dataset.initial||''}});
+ }
+ const badge=$('#top-unread');if(badge){badge.textContent=un>9?'9+':String(un);badge.hidden=!un}
+ const messageBadge=$('#top-message-unread');if(messageBadge){messageBadge.textContent=chatUn>9?'9+':String(chatUn);messageBadge.hidden=!chatUn}
 }
 function postAge(item){
  const stamp=Number(item&&item.createdAt);
@@ -793,7 +803,7 @@ function chat(){
 function notifs(){
  const unread=S.notifs.filter(item=>!item.r).length;
  const controls=S.notifs.length?'<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:10px"><span class="mu">غير المقروء: '+unread+'</span><span class="row"><button type="button" class="btn g" data-notif-read-all '+(unread?'':'disabled')+'>قراءة الكل</button><button type="button" class="btn g" data-notif-clear>مسح الكل</button></span></div>':'';
- const rows=S.notifs.map((item,index)=>'<div class="fr" style="align-items:center;opacity:'+(item.r?'.72':'1')+'"><span class="dot" style="opacity:'+(item.r?'.2':'1')+'"></span><span style="flex:1;min-width:0">'+esc(item.t)+'</span><span class="row"><button type="button" class="btn g" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'قراءة')+'</button><button type="button" class="btn g" data-notif-delete="'+index+'">حذف</button></span></div>').join('');
+ const rows=S.notifs.map((item,index)=>'<div class="fr notification-page-row" style="align-items:center;opacity:'+(item.r?'.72':'1')+'"><span class="dot" style="opacity:'+(item.r?'.2':'1')+'"></span><span class="notification-page-copy">'+notificationMessageMarkup(item)+'</span><span class="row"><button type="button" class="btn g" data-notif-read="'+index+'" '+(item.r?'disabled':'')+'>'+(item.r?'مقروء':'قراءة')+'</button><button type="button" class="btn g" data-notif-delete="'+index+'">حذف</button></span></div>').join('');
  return '<div class="c"><h3>الإشعارات</h3><p class="mu">هذه إشعارات محلية تجريبية محفوظة على الجهاز، وليست تنبيهات قادمة من أعضاء أو خادم.</p>'+controls+(rows||'<p class="mu">لا توجد إشعارات.</p>')+'</div>';
 }
 function markNotificationRead(index){
@@ -2122,7 +2132,12 @@ function bind(){
   draw();
   window.scrollTo({top,behavior:'auto'});
  });
- const brand=$('#brandbar');if(brand)brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t,{root:ROOT_TABS.has(b.dataset.t)})});
+ const brand=$('#brandbar');
+ if(brand){
+  brand.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.t,{root:ROOT_TABS.has(b.dataset.t)})});
+  const topNotifications=brand.querySelector('[data-top-notifs]');
+  if(topNotifications)topNotifications.onclick=e=>{e.preventDefault();openNotificationsPanel()};
+ }
  const openComposer=$('#composer-open');if(openComposer)openComposer.onclick=()=>setComposer(true);
  const composerPhotoOpen=$('#composer-photo-open');if(composerPhotoOpen)composerPhotoOpen.onclick=()=>{setComposer(true);const mediaInput=$('#nfile');if(mediaInput)mediaInput.click()};
  ['compose-close','compose-cancel','compose-backdrop'].forEach(id=>{const b=$('#'+id);if(b)b.onclick=()=>setComposer(false)});
@@ -2476,12 +2491,25 @@ function openInstantSearch(){
  input.addEventListener('input',()=>renderInstantSearch(layer,input.value));
  input.focus();
 }
+function notificationMessageMarkup(item){
+ const raw=String(item&&item.t||'إشعار من الخيام').trim();
+ const explicitActor=String(item&&item.actor||'').trim();
+ if(explicitActor&&raw.startsWith(explicitActor)){
+  const remainder=raw.slice(explicitActor.length).trim();
+  return '<b class="feature-notification-actor">'+esc(explicitActor)+'</b>'+(remainder?' <span class="feature-notification-action">'+esc(remainder)+'</span>':'');
+ }
+ const actorPattern=/^(.{1,64}?)\\s+(?=(?:أعجبت|أعجب|أحبّت|أحبت|أحب|علّقت|علقت|علّق|علق|ردّت|ردت|ردّ|رد|شاركت|شارك|تابعت|تابع|ذكرتك|أشارت إليك|أشار إليك)(?:\\s|$))/u;
+ const match=raw.match(actorPattern);
+ if(!match)return '<span class="feature-notification-action">'+esc(raw)+'</span>';
+ const actor=match[1].trim(),action=raw.slice(match[0].length).trim();
+ return '<b class="feature-notification-actor">'+esc(actor)+'</b> <span class="feature-notification-action">'+esc(action)+'</span>';
+}
 function openNotificationsPanel(){
  const unread=(S.notifs||[]).filter(item=>!item.r).length;
  (S.notifs||[]).forEach(item=>item.r=true);
  save({rollback:false});
  nav();
- const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span>'+esc(item.t||'إشعار من الخيام')+'</span></div>').join('');
+ const rows=(S.notifs||[]).slice().reverse().map(item=>'<div class="feature-notification"><span class="feature-notification-dot"></span><span class="feature-notification-copy">'+notificationMessageMarkup(item)+'</span></div>').join('');
  showFeatureLayer('<div class="feature-head"><div><b>الإشعارات</b><small>'+(unread?'تمت قراءة '+unread+' إشعارات جديدة':'كل الإشعارات مقروءة')+'</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="feature-notifications">'+(rows||'<p class="feature-empty">لا توجد إشعارات حالياً.</p>')+'</div>','feature-notifications-overlay');
 }
 function findMarketItem(id){
