@@ -749,9 +749,13 @@ function home(){const q=(window._q||'').trim();
 const isCloseFriend=id=>Array.isArray(S.closeFriends)&&S.closeFriends.includes(Number(id));
 function friends(){
  const sug=FR.filter(f=>!S.friends.includes(f.id)&&!S.reqs.includes(f.id)&&!S.sentReqs.includes(f.id)&&!S.blockedUsers.includes(f.id));
- const row=(f,b)=>f?'<div class="fr">'+av(f.id)+'<b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div>':'';
- return '<div class="demo-note">الأسماء الظاهرة هنا حسابات نموذجية للتجربة وليست أعضاء متصلين بخادم حقيقي.</div><div class="c"><h3>طلبات الصداقة الواردة ('+S.reqs.length+')</h3>'+
-  (S.reqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn" data-ok="'+id+'">قبول</button><button class="btn g" data-no="'+id+'">رفض</button>')).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>')+'</div>'+
+ const row=(f,b,kind='')=>{
+  if(!f)return '';
+  if(kind==='friend-request-card')return '<div class="fr friend-request-card">'+av(f.id)+'<div class="friend-request-info"><b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div></div>';
+  return '<div class="fr">'+av(f.id)+'<b class="friend-display-name">'+esc(f.n)+'</b><div class="friend-actions">'+b+'</div></div>';
+ };
+ return '<div class="c"><h3>طلبات الصداقة الواردة ('+S.reqs.length+')</h3>'+
+  (S.reqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn" data-ok="'+id+'">تأكيد</button><button class="btn g" data-no="'+id+'">حذف</button>','friend-request-card')).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>')+'</div>'+
   '<div class="c"><h3>الطلبات المرسلة ('+S.sentReqs.length+')</h3>'+
   (S.sentReqs.map(id=>row(FR.find(f=>f.id===id),'<button class="btn g" data-cancel-request="'+id+'">إلغاء الطلب</button>')).join('')||'<p class="mu">لا توجد طلبات مرسلة.</p>')+'</div>'+
   '<div class="c"><h3>أشخاص قد تعرفهم</h3>'+
@@ -1117,7 +1121,7 @@ function reels(){
   '</article>';
  }).join('');
  return '<section class="reels-page" aria-label="مقاطع الخيام">'+
-  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف">＋</button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
+  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف"><svg class="reels-add-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
   '<div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div>'+
   '<div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div>'+
  '</section>';
@@ -1474,7 +1478,7 @@ function normalizeTentSetup(value){
  TENT_ITEM_OPTIONS.forEach(item=>{items[item.key]=rawItems[item.key]===true});
  return {
   color:source.color==='black'?'black':'white',
-  host:source.host==='female'?'female':'none',
+  host:'none',
   items
  };
 }
@@ -1482,17 +1486,13 @@ function renderTentScene(value,person){
  const config=normalizeTentSetup(value);
  const name=String(person&&person.n||'صاحب الخيمة').slice(0,50);
  const scene=TENT_ASSET_ROOT+'tent-'+config.color+'.webp';
- const host=config.host==='female'?'host-female.webp':'';
- const hostMarkup=host?'<img class="tent-host-figure" src="'+TENT_ASSET_ROOT+host+'" alt="مضيف افتراضي داخل الخيمة" loading="lazy" decoding="async">':'';
  const objects=TENT_ITEM_OPTIONS.filter(item=>config.items[item.key]).map(item=>
   '<div class="tent-object tent-object-'+item.key+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt="'+item.label+'" loading="lazy" decoding="async"></div>'
  ).join('');
- const greeting=host?'<div class="tent-host-greeting">حيّاك الله، تفضل</div>':'';
  return '<div class="tent-stage" data-tent-theme="'+config.color+'">'+
   '<div class="tent-stage-ground" aria-hidden="true"></div>'+
   '<img class="tent-stage-scene" src="'+scene+'" alt="الخيمة الموريتانية" decoding="async">'+
   '<div class="tent-stage-nameplate">خيمة '+esc(name)+'</div>'+
-  hostMarkup+greeting+
   (objects?'<div class="tent-stage-objects" aria-label="مقتنيات الخيمة">'+objects+'</div>':'')+
  '</div>';
 }
@@ -1503,16 +1503,14 @@ function openTentCustomizer(){
  overlay.className='tent-customizer-overlay';
  const render=()=>{
   const colorChoice=(color,label,file)=>'<button type="button" class="tent-choice tent-color-choice '+(draft.color===color?'is-selected':'')+'" data-tent-color="'+color+'" aria-pressed="'+(draft.color===color)+'"><img src="'+TENT_ASSET_ROOT+file+'" alt=""><span>'+label+'</span></button>';
-  const hostChoice=(host,label,file)=>'<button type="button" class="tent-choice tent-host-choice '+(draft.host===host?'is-selected':'')+'" data-tent-host="'+host+'" aria-pressed="'+(draft.host===host)+'">'+(file?'<img src="'+TENT_ASSET_ROOT+file+'" alt="">':'<span class="tent-host-none">بدون</span>')+'<span>'+label+'</span></button>';
   const itemChoice=item=>'<button type="button" class="tent-choice tent-item-choice '+(draft.items[item.key]?'is-selected':'')+'" data-tent-item="'+item.key+'" aria-pressed="'+draft.items[item.key]+'"><img src="'+TENT_ASSET_ROOT+item.file+'" alt=""><span>'+item.label+'</span><i aria-hidden="true">'+(draft.items[item.key]?'✓':'+')+'</i></button>';
   overlay.innerHTML=
    '<button type="button" class="tent-customizer-backdrop" data-tent-cancel aria-label="إغلاق"></button>'+
    '<section class="tent-customizer-sheet" role="dialog" aria-modal="true" aria-labelledby="tent-customizer-title">'+
-    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر المشهد والمضيف والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
+    '<header class="tent-customizer-header"><div><b id="tent-customizer-title">تخصيص خيمتي</b><small>اختر لون الخيمة والأثاث والمقتنيات التي تعبّر عنك</small></div><button type="button" data-tent-cancel aria-label="إغلاق">×</button></header>'+
     '<div class="tent-customizer-body">'+
      '<div class="tent-customizer-preview">'+renderTentScene(draft,S.me)+'</div>'+
      '<section class="tent-customizer-section"><h3>اختر لون الخيمة</h3><div class="tent-choice-grid tent-color-grid">'+colorChoice('white','الخيمة البيضاء','tent-white.webp')+colorChoice('black','الخيمة السوداء','tent-black.webp')+'</div></section>'+
-     '<section class="tent-customizer-section"><h3>مضيف الخيمة الافتراضي</h3><p>اختياري؛ يمكنك إبقاء الخيمة دون شخصية.</p><div class="tent-choice-grid tent-host-grid">'+hostChoice('none','بدون مضيف','')+hostChoice('female','مضيفة امرأة','host-female.webp')+'</div></section>'+
      '<section class="tent-customizer-section"><h3>أثاث ومقتنيات الخيمة</h3><p>اختر ما تريد عرضه في مقدمة مجلسك.</p><div class="tent-choice-grid tent-items-grid">'+TENT_ITEM_OPTIONS.map(itemChoice).join('')+'</div></section>'+
      '<p class="tent-customizer-note">هذه نسخة أولية: تُحفظ اختيارات الخيمة على هذا الجهاز، والمضيف هنا صورة ثابتة بلا صوت أو حركة بعد.</p>'+
     '</div>'+
@@ -1527,11 +1525,10 @@ function openTentCustomizer(){
  const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close()}};
  render();
  overlay.addEventListener('click',event=>{
-  const target=event.target.closest('[data-tent-color],[data-tent-host],[data-tent-item],[data-tent-save],[data-tent-cancel]');
+  const target=event.target.closest('[data-tent-color],[data-tent-item],[data-tent-save],[data-tent-cancel]');
   if(!target)return;
   if(target.hasAttribute('data-tent-cancel')){close();return}
   if(target.hasAttribute('data-tent-color'))draft.color=target.dataset.tentColor==='black'?'black':'white';
-  else if(target.hasAttribute('data-tent-host'))draft.host=target.dataset.tentHost==='female'?'female':'none';
   else if(target.hasAttribute('data-tent-item')){
    const key=target.dataset.tentItem;
    if(TENT_ITEM_OPTIONS.some(item=>item.key===key))draft.items[key]=!draft.items[key];
@@ -1613,7 +1610,7 @@ function profile(){
   '<div class="profile-intro-list">'+intro+'</div>'+statsMarkup+
   '<div class="row profile-buttons">'+profileActions+'</div>'+coverEditControl+'</div></div>'+completionMarkup+featuredMarkup+storyHighlightsMarkup+
   '<div class="profile-tabs khayma-tabs" role="tablist" aria-label="أقسام الخيمة"><button role="tab" aria-selected="'+(active==='posts')+'" data-profile-section="posts" class="'+(active==='posts'?'on':'')+'">'+translateLabel('أحاديث المجلس')+'</button><button role="tab" aria-selected="'+(active==='about')+'" data-profile-section="about" class="'+(active==='about'?'on':'')+'">'+translateLabel('عن الخيمة')+'</button><button role="tab" aria-selected="'+(active==='photos')+'" data-profile-section="photos" class="'+(active==='photos'?'on':'')+'">الصور</button><button role="tab" aria-selected="'+(active==='friends')+'" data-profile-section="friends" class="'+(active==='friends'?'on':'')+'">الأصدقاء</button><button role="tab" aria-selected="'+(active==='reels')+'" data-profile-section="reels" class="'+(active==='reels'?'on':'')+'">المقاطع</button></div>'+
-  '<div class="profile-content">'+content+'</div>';
+  '<div class="profile-content'+(active==='photos'?' is-photo-gallery':'')+'">'+content+'</div>';
 }
 
 function compressPhoto(file,maxWidth=900,quality=.72){

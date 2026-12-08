@@ -4170,3 +4170,138 @@ body.full-screen-page main#v{padding-bottom:calc(78px + env(safe-area-inset-bott
  #v .notification-menu-anchor{flex-basis:32px;width:32px}
  #v .notification-menu-trigger{width:30px;height:32px}
 }
+
+
+/* Khimti: full-width published photos and post media. */
+#v .profile-content.is-photo-gallery{
+ margin-inline:-12px!important;
+ width:calc(100% + 24px)!important;
+ max-width:none!important;
+}
+#v .profile-content.is-photo-gallery .profile-photo-grid{
+ width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ gap:2px!important;
+}
+#v .profile-content.is-photo-gallery .profile-empty-state{margin-inline:12px!important}
+#v .profile-content article.post-card>.post-grid{
+ width:calc(100% + 56px)!important;
+ max-width:none!important;
+ margin-inline:-28px!important;
+ border-radius:0!important;
+ box-sizing:border-box!important;
+}
+#v .profile-content article.post-card>.post-grid img,
+#v .profile-content article.post-card>.post-grid video{
+ width:100%!important;
+ max-width:none!important;
+}
+
+/* Friends: remove the demo note and enlarge incoming request cards. */
+#v .fr.friend-request-card{
+ display:flex!important;
+ align-items:center!important;
+ gap:12px!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:12px 0!important;
+}
+#v .fr.friend-request-card>.av{
+ display:block!important;
+ flex:0 0 70px!important;
+ width:70px!important;
+ min-width:70px!important;
+ height:70px!important;
+ min-height:70px!important;
+ overflow:hidden!important;
+ border-radius:50%!important;
+}
+#v .fr.friend-request-card>.av img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:cover!important;
+ border-radius:50%!important;
+}
+#v .friend-request-info{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ align-items:stretch!important;
+ gap:9px!important;
+ min-width:0!important;
+}
+#v .friend-request-info>.friend-display-name{
+ display:block!important;
+ flex:none!important;
+ width:100%!important;
+ font-size:15px!important;
+ font-weight:800!important;
+ line-height:1.45!important;
+ text-align:right!important;
+}
+#v .friend-request-info>.friend-actions{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#v .friend-request-info>.friend-actions>.btn{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:42px!important;
+ padding:8px 7px!important;
+ border-radius:11px!important;
+ font-size:13px!important;
+ font-weight:700!important;
+ white-space:nowrap!important;
+}
+
+/* Reels: centered plus in its green circle and a translucent white back arrow. */
+#v .reels-toolbar .reels-back{
+ display:grid!important;
+ place-items:center!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:rgba(255,255,255,.82)!important;
+ opacity:.88!important;
+ text-shadow:0 1px 4px #0007!important;
+}
+#v .reels-toolbar .reels-add{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 40px!important;
+ width:40px!important;
+ min-width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:#087b37!important;
+ color:#fff!important;
+ line-height:0!important;
+}
+#v .reels-toolbar .reels-add-icon{
+ display:block!important;
+ flex:none!important;
+ width:21px!important;
+ height:21px!important;
+ margin:0!important;
+ overflow:visible!important;
+}
+#v .reels-toolbar .reels-add-icon path{
+ fill:none!important;
+ stroke:currentColor!important;
+ stroke-width:2.2!important;
+ stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+}
