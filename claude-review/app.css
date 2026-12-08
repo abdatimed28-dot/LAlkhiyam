@@ -3890,3 +3890,10 @@ body.reels-active #v{
 
 /* Close friends toggle */
 .close-friend-toggle.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+
+
+/* Close-friends audience preview: compact and readable on mobile. */
+.profile-preview-banner{flex-wrap:wrap}
+.profile-preview-visitor{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700}
+.profile-preview-visitor select{max-width:190px;min-width:118px;min-height:32px;padding:4px 8px;border:1px solid #bfdaf4;border-radius:9px;background:#fff;color:#135f9b;font:inherit}
+@media(max-width:420px){.profile-preview-visitor{flex:1 1 100%}.profile-preview-visitor select{flex:1;max-width:100%}}
