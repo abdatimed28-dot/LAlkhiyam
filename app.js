@@ -589,9 +589,9 @@ function nav(){
  const rq=S.reqs.length,un=S.notifs.filter(n=>!n.r).length,chatUn=chatUnreadCount();
  const bottomNav=$('#nv');
  if(bottomNav){
-  bottomNav.innerHTML=[['home','home','الرئيسية',0],['reels','video','مقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['notifs','bell','الإشعارات',un],['profile','menu','خيمتي',0]].map(([k,i,l,b])=>{
+  bottomNav.innerHTML=[['home','home','الرئيسية',0],['reels','video','المقاطع',0],['friends','users','الأصدقاء',rq],['marketplace','bag','السوق',0],['profile','menu','الملف الشخصي',0]].map(([k,i,l,b])=>{
    const visual=k==='profile'?av(0,'nav-profile-avatar'):ic(i,24);
-   return `<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}${b?'، '+b+' تنبيهات':''}">${visual}<span>${l}</span>${b?`<b class="bd" role="status" aria-label="${b} تنبيهات" title="${b} تنبيهات">${b}</b>`:''}</button>`;
+   return `<button type="button" data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}${b?'، '+b+' طلبات صداقة':''}" title="${l}">${visual}${b?`<b class="bd" role="status" aria-label="${b} طلبات صداقة" title="${b} طلبات صداقة">${b}</b>`:''}</button>`;
   }).join('');
   bottomNav.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||!bottomNav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.t,{root:true})};
   bottomNav.querySelectorAll('.nav-profile-avatar img').forEach(image=>{image.onerror=()=>{const avatar=image.closest('.nav-profile-avatar');if(!avatar||!image.isConnected)return;image.remove();avatar.textContent=avatar.dataset.initial||''}});
