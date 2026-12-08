@@ -3487,3 +3487,22 @@ body.reels-active #v .reel-progress{z-index:10!important;bottom:env(safe-area-in
  body.reels-active #v .reel-action-rail{width:61px!important;min-width:61px!important}
  body.reels-active #v .reel-action{width:60px!important;min-width:60px!important;max-width:60px!important}
 }
+
+
+/* Polls and close-friends controls (official 337 patch). */
+.compose-poll-row{margin:8px 0}
+.compose-poll-row summary{cursor:pointer;font-weight:700;color:var(--pr)}
+.compose-poll-options{display:grid;gap:8px;margin-top:8px}
+.compose-poll-options input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--solid);color:var(--tx);font:inherit}
+.post-poll{display:grid;gap:8px;margin:10px 0 4px}
+.post-poll-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--solid);color:var(--tx);font:inherit;text-align:start;cursor:pointer}
+.post-poll-option i{position:absolute;top:0;bottom:0;inset-inline-start:0;background:var(--hv);transition:width .25s ease}
+.post-poll-option span,.post-poll-option b{position:relative}
+.post-poll-option.is-mine{border-color:var(--pr)}
+.post-poll-total{font-size:12px;color:var(--mu)}
+#v article.post-card>.post-poll{margin-inline:14px}
+.close-friend-toggle.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+.profile-preview-banner{flex-wrap:wrap}
+.profile-preview-visitor{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700}
+.profile-preview-visitor select{max-width:190px;min-width:118px;min-height:32px;padding:4px 8px;border:1px solid #bfdaf4;border-radius:9px;background:#fff;color:#135f9b;font:inherit}
+@media(max-width:420px){.profile-preview-visitor{flex:1 1 100%}.profile-preview-visitor select{flex:1;max-width:100%}}

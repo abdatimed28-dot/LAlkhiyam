@@ -3,7 +3,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master, 'fix/b1-local-data-safety']
+    branches: [main, master, 'fix/b1-local-data-safety', 'release/337-fixes']
   workflow_dispatch:
 
 permissions:
@@ -350,7 +350,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [[ "$GITHUB_REF" == "refs/heads/fix/b1-local-data-safety" ]]; then
+          if [[ "$GITHUB_REF" == "refs/heads/fix/b1-local-data-safety" || "$GITHUB_REF" == "refs/heads/release/337-fixes" ]]; then
             echo "Preview branch: generated source files stay in this runner; no branch commit."
           else
             git add -A -- . ':!alkhiyam-github.zip' ':!.github/workflows/build-apk.yml'
