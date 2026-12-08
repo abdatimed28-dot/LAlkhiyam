@@ -4337,7 +4337,7 @@ body.full-screen-page main#v{padding-bottom:calc(78px + env(safe-area-inset-bott
 #v .post-text-wrap .pt{margin:0!important;color:var(--tx);font-size:16px;line-height:1.75;font-weight:400}
 #v .post-text-wrap.is-collapsed:not(.is-expanded) .pt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 #v .post-text-expand{display:inline-block;margin:1px 0 0;padding:0;border:0;background:transparent;color:#65676b;font-size:14px;font-weight:700}
-#v .post-grid{width:calc(100% + 28px);margin:9px -14px 0;gap:2px;border-radius:0;overflow:hidden}
+#v .post-grid{width:calc(100% + 52px);margin:9px -26px 0;gap:2px;border-radius:0;overflow:hidden}
 #v .post-grid img,#v .post-grid video{display:block;width:100%;max-width:none;min-width:0;max-height:none;margin:0;border-radius:0;object-fit:cover;background:#f0f2f5}
 #v .post-grid.one img{height:auto;max-height:none;object-fit:contain}
 #v .post-grid.one video{width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
@@ -4367,7 +4367,7 @@ body.full-screen-page main#v{padding-bottom:calc(78px + env(safe-area-inset-bott
 #v .post-card>.post-action-bar:last-child{padding-bottom:7px}
 @media(max-width:380px){
  #v .post-card{padding-inline:12px}
- #v .post-grid{width:calc(100% + 24px);margin-inline:-12px}
+ #v .post-grid{width:calc(100% + 48px);margin-inline:-24px}
  #v .post-author{gap:8px}
  #v .post-author>.avatar-profile-link,#v .post-avatar-wrap,#v .post-avatar-wrap>.av{width:44px;height:44px;flex-basis:44px}
  #v .post-head-actions{gap:0}
