@@ -692,7 +692,7 @@ function post(p){
   const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
   const friendComments=orderedComments.filter(comment=>Array.isArray(S.friends)&&S.friends.some(id=>Number(id)===Number(comment.u)));
   const hasFriendComment=friendComments.length>0;
-  const prominentFriendComment=friendComments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];
+  const prominentFriendComment=friendComments.slice().reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];
   const shownComments=p.showAllComments?orderedComments:(hasFriendComment?[prominentFriendComment]:[]);
   const commentsToggle=p.showAllComments&&comments.length?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="true">إخفاء التعليقات</button>':'';
   const replyParent=inlineReplyTarget&&String(inlineReplyTarget.postId)===String(p.id)?findCommentById(comments,inlineReplyTarget.commentId):null;
