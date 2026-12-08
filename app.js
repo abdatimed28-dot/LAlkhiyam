@@ -204,7 +204,7 @@ function applyTranslations(root=document){
    if(!parent||parent.closest(blocked))continue;
    const source=translatedTextNodes.has(node)?translatedTextNodes.get(node):node.nodeValue;
    if(!translatedTextNodes.has(node))translatedTextNodes.set(node,source);
-   const match=source.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
+   const match=source.match(/^(\s*)([\s\\S]*?)(\s*)$/);
    if(!match)continue;
    const value=APP_LANG==='ar'?match[2]:translateLabel(match[2]);
    if(value!==match[2])node.nodeValue=match[1]+value+match[3];
@@ -2498,7 +2498,7 @@ function notificationMessageMarkup(item){
   const remainder=raw.slice(explicitActor.length).trim();
   return '<b class="feature-notification-actor">'+esc(explicitActor)+'</b>'+(remainder?' <span class="feature-notification-action">'+esc(remainder)+'</span>':'');
  }
- const actorPattern=/^(.{1,64}?)\\s+(?=(?:أعجبت|أعجب|أحبّت|أحبت|أحب|علّقت|علقت|علّق|علق|ردّت|ردت|ردّ|رد|شاركت|شارك|تابعت|تابع|ذكرتك|أشارت إليك|أشار إليك)(?:\\s|$))/u;
+ const actorPattern=/^(.{1,64}?)\s+(?=(?:أعجبت|أعجب|أحبّت|أحبت|أحب|علّقت|علقت|علّق|علق|ردّت|ردت|ردّ|رد|شاركت|شارك|تابعت|تابع|ذكرتك|أشارت إليك|أشار إليك)(?:\s|$))/u;
  const match=raw.match(actorPattern);
  if(!match)return '<span class="feature-notification-action">'+esc(raw)+'</span>';
  const actor=match[1].trim(),action=raw.slice(match[0].length).trim();
