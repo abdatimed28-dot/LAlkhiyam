@@ -14,3 +14,5 @@
 ## بناء نسخة تجريبية من الفرع Sss
 
 يوجد سير عمل مستقل باسم **Build APK - Sss preview**. يبني الملفات `index.html` و`app.js` و`app.css` المرفوعة في جذر الفرع إلى حزمة Android داخل `www/`، ثم يرفع ملف APK كتذكرة Artifact في GitHub Actions. هذا المسار التجريبي لا ينشر إصداراً على GitHub Releases ولا يغيّر `main`.
+
+<!-- build trigger: tentative scene update -->
