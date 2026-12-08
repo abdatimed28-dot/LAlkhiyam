@@ -1,3 +1,14 @@
+/* ============================================================
+   الخيام — ورقة الأنماط الرئيسية
+   الفهرس:
+   1) المتغيرات والثيمات (فاتح/داكن)   2) الأساسيات والطباعة
+   3) الترويسة والشعار                 4) التنقل السفلي والعلوي
+   5) البطاقات والموجز                 6) القصص والمقاطع (Reels)
+   7) السوق                            8) الملف الشخصي والخيمة
+   9) المحادثات والإشعارات            10) الطبقات والحوارات
+   11) استطلاعات الرأي والمقربون      12) تحسينات الإصدار ٢
+   ملاحظة: نُقلت كما هي من النسخة العاملة مع إضافات قسم 12.
+   ============================================================ */
 
 :root{--bg:#eaf6ff;--card:#ffffffe8;--solid:#fff;--tx:#0a120c;--mu:#56705c;--pr:#168a1f;--pr2:#e5484d;--bl:#1677ff;--bd:#d6e9d9;--hv:#eef7ef;--g:linear-gradient(120deg,#46c700,#12a150 42%,#0e9fb5 72%,#1677ff);--ov:#f2faffc2;--ink:#070b08;--hl:#ffffffcc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08140c;--card:#102316e8;--solid:#102316;--tx:#e6f5e8;--mu:#97b79d;--pr:#5fd35f;--pr2:#ff6b70;--bl:#5aa2ff;--bd:#1f3a26;--hv:#173022;--ov:#07140ad0;--ink:#f4fbf5;--hl:#ffffff14}}
@@ -3870,22 +3881,245 @@ body.reels-active #v{
  #v .reel-caption{font-size:13px!important}
 }
 
-/* Inline comment and reply refresh */
-#v .comment-composer-wrap{margin-top:9px;padding-top:0}
-#v .comment-composer{margin-top:0}
-#v .comment-card{margin:8px 0 0;background:transparent}
-#v .comment-bubble{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-#v .comment-text{margin:2px 0 0;color:var(--tx);font-size:13px;line-height:1.55}
-#v .comment-replies{margin-inline-start:36px;padding-inline-start:0;border:0}
-#v .comment-replies .comment-avatar{width:24px!important;height:24px!important;min-width:24px!important}
-#v .comment-replies .comment-text{font-size:13px}
-#v .comment-replies .comment-author{font-size:12px}
-#v .comment-replies .comment-card{margin-top:7px}
-#v .replying-to{display:flex;align-items:center;gap:4px;margin:0 0 6px;padding-inline:4px;color:var(--mu);font-size:12px}
-#v .replying-to b{color:var(--tx);font-weight:800}
-#v .replying-to button{border:0;background:none;color:#1877f2;font-size:12px;font-weight:700;padding:2px 4px}
-#v .reaction-like-svg{display:block}
-#v .like-symbol{display:inline-flex;align-items:center;justify-content:center}
+/* Dark mode: feed surfaces must follow the theme variables (they were forced to light colors). */
+:root[data-theme="dark"] #v{background:var(--bg)!important}
+:root[data-theme="dark"] #v>article.post-card,
+:root[data-theme="dark"] #v article.post-card{background:var(--solid)!important}
 
-#v .comment-like-button{display:inline-flex;align-items:center;gap:4px}
-#v .comment-like-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+/* Polls: composer and post card */
+.compose-poll-row{margin:8px 0}
+.compose-poll-row summary{cursor:pointer;font-weight:700;color:var(--pr)}
+.compose-poll-options{display:grid;gap:8px;margin-top:8px}
+.compose-poll-options input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--solid);color:var(--tx);font:inherit}
+.post-poll{display:grid;gap:8px;margin:10px 0 4px}
+.post-poll-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--solid);color:var(--tx);font:inherit;text-align:start;cursor:pointer}
+.post-poll-option i{position:absolute;top:0;bottom:0;inset-inline-start:0;background:var(--hv);transition:width .25s ease}
+.post-poll-option span,.post-poll-option b{position:relative}
+.post-poll-option.is-mine{border-color:var(--pr)}
+.post-poll-total{font-size:12px;color:var(--mu)}
+#v article.post-card>.post-poll{margin-inline:14px}
+
+/* Close friends toggle */
+.close-friend-toggle.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+
+
+/* ===== 12) تحسينات الإصدار ٢ ===== */
+html{-webkit-tap-highlight-color:transparent}
+img{background:var(--hv)}
+#v .av{font-size:15px;font-weight:700;color:var(--mu);letter-spacing:0}
+#v .khayma-owner-avatar-empty{font-size:9px}
+#v textarea{resize:vertical}
+#v .post-grid video{background:#000}
+:root[data-theme="dark"] .story-archive-grid b{color:var(--tx)}
+@media (prefers-reduced-motion:reduce){#v *{scroll-behavior:auto!important}}
+
+
+/* Facebook-inspired top controls: clean icons directly on the blue sky. */
+#brandbar .brand-artwork{display:none!important}
+#brandbar .brand-actions{
+ position:absolute!important;top:7px!important;left:9px!important;right:auto!important;
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ gap:3px!important;margin:0!important;padding:0!important;
+ direction:ltr!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;z-index:5!important;
+}
+#brandbar .brand-actions button,
+#brandbar .brand-menu{
+ position:relative!important;display:grid!important;place-items:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;
+ background:transparent!important;background-color:transparent!important;
+ color:#fff!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ outline-offset:2px!important;
+}
+#brandbar .brand-actions button .ic,
+#brandbar .brand-menu .ic{width:23px!important;height:23px!important;color:#fff!important;stroke:#fff!important}
+#brandbar .brand-actions button:active,
+#brandbar .brand-menu:active{background:transparent!important;transform:scale(.94)!important}
+#brandbar .brand-menu{
+ position:absolute!important;top:7px!important;right:9px!important;left:auto!important;
+ z-index:5!important;
+}
+#brandbar>.brand-name{
+ position:absolute!important;top:12px!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;width:max-content!important;
+ max-width:calc(100% - 170px)!important;text-align:center!important;
+ z-index:4!important;
+}
+#brandbar .brand-name strong{font-size:26px!important}
+#brandbar #top-unread:not([hidden]),
+#brandbar #top-message-unread:not([hidden]){
+ position:absolute!important;top:-1px!important;right:-1px!important;inset-inline-end:-1px!important;
+ width:18px!important;min-width:18px!important;height:18px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:1.5px solid #0878f5!important;border-radius:50%!important;
+ background:#e52d42!important;color:#fff!important;font-size:9px!important;
+ font-weight:800!important;line-height:1!important;
+}
+@media(max-width:380px){
+ #brandbar .brand-actions{top:6px!important;left:5px!important;gap:0!important}
+ #brandbar .brand-actions button{flex-basis:35px!important;width:35px!important;min-width:35px!important;height:38px!important}
+ #brandbar .brand-menu{top:6px!important;right:5px!important;flex-basis:35px!important;width:35px!important;min-width:35px!important}
+ #brandbar>.brand-name{max-width:calc(100% - 148px)!important;top:12px!important}
+ #brandbar .brand-name strong{font-size:23px!important}
+}
+
+/* Profile photo takes the exact bottom-navigation slot previously used by the menu glyph. */
+#nv button .nav-profile-avatar{
+ display:block!important;flex:0 0 31px!important;
+ width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;
+ margin:0!important;border:1.6px solid #151515!important;
+ border-radius:50%!important;overflow:hidden!important;background:#fff!important;
+ box-shadow:none!important;
+}
+#nv button .nav-profile-avatar img{display:block!important;width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important}
+#nv button:has(.nav-profile-avatar)>span{font-size:10px!important}
+#nv button.on:has(.nav-profile-avatar){background:transparent!important;color:#111!important}
+
+/* Replies are visually subordinate to their parent comment. */
+#v .comment-replies .comment-bubble{padding:6px 9px!important}
+#v .comment-replies .comment-author{font-size:11px!important;font-weight:700!important}
+#v .comment-replies .comment-text{font-size:12px!important;line-height:1.5!important}
+#v .comment-replies .comment-actions,
+#v .comment-replies .comment-extra-actions{font-size:10px!important}
+#v .comment-replies .comment-avatar{width:29px!important;height:29px!important}
+
+/* Notification actor names stand out from the action phrase. */
+.feature-notification-copy,.notification-page-copy{display:block!important;flex:1 1 auto!important;min-width:0!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+.feature-notification-actor{font-weight:900!important;color:var(--tx)!important}
+.feature-notification-action{font-weight:400!important;color:var(--tx)!important}
+.feature-notification{font-size:14px!important;line-height:1.65!important}
+.notification-page-row{align-items:flex-start!important}
+.notification-page-copy{padding-top:2px!important}
+
+
+/* Preview build checkpoint: Facebook-inspired UI polish is ready for APK validation. */
+
+
+/* ===== Requested top banner + five-icon bottom navigation (isolated) ===== */
+#brandbar{
+ position:relative!important;top:auto!important;display:block!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ aspect-ratio:1672 / 941!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ background:#0878f5!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;isolation:isolate!important;z-index:5!important;
+}
+#brandbar .brand-artwork{
+ display:block!important;position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;object-fit:cover!important;
+ object-position:center center!important;z-index:0!important;
+}
+#brandbar::before,#brandbar::after{content:none!important;display:none!important}
+#brandbar>.brand-name{
+ position:absolute!important;top:12px!important;right:14px!important;left:auto!important;
+ transform:none!important;width:auto!important;max-width:calc(100% - 190px)!important;
+ display:block!important;text-align:right!important;z-index:4!important;
+}
+#brandbar .brand-name strong{
+ display:block!important;color:#fff!important;font-size:27px!important;
+ line-height:1.2!important;font-weight:700!important;white-space:nowrap!important;
+ text-shadow:0 2px 7px #0754a766!important;
+}
+#brandbar>.brand-actions{
+ position:absolute!important;top:8px!important;left:8px!important;right:auto!important;
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ justify-content:flex-start!important;gap:2px!important;margin:0!important;padding:0!important;
+ direction:rtl!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;z-index:8!important;
+}
+#brandbar .brand-actions button,#brandbar .brand-menu{
+ position:relative!important;display:grid!important;place-items:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ background-color:transparent!important;color:#fff!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#brandbar .brand-actions button .ic,#brandbar .brand-menu .ic{
+ display:block!important;width:24px!important;height:24px!important;
+ color:#fff!important;stroke:#fff!important;
+}
+#brandbar .brand-actions button:active,#brandbar .brand-menu:active{
+ background:transparent!important;transform:scale(.94)!important;
+}
+#brandbar #top-unread:not([hidden]),#brandbar #top-message-unread:not([hidden]){
+ position:absolute!important;top:-1px!important;right:-1px!important;
+ width:18px!important;min-width:18px!important;height:18px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:1.5px solid #0878f5!important;border-radius:50%!important;
+ background:#e52d42!important;color:#fff!important;font-size:9px!important;
+ font-weight:800!important;line-height:1!important;
+}
+
+/* Exactly five equal-width icon targets; RTL order puts Home at right and profile at left. */
+#nv{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ justify-content:space-around!important;gap:0!important;width:100%!important;
+ min-height:60px!important;padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px))!important;
+}
+#nv button{
+ position:relative!important;display:flex!important;flex:1 1 20%!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:0!important;min-width:0!important;max-width:none!important;min-height:50px!important;
+ margin:0!important;padding:3px 0!important;font-size:0!important;line-height:1!important;
+}
+#nv button>span{display:none!important}
+#nv button .ic{
+ display:block!important;flex:none!important;width:24px!important;height:24px!important;
+}
+#nv button .nav-profile-avatar{
+ display:block!important;flex:0 0 24px!important;width:24px!important;height:24px!important;
+ min-width:24px!important;min-height:24px!important;margin:0!important;
+ border:1.5px solid currentColor!important;border-radius:50%!important;
+ overflow:hidden!important;background:#fff!important;box-shadow:none!important;
+}
+#nv button .nav-profile-avatar img{
+ display:block!important;width:100%!important;height:100%!important;
+ border-radius:50%!important;object-fit:cover!important;
+}
+#nv button.on:has(.nav-profile-avatar){background:transparent!important;color:var(--pr)!important}
+#nv button.on::after{display:none!important}
+#nv button .bd{
+ position:absolute!important;top:2px!important;inset-inline-start:calc(50% + 6px)!important;
+ min-width:15px!important;height:15px!important;padding:0 3px!important;
+ border:1.5px solid #fff!important;border-radius:10px!important;
+ font-size:9px!important;line-height:12px!important;
+}
+@media(max-width:380px){
+ #brandbar>.brand-name{right:10px!important;max-width:calc(100% - 166px)!important}
+ #brandbar .brand-name strong{font-size:24px!important}
+ #brandbar>.brand-actions{left:5px!important;gap:0!important}
+ #brandbar .brand-actions button,#brandbar .brand-menu{
+  flex-basis:35px!important;width:35px!important;min-width:35px!important;
+ }
+}
+
+
+/* Friend comment preview, inline replies, and Facebook-style like icon. */
+#v .comment-list.is-friend-preview{gap:5px!important;margin-top:7px!important;padding:0 2px!important}
+#v .comment-list.is-friend-preview .comment-card{border:0!important;background:transparent!important;padding:2px 0!important}
+#v .comment-list.is-friend-preview .cm.comment-bubble{background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#v .comment-list.is-friend-preview .comment-content{max-width:calc(100% - 42px)!important}
+#v .friend-comment-quick{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-height:40px!important;margin:5px 0 2px!important;padding:3px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;text-align:right!important;direction:rtl!important;color:var(--mu)!important}
+#v .friend-comment-avatar{display:flex!important;flex:0 0 30px!important;width:30px!important;height:30px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border-radius:50%!important}
+#v .friend-comment-avatar>*{max-width:30px!important;max-height:30px!important}
+#v .friend-comment-avatar img{width:30px!important;height:30px!important;object-fit:cover!important;border-radius:50%!important}
+#v .friend-comment-placeholder{display:block!important;flex:1 1 auto!important;min-width:0!important;padding:8px 12px!important;border:1px solid var(--bd)!important;border-radius:18px!important;background:#f0f2f5!important;color:#667085!important;text-align:right!important;font-size:12px!important;font-weight:400!important}
+#v .comment-composer-shell{display:block!important;width:100%!important;margin-top:7px!important}
+#v .replying-indicator{display:flex!important;align-items:center!important;gap:4px!important;margin:4px 8px 5px!important;color:var(--mu)!important;font-size:11px!important;font-weight:600!important}
+#v .replying-indicator button{padding:0!important;color:#1877f2!important;font-size:11px!important;font-weight:700!important;background:transparent!important}
+#v .comment-composer{margin-top:3px!important}
+#v .comment-actions button[data-a="comment-like"]{display:inline-flex!important;align-items:center!important;gap:4px!important}
+#v .comment-like-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important}
+#v .comment-like-icon .reaction-like-svg{width:16px!important;height:16px!important}
+#v .like-symbol .reaction-like-svg{width:19px!important;height:19px!important}
+#v .comment-replies .comment-card{margin-inline-start:36px!important}
+#v .comment-replies .comment-avatar-wrap{flex:0 0 24px!important;width:24px!important;min-width:24px!important;padding-top:1px!important}
+#v .comment-replies .comment-avatar{width:24px!important;height:24px!important;min-width:24px!important}
+#v .comment-replies .comment-content{max-width:calc(100% - 32px)!important}
+#v .comment-replies .comment-text{font-size:13px!important;line-height:1.55!important}
+#v .comment-replies .cm.comment-bubble{font-size:13px!important;padding:5px 8px!important;border-radius:14px!important}
+@media(max-width:380px){#v .friend-comment-placeholder{font-size:11.5px!important}#v .comment-replies .comment-card{margin-inline-start:36px!important}}
