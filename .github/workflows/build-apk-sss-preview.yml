@@ -50,33 +50,51 @@ jobs:
           import re
           import shutil
 
-          # Restore any demo assets supplied in the existing source archive,
-          # without overwriting the newer assets already checked into www/assets.
-          archive = Path("alkhiyam-github.zip")
-          if archive.is_file():
-              with ZipFile(archive) as zf:
-                  for info in zf.infolist():
-                      if info.is_dir():
-                          continue
-                      raw = info.filename.replace("\\", "/")
-                      parts = tuple(p for p in PurePosixPath(raw).parts if p not in ("", "."))
-                      if not parts or raw.startswith("/") or ".." in parts:
-                          raise SystemExit(f"Unsafe ZIP path: {info.filename}")
-                      normalized = PurePosixPath(*parts).as_posix()
-                      prefix = "www/assets/"
-                      if not normalized.startswith(prefix):
-                          continue
-                      relative = normalized[len(prefix):]
-                      if not relative:
-                          continue
-                      destination = Path("www/assets") / relative
-                      if destination.is_absolute() or ".." in destination.parts:
-                          raise SystemExit(f"Unsafe asset destination: {relative}")
-                      if destination.exists():
-                          continue
-                      destination.parent.mkdir(parents=True, exist_ok=True)
-                      destination.write_bytes(zf.read(info))
-              print("Restored missing local web assets from alkhiyam-github.zip without replacing existing artwork.")
+          # Locate the assets requested by app.js in all existing ZIP packs.
+          # Copy only absent files, never overwrite checked-in web artwork.
+          required_assets = [
+              "assets/demo/bicycle.webp",
+              "assets/demo/cafe.webp",
+              "assets/demo/fallback.webp",
+              "assets/demo/food.webp",
+              "assets/demo/friends.webp",
+              "assets/demo/market.webp",
+              "assets/demo/oasis.webp",
+              "assets/demo/phone.webp",
+              "assets/demo/sofa.webp",
+              "assets/demo/stadium.webp",
+          ]
+          for archive in sorted(Path(".").glob("*.zip")):
+              try:
+                  with ZipFile(archive) as zf:
+                      names = []
+                      for info in zf.infolist():
+                          if info.is_dir():
+                              continue
+                          raw = info.filename.replace("\\\\", "/")
+                          parts = tuple(p for p in PurePosixPath(raw).parts if p not in ("", "."))
+                          if not parts or raw.startswith("/") or ".." in parts:
+                              continue
+                          normalized = PurePosixPath(*parts).as_posix()
+                          names.append((info, normalized))
+                      for relative in required_assets:
+                          target = Path("www") / relative
+                          if target.is_file():
+                              continue
+                          basename = PurePosixPath(relative).name
+                          candidates = [(info, name) for info, name in names
+                                        if name == relative or name.endswith("/" + relative)
+                                        or PurePosixPath(name).name == basename]
+                          if candidates:
+                              info, source_name = candidates[0]
+                              target.parent.mkdir(parents=True, exist_ok=True)
+                              target.write_bytes(zf.read(info))
+                              print(f"Restored {relative} from {archive.name}:{source_name}")
+              except Exception as exc:
+                  raise SystemExit(f"Could not inspect asset archive {archive.name}: {exc}")
+          missing_assets = [p for p in required_assets if not (Path("www") / p).is_file()]
+          if missing_assets:
+              raise SystemExit("Missing local demo assets after searching ZIP packs: " + ", ".join(missing_assets))
 
           shutil.copy2("index.html", "www/index.html")
           shutil.copy2("app.js", "www/app.js")
