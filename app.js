@@ -714,7 +714,7 @@ function pollMarkup(p){
  }).join('')+'<div class="post-poll-total">'+total+' '+(total===1?'صوت':'أصوات')+(my!==null?' · اضغط على اختيارك لإلغاء التصويت':'')+'</div></div>';
 }
 function post(p,options={}){
-  const mine=Number(p.u)===0,authorId=Number(p.u)||0,u=U(authorId),profile=(S.friendProfiles&&S.friendProfiles[String(authorId)])||{},sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3);
+  const mine=Number(p.u)===0,authorId=Number(p.u)||0,u=U(authorId),profile=(S.friendProfiles&&S.friendProfiles[String(authorId)])||{},sv=S.saved.some(id=>String(id)===String(p.id)),t=tot(p),entries=reactionEntries(p),reactionBadges=entries.slice().sort((a,b)=>{const order=kind=>kind==='أعجبني'?0:kind==='أحببته'?1:2;return order(a[0])-order(b[0])||Number(b[1])-Number(a[1])}).slice(0,2);
   const isFollowing=authorId>0&&(Array.isArray(S.following)&&S.following.includes(authorId));
   const verified=!!(p.verified||profile.verified||profile.isVerified||(Array.isArray(S.verifiedUsers)&&S.verifiedUsers.map(Number).includes(authorId)));
   const isLive=!!(p.live||p.isLive||profile.live||profile.isLive);
@@ -758,7 +758,7 @@ function post(p,options={}){
   const arabicDigits=value=>String(value).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   const formatComments=count=>count===1?'تعليق واحد':count===2?'تعليقان':arabicDigits(count)+' تعليقاً';
   const formatShares=count=>count===1?'مشاركة واحدة':count===2?'مشاركتان':arabicDigits(count)+' مشاركة';
-  const reactionSummary=t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge">'+reactionIcon(kind,16)+'</span>').join('')+'</span><span class="post-reaction-count">'+arabicDigits(t)+'</span><span class="post-reaction-copy">'+esc(''+arabicDigits(t)+' تفاعلاً')+'</span></button>':'<span class="post-reaction-empty"></span>';
+  const reactionSummary=t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge '+(kind==='أعجبني'?'is-like':kind==='أحببته'?'is-love':'is-other')+'">'+(kind==='أحببته'?'<svg class="post-reaction-heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="#fff"/></svg>':reactionIcon(kind,14))+'</span>').join('')+'</span><span class="post-reaction-count">'+arabicDigits(t)+'</span><span class="post-reaction-copy">'+esc(''+arabicDigits(t)+' تفاعلاً')+'</span></button>':'<span class="post-reaction-empty"></span>';
   const statLabels=[];if(comments.length)statLabels.push(formatComments(comments.length));const shareTotal=Math.max(0,Number(p.sh)||0);if(shareTotal)statLabels.push(formatShares(shareTotal));
   const statMeta=statLabels.length?'<span class="post-stat-meta">'+statLabels.map(label=>'<span>'+label+'</span>').join('')+'</span>':'';
   const authorHeader=options.hideAuthor?'':'<div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+authorId+'" aria-label="فتح ملف '+esc(authorName)+'"><span class="post-avatar-wrap">'+av(authorId)+(isLive?'<span class="post-live-badge">LIVE</span>':'')+'</span></button>'+
