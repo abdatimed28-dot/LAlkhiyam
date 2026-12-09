@@ -478,7 +478,10 @@ S.myStories=Array.isArray(S.myStories)?S.myStories.filter(item=>item&&typeof ite
 S.supportReports=Array.isArray(S.supportReports)?S.supportReports.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.text==='string').slice(-100).map(item=>({...item,text:item.text.slice(0,1000),createdAt:Number.isFinite(Number(item.createdAt))?Number(item.createdAt):Date.now()})):[];
 S.myReels=Array.isArray(S.myReels)?S.myReels.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.video==='string'&&item.video):[];
 if(!S.reelLikeCounts||typeof S.reelLikeCounts!=='object'||Array.isArray(S.reelLikeCounts))S.reelLikeCounts={};
-Object.keys(S.reelComments).forEach(id=>{if(!Array.isArray(S.reelComments[id])){S.reelComments[id]=[];return}S.reelComments[id]=S.reelComments[id].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string').slice(-300).map(item=>({...item,t:item.t.slice(0,500),u:Number.isSafeInteger(Number(item.u))&&Number(item.u)>=0?Number(item.u):0}))});
+if(!Array.isArray(S.savedReels))S.savedReels=[];S.savedReels=S.savedReels.map(String).slice(-500);
+if(!S.reelSaveCounts||typeof S.reelSaveCounts!=='object'||Array.isArray(S.reelSaveCounts))S.reelSaveCounts={};
+if(!S.reelShareCounts||typeof S.reelShareCounts!=='object'||Array.isArray(S.reelShareCounts))S.reelShareCounts={};
+Object.keys(S.reelComments).forEach(id=>{if(!Array.isArray(S.reelComments[id])){S.reelComments[id]=[];return}S.reelComments[id]=S.reelComments[id].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.t==='string').slice(-300).map((item,index)=>{const clean={...item,id:item.id??('reel-'+id+'-'+index),t:item.t.slice(0,500),u:Number.isSafeInteger(Number(item.u))&&Number(item.u)>=0?Number(item.u):0};ensureCommentData(clean,'reel-'+id+'-'+index);return clean})});
 if(!S.marketCategory)S.marketCategory='الكل';
 S.likedReels=S.likedReels.map(String);
 S.myListings.forEach(item=>{if(!item||typeof item!=='object')return;if(!item.category)item.category='أخرى';if(!Number.isFinite(Number(item.seller)))item.seller=0});
@@ -655,7 +658,7 @@ function toggleReelLike(id,item,index,button){
   S.likedReels=oldLiked;if(hadCount)S.reelLikeCounts[id]=oldCount;else delete S.reelLikeCounts[id];
   toast('تعذر حفظ التفاعل؛ لم يتغير المقطع.');return false;
  }
- if(button){button.classList.toggle('on',!wasLiked);const count=button.querySelector('span');if(count)count.textContent='♥ '+S.reelLikeCounts[id]}
+ if(button){button.classList.toggle('on',!wasLiked);const count=button.querySelector('.reel-action-count');if(count)count.textContent=String(S.reelLikeCounts[id])}
  return true;
 }
 function findCommentById(items,id){const stack=(Array.isArray(items)?items:[]).slice().reverse(),seen=new Set();let visited=0;while(stack.length&&visited<10000){const comment=stack.pop();if(!comment||typeof comment!=='object'||seen.has(comment))continue;seen.add(comment);visited++;if(String(comment.id)===String(id))return comment;if(Array.isArray(comment.replies)){for(let i=Math.min(comment.replies.length,100)-1;i>=0;i--)stack.push(comment.replies[i])}}return null}
@@ -738,16 +741,10 @@ function post(p,options={}){
    Number(!!b.comment.pinned)-Number(!!a.comment.pinned)||
    (Number(b.comment.createdAt)||0)-(Number(a.comment.createdAt)||0)
   )[0]||null;
-  const shownComments=p.showAllComments?
-   orderedComments.map(comment=>({comment,parent:null,depth:0})):
-   (prominentFriendActivity?[prominentFriendActivity]:[]);
-  const commentsToggle=p.showAllComments&&comments.length?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="true">إخفاء التعليقات</button>':'';
-  const replyParent=inlineReplyTarget&&String(inlineReplyTarget.postId)===String(p.id)?findCommentById(comments,inlineReplyTarget.commentId):null;
-  const friendQuickComposer=!p.showAllComments&&hasFriendActivity?'<button type="button" class="friend-comment-quick" data-a="cm" aria-label="اكتب تعليقاً"><span class="friend-comment-avatar">'+av(0)+'</span><span class="friend-comment-input"><span class="friend-comment-placeholder">اكتب تعليقاً...</span><span class="friend-comment-plus" aria-hidden="true">+</span></span></button>':'';
-  const replyIndicator=replyParent?'<div class="replying-indicator">جارٍ الرد على '+esc(U(replyParent.u).n||'مستخدم')+' · <button type="button" data-a="reply-cancel">إلغاء</button></div>':'';
-  const commentComposer=p.showAllComments&&p.commentComposerOpen?'<div class="comment-composer-shell">'+replyIndicator+'<div class="comment-composer"><input placeholder="'+(replyParent?'اكتب ردك...':'اكتب تعليقاً...')+'" data-ci aria-label="'+(replyParent?'اكتب ردك':'اكتب تعليقاً')+'">'+(replyParent?'':'<button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',17)+'<span>صوت</span></button>')+'<button type="button" class="send-comment" data-a="send">إرسال</button></div></div>':'';
-  const commentListMarkup=shownComments.length?'<div class="comment-list '+(p.showAllComments?'is-expanded':'is-friend-preview')+'">'+shownComments.map(activity=>commentMarkup(p,activity.comment,activity.depth,activity.parent,!p.showAllComments)).join('')+'</div>':'';
-  const commentSection=p.showAllComments?'<section class="post-comments-block">'+commentListMarkup+commentsToggle+commentComposer+'</section>':(hasFriendActivity?'<section class="post-comments-block is-friend-preview">'+commentListMarkup+friendQuickComposer+'</section>':'');
+  const shownComments=prominentFriendActivity?[prominentFriendActivity]:[];
+  const friendQuickComposer=hasFriendActivity?'<button type="button" class="friend-comment-quick" data-a="cm" aria-label="اكتب تعليقاً"><span class="friend-comment-avatar">'+av(0)+'</span><span class="friend-comment-input"><span class="friend-comment-placeholder">اكتب تعليقاً...</span><span class="friend-comment-plus" aria-hidden="true">+</span></span></button>':'';
+  const commentListMarkup=shownComments.length?'<div class="comment-list is-friend-preview">'+shownComments.map(activity=>commentMarkup(p,activity.comment,activity.depth,activity.parent,true)).join('')+'</div>':'';
+  const commentSection=hasFriendActivity?'<section class="post-comments-block is-friend-preview">'+commentListMarkup+friendQuickComposer+'</section>':'';
   const postText=String(p.t||'');
   const needsExpansion=postText.length>230||(postText.match(/\n/g)||[]).length>4;
   const textMarkup=postText?'<div class="post-text-wrap'+(needsExpansion?' is-collapsed':'')+'"><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(postText)+'</p>'+(needsExpansion?'<button type="button" class="post-text-expand" data-post-expand aria-expanded="false">... المزيد</button>':'')+'</div>':'';
@@ -767,7 +764,7 @@ function post(p,options={}){
   const authorHeader=options.hideAuthor?'':'<div class="row post-author"><button type="button" class="avatar-profile-link" data-profile-open="'+authorId+'" aria-label="فتح ملف '+esc(authorName)+'"><span class="post-avatar-wrap">'+av(authorId)+(isLive?'<span class="post-live-badge">LIVE</span>':'')+'</span></button>'+
    '<div class="post-author-main"><div class="post-author-title"><button type="button" class="post-author-name" data-profile-open="'+authorId+'">'+esc(authorName)+'</button>'+verifiedMarkup+followSeparator+followMarkup+'</div><div class="post-meta-line"><time>'+esc(postAgeCompact(p))+'</time><span class="post-meta-separator">·</span><span class="post-meta-globe" title="'+esc(audience)+'">'+ic('globe',14)+'</span></div></div>'+
    '<div class="post-head-actions"><div class="post-more"><button type="button" data-a="more" aria-label="خيارات المنشور" aria-haspopup="true">•••</button><div class="post-menu">'+ownerActions+'<button type="button" data-a="sv">'+(sv?'إزالة من المحفوظات':'حفظ المنشور')+'</button><button type="button" data-a="sh">مشاركة المنشور</button><button type="button" data-a="copylink">نسخ رابط المنشور</button><button type="button" data-a="copy">نسخ نص المنشور</button></div></div><button type="button" class="post-hide-btn" data-a="hide" aria-label="إخفاء المنشور" title="إخفاء المنشور">×</button></div></div>';
-  return '<article class="c post-card" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'">'+authorHeader+
+  return '<article class="c post-card'+(!commentSection?' is-compact-end':'')+'" id="post-'+esc(p.id)+'" data-p="'+esc(p.id)+'">'+authorHeader+
    textMarkup+poll+media+fallbackVisual+
    '<div class="post-stats">'+reactionSummary+statMeta+'</div>'+
    '<div class="acts post-action-bar"><div class="rw"><button type="button" data-a="like" aria-label="'+esc(p.my||'أعجبني')+'" aria-expanded="false" class="like-action '+(p.my?'on':'')+' '+(window._pop===p.id&&p.my?'pop':'')+'"><span class="like-symbol '+(p.my?'is-selected':'')+'">'+(p.my?reactionIcon(p.my,19):outlineLikeIcon(20))+'</span><span class="like-label">'+esc(p.my||'أعجبني')+'</span></button><div class="rx" role="group" aria-label="اختيار نوع التفاعل">'+REX.map(r=>'<button type="button" data-a="rx" data-r="'+esc(r)+'" aria-label="'+esc(r)+'" title="'+esc(r)+'" class="'+(p.my===r?'selected':'')+'" aria-pressed="'+(p.my===r?'true':'false')+'"><span>'+reactionIcon(r,21)+'</span><small>'+r+'</small></button>').join('')+'</div></div>'+
@@ -1162,50 +1159,37 @@ function openMarketListingForm(){
 }
 
 function reels(){
- const demos=[
-  {id:'0',u:4,t:'جمال الصحراء الموريتانية',img:DEMO_PHOTOS.oasis},
-  {id:'1',u:3,t:'لحظات وضحكات مع الأصدقاء',img:DEMO_PHOTOS.friends},
-  {id:'2',u:2,t:'طبق موريتاني لا يقاوم',img:DEMO_PHOTOS.food},
-  {id:'3',u:6,t:'أجواء الملاعب',img:DEMO_PHOTOS.stadium},
-  {id:'4',u:5,t:'استراحة قهوة',img:DEMO_PHOTOS.cafe}
- ];
- const items=demos.concat((S.myReels||[]).map(item=>({
-  id:String(item.id),u:0,t:item.t||'مقطعك',video:item.video,createdAt:item.createdAt,local:true
- })));
+ const demos=[{id:'0',u:4,t:'جمال الصحراء الموريتانية',img:DEMO_PHOTOS.oasis},{id:'1',u:3,t:'لحظات وضحكات مع الأصدقاء',img:DEMO_PHOTOS.friends},{id:'2',u:2,t:'طبق موريتاني لا يقاوم',img:DEMO_PHOTOS.food},{id:'3',u:6,t:'أجواء الملاعب',img:DEMO_PHOTOS.stadium},{id:'4',u:5,t:'استراحة قهوة',img:DEMO_PHOTOS.cafe}];
+ const items=demos.concat((S.myReels||[]).map(item=>({id:String(item.id),u:0,t:item.t||'مقطعك',video:item.video,createdAt:item.createdAt,local:true})));
  window._currentReelItems=items;
+ const icons={
+ like:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM7 10l5-7c1.4 0 2.4 1.1 2.1 2.5L13 10h5.4a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.2 20H7"/></svg>',
+ comment:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-4.7A8.4 8.4 0 0 1 4 12a8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8 8z"/></svg>',
+ share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',
+ save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+ sound:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a5 5 0 0 1 0 6"/></svg>'};
  const cards=items.map((item,index)=>{
-  const id=String(item.id);
-  const liked=(S.likedReels||[]).includes(id);
-  const following=(S.following||[]).includes(Number(item.u));
-  const defaultLikes=item.local?0:(index+1)*12;
-  const count=Object.prototype.hasOwnProperty.call(S.reelLikeCounts||{},id)?Number(S.reelLikeCounts[id])||0:defaultLikes;
-  const comments=(S.reelComments&&S.reelComments[id]||[]).length;
-  const name=item.local?S.me.n:U(item.u).n;
-  const media=item.video
-   ?'<video class="reel-media" data-reel-video playsinline webkit-playsinline preload="metadata" loop muted src="'+esc(safeSrc(item.video))+'"></video>'
-   :'<img class="reel-media" src="'+esc(safeSrc(item.img))+'" alt="'+esc(item.t)+'" loading="'+(index>1?'lazy':'eager')+'">';
-  const followMarkup=item.local?'':'<button type="button" class="reel-follow '+(following?'following':'')+'" data-reel-follow="'+Number(item.u)+'">'+(following?'تتابعه':'＋ متابعة')+'</button>';
-  return '<article class="reel-card immersive-reel" data-reel="'+esc(id)+'" data-reel-index="'+index+'">'+
-   media+'<div class="reel-vignette"></div>'+
-   '<div class="reel-creator">'+
-    '<button type="button" class="reel-avatar" data-profile-open="'+(item.local?0:Number(item.u))+'" aria-label="فتح ملف '+esc(name)+'">'+av(item.local?0:Number(item.u))+'</button>'+
-    '<div class="reel-creator-copy"><b>'+esc(name)+'</b><small>'+(item.local?'مقطعك على هذا الهاتف':'من مجتمع الخيام')+'</small></div>'+followMarkup+
-    '<p class="reel-caption">'+esc(item.t||'')+'</p>'+
-   '</div>'+
+  const id=String(item.id),liked=(S.likedReels||[]).includes(id),saved=(S.savedReels||[]).includes(id),following=(S.following||[]).includes(Number(item.u));
+  const likes=Object.prototype.hasOwnProperty.call(S.reelLikeCounts||{},id)?Number(S.reelLikeCounts[id])||0:(item.local?0:(index+1)*12);
+  const comments=countCommentTree(S.reelComments&&S.reelComments[id]||[]);
+  const shares=Math.max(0,Number(S.reelShareCounts&&S.reelShareCounts[id])||0),saves=Math.max(0,Number(S.reelSaveCounts&&S.reelSaveCounts[id])||(saved?1:0));
+  const name=item.local?S.me.n:U(item.u).n,caption=String(item.t||'');
+  const media=item.video?'<video class="reel-media" data-reel-video playsinline webkit-playsinline preload="metadata" loop muted src="'+esc(safeSrc(item.video))+'"></video>':'<img class="reel-media" src="'+esc(safeSrc(item.img))+'" alt="'+esc(caption)+'" loading="'+(index>1?'lazy':'eager')+'">';
+  const follow=item.local?'':'<button type="button" class="reel-follow '+(following?'following':'')+'" data-reel-follow="'+Number(item.u)+'">'+(following?'تتابعه':'متابعة')+'</button>';
+  const more=caption.length>86?'<button type="button" class="reel-caption-more" data-reel-caption-more aria-expanded="false">... المزيد</button>':'';
+  return '<article class="reel-card immersive-reel" data-reel="'+esc(id)+'" data-reel-index="'+index+'">'+media+'<div class="reel-vignette"></div>'+
+   '<div class="reel-creator"><button type="button" class="reel-avatar" data-profile-open="'+(item.local?0:Number(item.u))+'" aria-label="فتح ملف '+esc(name)+'">'+av(item.local?0:Number(item.u))+'</button><div class="reel-creator-copy"><b>'+esc(name)+'</b></div>'+follow+'<p class="reel-caption">'+esc(caption)+'</p>'+more+'</div>'+
    '<div class="reel-action-rail">'+
-    '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب"><span class="reel-action-icon">♥</span><small class="reel-action-count">'+count+'</small></button>'+
-    '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span class="reel-action-icon">◯</span><small class="reel-action-count">'+comments+'</small></button>'+
-    '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span class="reel-action-icon">↗</span><small class="reel-action-label">مشاركة</small></button>'+
-    (item.video?'<button type="button" class="reel-action reel-play-toggle" data-reel-toggle-play="'+esc(id)+'" aria-label="إيقاف المقطع مؤقتاً"><span class="reel-action-icon">Ⅱ</span><small class="reel-action-label">إيقاف</small></button><button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span class="reel-action-icon">◖</span><small class="reel-action-label">الصوت</small></button>':'')+
-   '</div>'+
-   '<div class="reel-progress" aria-hidden="true"><i></i></div>'+
-  '</article>';
+   '<button type="button" class="reel-action '+(liked?'on':'')+'" data-reel-like="'+esc(id)+'" aria-label="إعجاب" aria-pressed="'+(liked?'true':'false')+'"><span class="reel-action-icon">'+icons.like+'</span><small class="reel-action-count">'+likes+'</small></button>'+
+   '<button type="button" class="reel-action" data-reel-open-comments="'+esc(id)+'" aria-label="التعليقات"><span class="reel-action-icon">'+icons.comment+'</span><small class="reel-action-count">'+comments+'</small></button>'+
+   '<button type="button" class="reel-action" data-reel-share="'+esc(id)+'" aria-label="مشاركة المقطع"><span class="reel-action-icon">'+icons.share+'</span><small class="reel-action-count">'+shares+'</small></button>'+
+   '<button type="button" class="reel-action '+(saved?'on':'')+'" data-reel-save="'+esc(id)+'" aria-label="حفظ المقطع" aria-pressed="'+(saved?'true':'false')+'"><span class="reel-action-icon">'+icons.save+'</span><small class="reel-action-count">'+saves+'</small></button>'+
+   (item.video?'<button type="button" class="reel-action reel-play-toggle" data-reel-toggle-play="'+esc(id)+'" aria-label="إيقاف المقطع مؤقتاً"><span class="reel-action-icon">'+icons.pause+'</span><small class="reel-action-label">إيقاف</small></button><button type="button" class="reel-action" data-reel-mute="'+esc(id)+'" aria-label="تشغيل الصوت"><span class="reel-action-icon">'+icons.sound+'</span><small class="reel-action-label">الصوت</small></button>':'')+'</div>'+
+   '<form class="reel-comment-dock" data-reel-comment-form="'+esc(id)+'"><div class="reel-comment-tools" aria-hidden="true"><span>@</span><span>☺</span><b>GIF</b></div><input type="text" data-reel-comment-input maxlength="500" placeholder="إضافة تعليق..." autocomplete="off" aria-label="إضافة تعليق على المقطع"><button type="submit" class="reel-comment-submit" hidden>إرسال</button></form>'+
+   '<div class="reel-progress" aria-hidden="true"><i></i></div></article>';
  }).join('');
- return '<section class="reels-page" aria-label="مقاطع الخيام">'+
-  '<div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف"><svg class="reels-add-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="reel-file" type="file" accept="video/*" hidden></div>'+
-  '<div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div>'+
-  '<div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div>'+
- '</section>';
+ return '<section class="reels-page" aria-label="مقاطع الخيام"><div class="reels-toolbar"><button type="button" class="reels-back" data-reels-exit aria-label="العودة إلى الرئيسية">→</button><div class="reels-title">مقاطع واكتشاف</div><button type="button" class="reels-add" id="pick-reel" aria-label="إضافة مقطع من الهاتف"><svg class="reels-add-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="reel-file" type="file" accept="video/*" hidden></div><div class="reels-feed" id="reels-feed">'+(cards||'<div class="reels-empty">لا توجد مقاطع بعد. أضف أول مقطع من هاتفك.</div>')+'</div><div class="reels-hint">اسحب إلى الأعلى لمشاهدة المقطع التالي</div></section>';
 }
 
 function preferences(){
@@ -2326,7 +2310,7 @@ function bind(){
  });
  v.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
   const p=find(b),a=b.dataset.a;
-  if(a==='comments'){p.showAllComments=!p.showAllComments;draw();return}
+  if(a==='comments'){openPostComments(p.id);return}
    
   if(a==='edit'){openPostEditor(p);return}
   if(a==='reaction-details'){window._requestedReactionKind=b.dataset.r||'all';openReactionDetails(p);return}
@@ -2337,10 +2321,10 @@ function bind(){
   else if(a==='rx')react(p,b.dataset.r);
   else if(a==='sv'){const wasSaved=S.saved.some(id=>String(id)===String(p.id)),previous=S.saved.slice();S.saved=wasSaved?S.saved.filter(id=>String(id)!==String(p.id)):S.saved.concat([p.id]);if(!persistOrRollback(()=>{S.saved=previous},'تعذر تحديث المحفوظات.'))return;draw();toast(wasSaved?'أُزيل المنشور من المحفوظات':'حُفظ المنشور')}
   else if(a==='sh'){const oldShares=Math.max(0,Number(p.sh)||0),oldNid=S.nid,shared={id:S.nid++,u:0,t:'شاركت منشور '+U(p.u).n+': '+p.t,i:0,img:p.img||'',imgs:p.imgs||[],media:p.media||[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience,location:p.location||'',taggedUsers:p.taggedUsers||[]};p.sh=oldShares+1;S.posts.unshift(shared);if(!save()){S.posts.shift();p.sh=oldShares;S.nid=oldNid;toast('تعذر حفظ المشاركة؛ مساحة التخزين قد تكون غير كافية');return}S.feedMode='latest';toast('تمت مشاركة نسخة على صفحتك في هذا الهاتف');draw()}
-  else if(a==='cm'){inlineReplyTarget=null;p.showAllComments=true;p.commentComposerOpen=true;draw();const card=[...v.querySelectorAll('article[data-p]')].find(node=>String(node.dataset.p)===String(p.id));const field=card&&card.querySelector('[data-ci]');if(field)field.focus();}
+  else if(a==='cm'){inlineReplyTarget=null;openPostComments(p.id);}
   else if(a==='send'){const i=b.closest('article').querySelector('[data-ci]');if(i&&i.value.trim()){const text=i.value.trim().slice(0,2000);const target=inlineReplyTarget&&String(inlineReplyTarget.postId)===String(p.id)?findCommentById(p.c,inlineReplyTarget.commentId):null;if(inlineReplyTarget&&String(inlineReplyTarget.postId)===String(p.id)&&!target){inlineReplyTarget=null;toast('تعذر العثور على التعليق الأصلي للرد.');draw();return}if(target){const oldReplies=Array.isArray(target.replies)?target.replies.slice():[];if(oldReplies.length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}target.replies=oldReplies.slice();const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:text.slice(0,500),replyToId:target.id,replyToName:String(U(target.u).n||''),likes:0,replies:[],createdAt:Date.now()};target.replies.push(item);const oldComposerOpen=!!p.commentComposerOpen;p.commentComposerOpen=false;if(!persistOrRollback(()=>{target.replies=oldReplies;p.commentComposerOpen=oldComposerOpen},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return;inlineReplyTarget=null;p.showAllComments=true;draw()}else{if((p.c||[]).length>=500){toast('وصل المنشور إلى الحد الأقصى للتعليقات (500).');return}const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:text,likes:0,replies:[],createdAt:Date.now()};p.c.push(item);const oldComposerOpen=!!p.commentComposerOpen;p.commentComposerOpen=false;if(!persistOrRollback(()=>{p.c=p.c.filter(x=>x!==item);p.commentComposerOpen=oldComposerOpen},'تعذر حفظ التعليق؛ مساحة التخزين قد تكون ممتلئة.'))return;inlineReplyTarget=null;p.showAllComments=true;draw()}}}
   else if(a==='comment-like'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){const oldLiked=!!comment.likedByMe,oldLikes=Number(comment.likes)||0;comment.likedByMe=!oldLiked;comment.likes=Math.max(0,oldLikes+(comment.likedByMe?1:-1));if(!persistOrRollback(()=>{comment.likedByMe=oldLiked;comment.likes=oldLikes},'تعذر حفظ التفاعل؛ لم يتغير التعليق.'))return;draw()}}
-  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment){if((comment.replies||[]).length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}inlineReplyTarget={postId:String(p.id),commentId:String(comment.id)};p.showAllComments=true;p.commentComposerOpen=true;draw();const card=[...v.querySelectorAll('article[data-p]')].find(node=>String(node.dataset.p)===String(p.id));const field=card&&card.querySelector('[data-ci]');if(field){field.placeholder='اكتب ردك...';field.focus()}}}
+  else if(a==='comment-reply'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment)openPostComments(p.id,comment.id);}
   else if(a==='reply-cancel'){inlineReplyTarget=null;draw();const card=[...v.querySelectorAll('article[data-p]')].find(node=>String(node.dataset.p)===String(p.id));const field=card&&card.querySelector('[data-ci]');if(field)field.focus()}
   else if(a==='comment-edit'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0){const next=await appPrompt('تعديل تعليقك:',comment.t||'',{multiline:true,maxLength:500,title:'تعديل التعليق'});if(next!==null&&next.trim()){const oldText=comment.t,oldEdited=comment.editedAt;comment.t=next.trim().slice(0,500);comment.editedAt=Date.now();if(!persistOrRollback(()=>{comment.t=oldText;comment.editedAt=oldEdited},'تعذر حفظ تعديل التعليق؛ أُعيد النص السابق.'))return;draw()}}}
   else if(a==='comment-delete'){const comment=findCommentById(p.c,b.dataset.commentId);if(comment&&Number(comment.u)===0&&await appConfirm('هل تريد حذف هذا التعليق نهائياً؟','حذف',true)){const oldComments=JSON.stringify(p.c),remove=(items)=>{const index=items.findIndex(x=>String(x.id)===String(comment.id));if(index>=0){items.splice(index,1);return true}return items.some(x=>remove(x.replies||[]))};remove(p.c);if(!persistOrRollback(()=>{p.c=JSON.parse(oldComments)},'تعذر حفظ حذف التعليق؛ أُعيدت التعليقات.'))return;draw()}}
@@ -2476,6 +2460,7 @@ function bind(){
  v.querySelectorAll('[data-msave]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.msave),wasSaved=S.savedMarket.some(value=>String(value)===id),previous=S.savedMarket.slice();S.savedMarket=wasSaved?S.savedMarket.filter(value=>String(value)!==id):S.savedMarket.concat([id]);if(!persistOrRollback(()=>{S.savedMarket=previous},'تعذر حفظ حالة الإعلان.'))return;draw();toast(wasSaved?'أُزيل الإعلان من المحفوظات':'حُفظ الإعلان على هذا الجهاز')});
  v.querySelectorAll('[data-seller]').forEach(b=>b.onclick=()=>{if(!S.privacy.allowMessages){toast('الرسائل مغلقة من إعدادات الخصوصية');return}S.chat=Number(b.dataset.seller)||1;go('chat')});
  v.querySelectorAll('[data-reel-like]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.reelLike),items=window._currentReelItems||[],index=items.findIndex(item=>String(item.id)===id),item=items[index];toggleReelLike(id,item,index,b)});
+  v.querySelectorAll('[data-reel-comment-form]').forEach(form=>form.onsubmit=event=>{event.preventDefault();const id=String(form.dataset.reelCommentForm),input=form.querySelector('[data-reel-comment-input]'),value=String(input&&input.value||'').trim();if(!value)return;S.reelComments[id]=Array.isArray(S.reelComments[id])?S.reelComments[id]:[];if(S.reelComments[id].length>=300){toast('وصل هذا المقطع إلى الحد الأقصى للتعليقات (300).');return}const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:value.slice(0,500),likes:0,replies:[],createdAt:Date.now()};S.reelComments[id].push(item);if(!save()){S.reelComments[id].pop();toast('تعذر حفظ التعليق محلياً');return}openReelComments(id)});
  v.querySelectorAll('[data-reel-comment]').forEach(b=>b.onclick=async()=>{
   const id=String(b.dataset.reelComment),previous=(S.reelComments[id]||[]).map(comment=>U(comment.u).n+': '+comment.t).join('\n'),t=await appPrompt('تعليقات هذا المقطع:\n'+(previous||'لا توجد تعليقات بعد.')+'\n\nاكتب تعليقاً جديداً:', '',{multiline:true,maxLength:500,title:'تعليق على المقطع'});
   if(t&&t.trim()){S.reelComments[id]=S.reelComments[id]||[];if(S.reelComments[id].length>=300){toast('وصل هذا المقطع إلى الحد الأقصى للتعليقات (300).');return}S.reelComments[id].push({id:String(Date.now()),u:0,t:t.trim().slice(0,500),createdAt:Date.now()});if(save()){toast('حُفظ تعليقك على هذا الجهاز');draw()}else toast('تعذر حفظ التعليق')}
@@ -2705,25 +2690,53 @@ function saveMarketItem(id){
  toast(was?'أُزيل الإعلان من المحفوظات':'تم حفظ الإعلان');
  return !was;
 }
-function openReelComments(id){
- const item=(window._currentReelItems||[]).find(value=>String(value.id)===String(id));
- if(!item)return;
- const comments=(S.reelComments&&S.reelComments[String(id)]||[]);
- const rows=comments.map(comment=>'<div class="reel-comment-row">'+av(comment.u)+'<span><b>'+esc(U(comment.u).n)+'</b><small>'+esc(comment.t)+'</small></span></div>').join('');
- const layer=showFeatureLayer('<div class="feature-head"><div><b>التعليقات</b><small>'+comments.length+' تعليق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div><div class="reel-comments-list">'+(rows||'<p class="feature-empty">لا توجد تعليقات بعد. كن أول من يعلّق.</p>')+'</div><form class="reel-comment-form"><input id="reel-comment-input" maxlength="500" placeholder="اكتب تعليقاً..." autocomplete="off"><button type="submit" class="btn">إرسال</button></form>','feature-reel-comments');
- const form=layer.querySelector('.reel-comment-form');
- form.onsubmit=event=>{
-  event.preventDefault();
-  const input=layer.querySelector('#reel-comment-input'),textValue=String(input.value||'').trim();
-  if(!textValue)return;
-  S.reelComments[String(id)]=S.reelComments[String(id)]||[];
-  if(S.reelComments[String(id)].length>=300){toast('وصل المقطع إلى الحد الأقصى للتعليقات.');return}
-  const comment={id:String(Date.now()),u:0,t:textValue.slice(0,500),createdAt:Date.now()};
-  S.reelComments[String(id)].push(comment);
-  if(!save()){S.reelComments[String(id)].pop();toast('تعذر حفظ التعليق محلياً');return}
-  openReelComments(id);
- };
+function countCommentTree(items){const stack=(Array.isArray(items)?items:[]).slice();let total=0,visited=0;while(stack.length&&visited<10000){const item=stack.pop();if(!item||typeof item!=='object')continue;visited++;total++;if(Array.isArray(item.replies))stack.push(...item.replies)}return total}
+function socialCommentMarkup(comment,depth=0,parentComment=null){
+ const author=String(U(comment.u).n||'مستخدم'),parentName=parentComment?String(U(parentComment.u).n||'مستخدم'):String(comment.replyToName||'');
+ const mention=depth>0&&parentName?'<span class="comment-sheet-mention">@'+esc(parentName)+'</span> ':'';
+ const likes=Math.max(0,Number(comment.likes)||0),liked=!!comment.likedByMe,digits=value=>String(value).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+ const emoji=String(comment.likeEmoji||comment.reactionEmoji||'👍').slice(0,8),replyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h9a7 7 0 0 1 7 7v2"/></svg>';
+ const nested=Array.isArray(comment.replies)?comment.replies:[],replies=depth<6&&!comment.repliesTruncated?nested.map(item=>socialCommentMarkup(item,depth+1,comment)).join(''):'';
+ return '<div class="social-comment-card" style="--comment-depth:'+Math.min(depth,5)+'"><div class="social-comment-avatar">'+av(comment.u,'comment-sheet-avatar')+'</div><div class="social-comment-body">'+
+ '<div class="social-comment-heading"><b>'+esc(author)+'</b><span>·</span><time>'+esc(shortCommentAge(comment))+'</time></div><p class="social-comment-text">'+mention+esc(comment.t||'')+'</p>'+
+ '<div class="comment-sheet-actions" dir="rtl"><div class="comment-sheet-actions-primary"><button type="button" data-sheet-reply="'+esc(comment.id)+'">رد</button><span class="comment-sheet-total"><b>'+digits(likes)+'</b><span>'+esc(emoji)+'</span></span></div>'+
+ '<div class="comment-sheet-actions-secondary"><button type="button" class="comment-sheet-like '+(liked?'on':'')+'" data-sheet-like="'+esc(comment.id)+'" aria-label="تفاعل مع التعليق">'+outlineLikeIcon(16)+'</button><button type="button" class="comment-sheet-quick-reply" data-sheet-reply="'+esc(comment.id)+'" aria-label="رد سريع">'+replyIcon+'</button></div></div>'+
+ (replies?'<div class="social-comment-replies">'+replies+'</div>':'')+'</div></div>';
 }
+function openSocialComments(kind,id,initialReplyId=null){
+ const isPost=kind==='post',postItem=isPost?S.posts.find(item=>String(item.id)===String(id)):null;if(isPost&&!postItem)return;
+ const reelId=String(id);if(!isPost&&!Array.isArray(S.reelComments[reelId]))S.reelComments[reelId]=[];
+ const getList=()=>isPost?(Array.isArray(postItem.c)?postItem.c:(postItem.c=[])):(S.reelComments[reelId]||(S.reelComments[reelId]=[]));
+ let replyId=initialReplyId==null?null:String(initialReplyId);
+ const layer=showFeatureLayer('<div class="comment-sheet-loading"></div>','social-comments-overlay'),sheet=layer.querySelector('.feature-sheet');if(!sheet)return;
+ const render=()=>{
+  const comments=getList(),ordered=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)),total=countCommentTree(comments);
+  if(!isPost){const card=[...document.querySelectorAll('.reel-card')].find(node=>String(node.dataset.reel)===reelId),counter=card&&card.querySelector('[data-reel-open-comments] .reel-action-count');if(counter)counter.textContent=String(total)}
+  const target=replyId?findCommentById(comments,replyId):null;if(replyId&&!target)replyId=null;
+  const name=target?String(U(target.u).n||'مستخدم'):'',indicator=target?'<div class="comment-sheet-replying">جارٍ الرد على <b>'+esc(name)+'</b><span> · </span><button type="button" data-sheet-reply-cancel>إلغاء</button></div>':'';
+  sheet.innerHTML='<div class="comment-sheet-head"><div><b>التعليقات</b><small>'+String(total).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' تعليق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div>'+
+  '<div class="comment-sheet-scroll">'+(ordered.length?ordered.map(item=>socialCommentMarkup(item)).join(''):'<div class="comment-sheet-empty">لا توجد تعليقات بعد. كن أول من يعلّق.</div>')+'</div><div class="comment-sheet-compose">'+indicator+
+  '<form class="comment-sheet-form"><div class="comment-sheet-input-wrap">'+av(0,'comment-sheet-compose-avatar')+'<div class="comment-sheet-input-capsule">'+(target?'<span class="comment-sheet-mention-chip">@'+esc(name)+'</span>':'')+'<textarea data-sheet-input rows="1" maxlength="500" placeholder="'+(target?'اكتب ردك...':'اكتب تعليقاً...')+'"></textarea></div></div>'+
+  '<div class="comment-sheet-toolbar" dir="ltr"><button type="submit" class="comment-sheet-send">إرسال</button><div class="comment-sheet-tool-group"><span title="كاميرا" aria-label="كاميرا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>GIF</b><span title="إيموجي" aria-label="إيموجي">☺</span></div></div></form></div>';
+  layer.querySelectorAll('[data-sheet-reply]').forEach(button=>button.onclick=()=>{replyId=String(button.dataset.sheetReply);render();const field=layer.querySelector('[data-sheet-input]');if(field)field.focus()});
+  layer.querySelectorAll('[data-sheet-like]').forEach(button=>button.onclick=()=>{const comment=findCommentById(getList(),button.dataset.sheetLike);if(!comment)return;const old=!!comment.likedByMe,oldLikes=Number(comment.likes)||0;comment.likedByMe=!old;comment.likes=Math.max(0,oldLikes+(comment.likedByMe?1:-1));if(!persistOrRollback(()=>{comment.likedByMe=old;comment.likes=oldLikes},'تعذر حفظ التفاعل مع التعليق.'))return;render()});
+  const cancel=layer.querySelector('[data-sheet-reply-cancel]');if(cancel)cancel.onclick=()=>{replyId=null;render();const field=layer.querySelector('[data-sheet-input]');if(field)field.focus()};
+  const form=layer.querySelector('.comment-sheet-form');if(form)form.onsubmit=event=>{
+   event.preventDefault();const field=layer.querySelector('[data-sheet-input]'),value=String(field&&field.value||'').trim();if(!value)return;
+   const parent=replyId?findCommentById(getList(),replyId):null;if(replyId&&!parent){replyId=null;toast('تعذر العثور على التعليق الأصلي.');render();return}
+   const current=getList(),limit=isPost?500:300;if(!parent&&current.length>=limit){toast('وصل المنشور إلى الحد الأقصى للتعليقات.');return}
+   if(parent&&(parent.replies||[]).length>=100){toast('وصل هذا التعليق إلى الحد الأقصى للردود (100).');return}
+   const item={id:String(Date.now())+'-'+String(Math.random()).slice(2,7),u:0,t:value.slice(0,500),likes:0,replies:[],createdAt:Date.now()};
+   if(parent){item.replyToId=parent.id;item.replyToName=String(U(parent.u).n||'مستخدم');const previous=Array.isArray(parent.replies)?parent.replies.slice():[];parent.replies=previous.concat([item]);if(!persistOrRollback(()=>{parent.replies=previous},'تعذر حفظ الرد؛ لم يُضف إلى التعليق.'))return}
+   else{current.push(item);if(!persistOrRollback(()=>{const index=current.indexOf(item);if(index>=0)current.splice(index,1)},'تعذر حفظ التعليق؛ لم يُضف إلى المنشور.'))return}
+   replyId=null;render();const scroller=layer.querySelector('.comment-sheet-scroll');if(scroller)scroller.scrollTop=scroller.scrollHeight;
+  };
+ };
+ render();
+}
+function openPostComments(id,replyToId=null){openSocialComments('post',id,replyToId)}
+function openReelComments(id){openSocialComments('reel',id)}
+
 function syncReelPlaybackButton(video){
  const button=video&&video.closest('.reel-card')?.querySelector('[data-reel-toggle-play]');if(!button)return;
  const playing=!video.paused;button.classList.toggle('on',playing);button.setAttribute('aria-label',playing?'إيقاف المقطع مؤقتاً':'تشغيل المقطع');
@@ -2803,6 +2816,8 @@ function handleFeatureClick(event){
  if(reelExit){event.preventDefault();event.stopImmediatePropagation();go('home',{root:true});return}
  const reelComments=target.closest('[data-reel-open-comments]');
  if(reelComments){event.preventDefault();event.stopImmediatePropagation();openReelComments(reelComments.dataset.reelOpenComments);return}
+ const reelSave=target.closest('[data-reel-save]');if(reelSave){event.preventDefault();event.stopImmediatePropagation();const id=String(reelSave.dataset.reelSave),was=(S.savedReels||[]).includes(id),old=(S.savedReels||[]).slice(),oldCount=Number(S.reelSaveCounts&&S.reelSaveCounts[id])||0;S.savedReels=was?old.filter(value=>value!==id):old.concat([id]);S.reelSaveCounts=S.reelSaveCounts||{};S.reelSaveCounts[id]=Math.max(0,oldCount+(was?-1:1));if(!persistOrRollback(()=>{S.savedReels=old;S.reelSaveCounts[id]=oldCount},'تعذر حفظ المقطع.'))return;reelSave.classList.toggle('on',!was);reelSave.setAttribute('aria-pressed',String(!was));const n=reelSave.querySelector('.reel-action-count');if(n)n.textContent=String(S.reelSaveCounts[id]);return}
+ const reelCaptionMore=target.closest('[data-reel-caption-more]');if(reelCaptionMore){event.preventDefault();event.stopImmediatePropagation();const caption=reelCaptionMore.closest('.reel-card')?.querySelector('.reel-caption');if(caption){const open=caption.classList.toggle('is-expanded');reelCaptionMore.setAttribute('aria-expanded',String(open));reelCaptionMore.textContent=open?'... أقل':'... المزيد'}return}
  const reelPlayback=target.closest('[data-reel-toggle-play]');
  if(reelPlayback){event.preventDefault();event.stopImmediatePropagation();toggleReelPlayback(reelPlayback.dataset.reelTogglePlay);return}
  const reelMute=target.closest('[data-reel-mute]');
@@ -2812,14 +2827,16 @@ function handleFeatureClick(event){
  const share=target.closest('article.post-card [data-a="sh"]');
  if(share){event.preventDefault();event.stopImmediatePropagation();const p=find(share);if(p)openShareSheet(p);return}
  const reelShare=target.closest('[data-reel-share]');
- if(reelShare){event.preventDefault();event.stopImmediatePropagation();const item=(window._currentReelItems||[]).find(value=>String(value.id)===String(reelShare.dataset.reelShare));if(item)openShareSheet({t:item.t,img:item.img,video:item.video,u:item.u});return}
+ if(reelShare){event.preventDefault();event.stopImmediatePropagation();const item=(window._currentReelItems||[]).find(value=>String(value.id)===String(reelShare.dataset.reelShare));if(item)openShareSheet({t:item.t,img:item.img,video:item.video,u:item.u,reelId:String(item.id)});return}
  const shareTimeline=target.closest('[data-share-timeline]');
  if(shareTimeline){
   event.preventDefault();event.stopImmediatePropagation();
   const layer=document.getElementById('alkhiyam-feature-layer'),payload=layer&&layer._sharePayload||{};
   const entry={id:S.nid++,u:0,t:String(payload.t||'').slice(0,2000),i:0,img:payload.img||'',imgs:payload.img?[payload.img]:[],media:payload.video?[{type:'video',src:payload.video}]:[],rx:{},my:null,c:[],sh:0,ts:'الآن',createdAt:Date.now(),audience:S.privacy.defaultAudience||'عام'};
+  const reelId=payload.reelId==null?null:String(payload.reelId),oldShares=reelId?(Number(S.reelShareCounts&&S.reelShareCounts[reelId])||0):0;
+  if(reelId){S.reelShareCounts=S.reelShareCounts||{};S.reelShareCounts[reelId]=oldShares+1;entry.sharedReelId=reelId}
   S.posts.unshift(entry);
-  if(!save()){S.posts.shift();S.nid--;toast('تعذر حفظ المشاركة محلياً');return}
+  if(!save()){S.posts.shift();S.nid--;if(reelId)S.reelShareCounts[reelId]=oldShares;toast('تعذر حفظ المشاركة محلياً');return}
   closeFeatureLayer();go('home',{root:true});toast('تمت المشاركة على يومياتك في هذا الهاتف');return;
  }
  const shareMessage=target.closest('[data-share-message]');
