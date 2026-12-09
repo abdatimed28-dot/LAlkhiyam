@@ -2694,7 +2694,7 @@ function countCommentTree(items){const stack=(Array.isArray(items)?items:[]).sli
 function socialCommentMarkup(comment,depth=0,parentComment=null){
  const author=String(U(comment.u).n||'مستخدم'),parentName=parentComment?String(U(parentComment.u).n||'مستخدم'):String(comment.replyToName||'');
  const mention=depth>0&&parentName?'<span class="comment-sheet-mention">@'+esc(parentName)+'</span> ':'';
- const likes=Math.max(0,Number(comment.likes)||0),liked=!!comment.likedByMe,digits=value=>String(value).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+ const likes=Math.max(0,Number(comment.likes)||0),liked=!!comment.likedByMe,digits=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
  const emoji=String(comment.likeEmoji||comment.reactionEmoji||'👍').slice(0,8),replyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h9a7 7 0 0 1 7 7v2"/></svg>';
  const nested=Array.isArray(comment.replies)?comment.replies:[],replies=depth<6&&!comment.repliesTruncated?nested.map(item=>socialCommentMarkup(item,depth+1,comment)).join(''):'';
  return '<div class="social-comment-card" style="--comment-depth:'+Math.min(depth,5)+'"><div class="social-comment-avatar">'+av(comment.u,'comment-sheet-avatar')+'</div><div class="social-comment-body">'+
@@ -2714,7 +2714,7 @@ function openSocialComments(kind,id,initialReplyId=null){
   if(!isPost){const card=[...document.querySelectorAll('.reel-card')].find(node=>String(node.dataset.reel)===reelId),counter=card&&card.querySelector('[data-reel-open-comments] .reel-action-count');if(counter)counter.textContent=String(total)}
   const target=replyId?findCommentById(comments,replyId):null;if(replyId&&!target)replyId=null;
   const name=target?String(U(target.u).n||'مستخدم'):'',indicator=target?'<div class="comment-sheet-replying">جارٍ الرد على <b>'+esc(name)+'</b><span> · </span><button type="button" data-sheet-reply-cancel>إلغاء</button></div>':'';
-  sheet.innerHTML='<div class="comment-sheet-head"><div><b>التعليقات</b><small>'+String(total).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' تعليق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div>'+
+  sheet.innerHTML='<div class="comment-sheet-head"><div><b>التعليقات</b><small>'+String(total).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' تعليق</small></div><button type="button" data-feature-close-button aria-label="إغلاق">×</button></div>'+
   '<div class="comment-sheet-scroll">'+(ordered.length?ordered.map(item=>socialCommentMarkup(item)).join(''):'<div class="comment-sheet-empty">لا توجد تعليقات بعد. كن أول من يعلّق.</div>')+'</div><div class="comment-sheet-compose">'+indicator+
   '<form class="comment-sheet-form"><div class="comment-sheet-input-wrap">'+av(0,'comment-sheet-compose-avatar')+'<div class="comment-sheet-input-capsule">'+(target?'<span class="comment-sheet-mention-chip">@'+esc(name)+'</span>':'')+'<textarea data-sheet-input rows="1" maxlength="500" placeholder="'+(target?'اكتب ردك...':'اكتب تعليقاً...')+'"></textarea></div></div>'+
   '<div class="comment-sheet-toolbar" dir="ltr"><button type="submit" class="comment-sheet-send">إرسال</button><div class="comment-sheet-tool-group"><span title="كاميرا" aria-label="كاميرا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>GIF</b><span title="إيموجي" aria-label="إيموجي">☺</span></div></div></form></div>';
