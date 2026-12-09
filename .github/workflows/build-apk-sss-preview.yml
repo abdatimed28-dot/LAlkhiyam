@@ -182,22 +182,31 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          root = Path("android")
-          gradle_files = list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts"))
+          roots = (Path("android"), Path("node_modules/@capacitor/android"))
+          gradle_files = sorted({
+              path
+              for root in roots
+              if root.exists()
+              for pattern in ("*.gradle", "*.gradle.kts")
+              for path in root.rglob(pattern)
+          })
           mirrors = (
-              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\n"
-              "maven { url 'https://repo1.maven.org/maven2/' }\n"
+              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n"
+              "maven { url 'https://repo1.maven.org/maven2/' }\\n"
           )
           changed = 0
+          touched = []
           for path in gradle_files:
               source = path.read_text(encoding="utf-8")
               count = source.count("mavenCentral()")
               if count:
                   path.write_text(source.replace("mavenCentral()", mirrors + "mavenCentral()"), encoding="utf-8")
                   changed += count
+                  touched.append(str(path))
           if not changed:
-              raise SystemExit("No Maven Central repository declarations found.")
+              raise SystemExit("No Maven Central repository declarations found in Android or Capacitor Gradle files.")
           print(f"Added fallback mirrors to {changed} Maven Central declaration(s).")
+          print("Patched Gradle files: " + ", ".join(touched))
           PY
 
       - name: Build debug APK
