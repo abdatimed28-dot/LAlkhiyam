@@ -447,6 +447,12 @@ if(Number(S.demoSeedVersion||0)<2){
  });
  S.demoSeedVersion=2;
 }
+/* Demo fixture correction v3: match the reference's Like + Love reaction badges. */
+if(Number(S.demoSeedVersion||0)<3){
+ const referenceDemoPost=S.posts.find(post=>String(post.id)==='108'&&post.demo);
+ if(referenceDemoPost)referenceDemoPost.rx={'أعجبني':4,'أحببته':11};
+ S.demoSeedVersion=3;
+}
 /* Update untouched built-in sample posts for the Mauritanian demo community. */
 const MAURITANIAN_DEMO_REFRESH={
  1:{old:'صباح الخير يا أصدقاء! زرعت اليوم أول شجرة في حديقتي #طبيعة',text:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',image:DEMO_PHOTOS.cafe},
@@ -756,8 +762,8 @@ function post(p,options={}){
   reactionPeople.sort((a,b)=>a.id==='0'?-1:b.id==='0'?1:0);
   const peopleLabel=reactionPeople.length?reactionPeople.slice(0,2).map(user=>user.id==='0'?'أنت':user.name).join(' و ')+(reactionPeople.length>2?' وآخرون':''):'';
   const arabicDigits=value=>String(value).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-  const formatComments=count=>count===1?'تعليق واحد':count===2?'تعليقان':arabicDigits(count)+' تعليقاً';
-  const formatShares=count=>count===1?'مشاركة واحدة':count===2?'مشاركتان':arabicDigits(count)+' مشاركة';
+  const formatComments=count=>count===1?'١ تعليق':count===2?'٢ تعليقان':arabicDigits(count)+' تعليقاً';
+  const formatShares=count=>count===1?'١ مشاركة':count===2?'٢ مشاركتان':arabicDigits(count)+' مشاركة';
   const reactionSummary=t>0?'<button type="button" class="post-reaction-summary" data-a="reaction-details" data-r="all" aria-label="عرض '+t+' تفاعلاً"><span class="post-reaction-icons" aria-hidden="true">'+reactionBadges.map(([kind])=>'<span class="post-reaction-badge '+(kind==='أعجبني'?'is-like':kind==='أحببته'?'is-love':'is-other')+'">'+(kind==='أحببته'?'<svg class="post-reaction-heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="#fff"/></svg>':reactionIcon(kind,14))+'</span>').join('')+'</span><span class="post-reaction-count">'+arabicDigits(t)+'</span><span class="post-reaction-copy">'+esc(''+arabicDigits(t)+' تفاعلاً')+'</span></button>':'<span class="post-reaction-empty"></span>';
   const statLabels=[];if(comments.length)statLabels.push(formatComments(comments.length));const shareTotal=Math.max(0,Number(p.sh)||0);if(shareTotal)statLabels.push(formatShares(shareTotal));
   const statMeta=statLabels.length?'<span class="post-stat-meta">'+statLabels.map(label=>'<span>'+label+'</span>').join('')+'</span>':'';
