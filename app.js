@@ -437,6 +437,16 @@ if(!S.demoSeeded){
  );
  S.demoSeeded=true;
 }
+/* Versioned demo additions are isolated in mock-data.js and appended once.
+   Existing user posts and comments are preserved. */
+if(Number(S.demoSeedVersion||0)<2){
+ const demoPosts=Array.isArray(window.ALKHIYAM_DEMO_POSTS)?window.ALKHIYAM_DEMO_POSTS:[];
+ demoPosts.forEach(sample=>{
+  if(!sample||typeof sample!=='object'||S.posts.some(existing=>String(existing.id)===String(sample.id)))return;
+  S.posts.push(JSON.parse(JSON.stringify(sample)));
+ });
+ S.demoSeedVersion=2;
+}
 /* Update untouched built-in sample posts for the Mauritanian demo community. */
 const MAURITANIAN_DEMO_REFRESH={
  1:{old:'صباح الخير يا أصدقاء! زرعت اليوم أول شجرة في حديقتي #طبيعة',text:'صباح الخير من نواكشوط 🇲🇷 أتاي الصباح وجلسة هادئة قبل بداية اليوم.',image:DEMO_PHOTOS.cafe},
@@ -649,16 +659,28 @@ function toggleReelLike(id,item,index,button){
  return true;
 }
 function findCommentById(items,id){const stack=(Array.isArray(items)?items:[]).slice().reverse(),seen=new Set();let visited=0;while(stack.length&&visited<10000){const comment=stack.pop();if(!comment||typeof comment!=='object'||seen.has(comment))continue;seen.add(comment);visited++;if(String(comment.id)===String(id))return comment;if(Array.isArray(comment.replies)){for(let i=Math.min(comment.replies.length,100)-1;i>=0;i--)stack.push(comment.replies[i])}}return null}
+function collectFriendCommentActivity(items,friendIds,parent=null,depth=0,output=[]){
+ const list=Array.isArray(items)?items:[];
+ list.forEach(comment=>{
+  if(!comment||typeof comment!=='object')return;
+  if(friendIds.has(Number(comment.u)))output.push({comment,parent,depth});
+  if(depth<6&&Array.isArray(comment.replies)&&comment.replies.length){
+   collectFriendCommentActivity(comment.replies,friendIds,comment,depth+1,output);
+  }
+ });
+ return output;
+}
 function shortCommentAge(comment){
  const stamp=Number(comment&&comment.createdAt);
  if(!Number.isFinite(stamp)||stamp<=0)return comment&&comment.ts?String(comment.ts):'الآن';
  const minutes=Math.max(0,Math.floor((Date.now()-stamp)/60000));
+ const digits=value=>String(value).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
  if(minutes<1)return 'الآن';
- if(minutes<60)return minutes+' د';
+ if(minutes<60)return digits(minutes)+' د';
  const hours=Math.floor(minutes/60);
- if(hours<24)return hours+' س';
+ if(hours<24)return digits(hours)+' س';
  const days=Math.floor(hours/24);
- return days+' ي';
+ return digits(days)+' ي';
 }
 let inlineReplyTarget=null;
 function commentMarkup(p,comment,depth=0,parentComment=null,compactPreview=false){
@@ -668,7 +690,8 @@ function commentMarkup(p,comment,depth=0,parentComment=null,compactPreview=false
  const mention=depth>0&&replyTarget?'<span class="comment-mention">@'+esc(replyTarget)+'</span> ':'';
  const voice=comment.audio?'<div class="voice-comment-bubble"><div class="voice-wave" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--wave:'+(3+((i*7+Math.floor(i/3)*5)%13))+'px"></i>').join('')+'</div><audio class="comment-audio" controls preload="none" src="'+esc(safeSrc(comment.audio))+'" aria-label="تعليق صوتي">تعذر تشغيل التسجيل في هذا المتصفح.</audio></div>':'';
  const arabicCount=value=>String(value).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
- const primaryActions=compactPreview?'<div class="comment-actions comment-preview-actions"><span class="comment-preview-like-group"><button type="button" class="comment-preview-like-icon '+(liked?'on':'')+'" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" aria-label="الإعجاب بالتعليق">'+outlineLikeIcon(16)+'</button>'+(likes?'<span class="comment-preview-like-count">'+arabicCount(likes)+'</span>':'')+'</span><button type="button" class="comment-preview-reply" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>':'<div class="comment-actions"><time class="comment-time">'+shortCommentAge(comment)+'</time><button type="button" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" class="'+(liked?'on':'')+'" aria-label="الإعجاب بالتعليق"><span class="comment-like-icon">'+reactionIcon('أعجبني',16)+'</span><span>أعجبني'+(likes?' · '+likes:'')+'</span></button><button type="button" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button></div>';
+ const likeEmoji=String(comment.likeEmoji||comment.reactionEmoji||'👍').slice(0,8);
+ const primaryActions='<div class="comment-actions comment-meta-row"><time class="comment-time">'+esc(shortCommentAge(comment))+'</time><button type="button" class="comment-inline-like '+(liked?'on':'')+'" data-a="comment-like" data-comment-id="'+esc(comment.id)+'" aria-label="الإعجاب بالتعليق"><span class="comment-inline-like-icon">'+outlineLikeIcon(14)+'</span><span>أعجبني</span></button><button type="button" class="comment-preview-reply" data-a="comment-reply" data-comment-id="'+esc(comment.id)+'">رد</button>'+(likes?'<span class="comment-like-summary"><b>'+arabicCount(likes)+'</b><span aria-hidden="true">'+esc(likeEmoji)+'</span></span>':'')+'</div>';
  const extraActions=compactPreview?'':((mine?'<div class="comment-extra-actions"><button type="button" data-a="comment-edit" data-comment-id="'+esc(comment.id)+'">تعديل</button><button type="button" data-a="comment-delete" data-comment-id="'+esc(comment.id)+'">حذف</button></div>':'<div class="comment-extra-actions"><button type="button" data-a="comment-report" data-comment-id="'+esc(comment.id)+'">إبلاغ</button></div>')+
  (Number(p.u)===0?'<div class="comment-extra-actions"><button type="button" data-a="comment-pin" data-comment-id="'+esc(comment.id)+'">'+(pinned?'إلغاء التثبيت':'تثبيت')+'</button></div>':''));
  const nested=Array.isArray(comment.replies)?comment.replies:[];
@@ -708,17 +731,23 @@ function post(p,options={}){
   const commentBudget={left:1000};
   comments.forEach((comment,index)=>ensureCommentData(comment,String(p.id)+'-'+index,0,commentBudget));
   const orderedComments=comments.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
-  const friendComments=orderedComments.filter(comment=>Array.isArray(S.friends)&&S.friends.some(id=>Number(id)===Number(comment.u)));
-  const hasFriendComment=friendComments.length>0;
-  const prominentFriendComment=friendComments.slice().reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];
-  const shownComments=p.showAllComments?orderedComments:(hasFriendComment?[prominentFriendComment]:[]);
+  const friendIds=new Set((Array.isArray(S.friends)?S.friends:[]).map(Number));
+  const friendActivity=collectFriendCommentActivity(orderedComments,friendIds);
+  const hasFriendActivity=friendActivity.length>0;
+  const prominentFriendActivity=friendActivity.slice().sort((a,b)=>
+   Number(!!b.comment.pinned)-Number(!!a.comment.pinned)||
+   (Number(b.comment.createdAt)||0)-(Number(a.comment.createdAt)||0)
+  )[0]||null;
+  const shownComments=p.showAllComments?
+   orderedComments.map(comment=>({comment,parent:null,depth:0})):
+   (prominentFriendActivity?[prominentFriendActivity]:[]);
   const commentsToggle=p.showAllComments&&comments.length?'<button type="button" class="comments-expand" data-a="comments" aria-expanded="true">إخفاء التعليقات</button>':'';
   const replyParent=inlineReplyTarget&&String(inlineReplyTarget.postId)===String(p.id)?findCommentById(comments,inlineReplyTarget.commentId):null;
-  const friendQuickComposer=!p.showAllComments&&hasFriendComment?'<button type="button" class="friend-comment-quick" data-a="cm" aria-label="اكتب تعليقاً"><span class="friend-comment-avatar">'+av(0)+'</span><span class="friend-comment-input"><span class="friend-comment-placeholder">اكتب تعليقاً...</span><span class="friend-comment-plus" aria-hidden="true">+</span></span></button>':'';
+  const friendQuickComposer=!p.showAllComments&&hasFriendActivity?'<button type="button" class="friend-comment-quick" data-a="cm" aria-label="اكتب تعليقاً"><span class="friend-comment-avatar">'+av(0)+'</span><span class="friend-comment-input"><span class="friend-comment-placeholder">اكتب تعليقاً...</span><span class="friend-comment-plus" aria-hidden="true">+</span></span></button>':'';
   const replyIndicator=replyParent?'<div class="replying-indicator">جارٍ الرد على '+esc(U(replyParent.u).n||'مستخدم')+' · <button type="button" data-a="reply-cancel">إلغاء</button></div>':'';
   const commentComposer=p.showAllComments&&p.commentComposerOpen?'<div class="comment-composer-shell">'+replyIndicator+'<div class="comment-composer"><input placeholder="'+(replyParent?'اكتب ردك...':'اكتب تعليقاً...')+'" data-ci aria-label="'+(replyParent?'اكتب ردك':'اكتب تعليقاً')+'">'+(replyParent?'':'<button type="button" class="voice-comment-action" data-voice-record aria-label="تسجيل تعليق صوتي" title="تسجيل تعليق صوتي">'+ic('mic',17)+'<span>صوت</span></button>')+'<button type="button" class="send-comment" data-a="send">إرسال</button></div></div>':'';
-  const commentListMarkup=shownComments.length?'<div class="comment-list '+(p.showAllComments?'is-expanded':'is-friend-preview')+'">'+shownComments.map(comment=>commentMarkup(p,comment,0,null,!p.showAllComments)).join('')+'</div>':'';
-  const commentSection=p.showAllComments?'<section class="post-comments-block">'+commentListMarkup+commentsToggle+commentComposer+'</section>':(hasFriendComment?'<section class="post-comments-block is-friend-preview">'+commentListMarkup+friendQuickComposer+'</section>':'');
+  const commentListMarkup=shownComments.length?'<div class="comment-list '+(p.showAllComments?'is-expanded':'is-friend-preview')+'">'+shownComments.map(activity=>commentMarkup(p,activity.comment,activity.depth,activity.parent,!p.showAllComments)).join('')+'</div>':'';
+  const commentSection=p.showAllComments?'<section class="post-comments-block">'+commentListMarkup+commentsToggle+commentComposer+'</section>':(hasFriendActivity?'<section class="post-comments-block is-friend-preview">'+commentListMarkup+friendQuickComposer+'</section>':'');
   const postText=String(p.t||'');
   const needsExpansion=postText.length>230||(postText.match(/\n/g)||[]).length>4;
   const textMarkup=postText?'<div class="post-text-wrap'+(needsExpansion?' is-collapsed':'')+'"><p class="pt" style="margin:8px 0 3px;white-space:pre-wrap">'+tag(postText)+'</p>'+(needsExpansion?'<button type="button" class="post-text-expand" data-post-expand aria-expanded="false">... المزيد</button>':'')+'</div>':'';
