@@ -5661,3 +5661,24 @@ html[dir="ltr"] #alkhiyam-feature-layer.social-comments-overlay .comment-sheet-i
   flex-basis:20px!important;width:20px!important;height:20px!important
  }
 }
+
+/* Final visual match: lighter Facebook typography and outline weight. */
+#v .post-card .post-stat-meta,
+#v .post-card .post-stat-meta span,
+#v .post-card .post-reaction-count,
+#v .post-card .acts.post-action-bar>.rw,
+#v .post-card .acts.post-action-bar>button,
+#v .post-card .acts.post-action-bar .like-action,
+#v .post-card .acts.post-action-bar .like-label{
+ color:#65676B!important;
+ font-weight:400!important;
+}
+#v .post-card .acts.post-action-bar .like-action.on,
+#v .post-card .acts.post-action-bar .like-action.on .like-label,
+#v .post-card .acts.post-action-bar .like-action.on .like-symbol{
+ color:#1877F2!important;
+}
+#v .post-card .acts.post-action-bar .like-symbol svg,
+#v .post-card .acts.post-action-bar>button .ic{
+ stroke-width:1.6px!important;
+}
