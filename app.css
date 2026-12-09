@@ -5310,3 +5310,167 @@ body.full-screen-page main#v{padding-bottom:calc(78px + env(safe-area-inset-bott
  #v .friend-comment-input{padding-inline:10px!important;gap:6px!important}
  #v .friend-comment-plus{width:26px!important;height:26px!important;min-width:26px!important;flex-basis:26px!important}
 }
+
+
+/* Facebook-style comment bubbles and compact meta-action row. */
+#v .post-card .comment-list,
+#v .post-card .post-comments-block{width:100%!important;min-width:0!important}
+#v .post-card .comment-card{min-width:0!important;max-width:100%!important}
+#v .post-card .comment-main{
+ display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+ gap:8px!important;width:100%!important;min-width:0!important;direction:rtl!important
+}
+#v .post-card .comment-avatar-wrap{flex:0 0 34px!important;width:34px!important;min-width:34px!important}
+#v .post-card .comment-avatar{width:34px!important;height:34px!important;min-width:34px!important}
+#v .post-card .comment-content{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
+#v .post-card .cm.comment-bubble{
+ display:inline-block!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:min(100%,520px)!important;
+ margin:0!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:#f0f2f5!important;
+ box-shadow:none!important;
+ color:#050505!important;
+ text-align:right!important;
+ font-size:14px!important;
+ line-height:1.5!important;
+ overflow-wrap:anywhere!important
+}
+#v .post-card .comment-author{
+ display:block!important;
+ margin:0 0 2px!important;
+ color:#050505!important;
+ font-size:13px!important;
+ font-weight:700!important;
+ line-height:1.35!important
+}
+#v .post-card .comment-text{
+ display:block!important;
+ margin:0!important;
+ color:#050505!important;
+ font-size:14px!important;
+ font-weight:400!important;
+ line-height:1.5!important;
+ overflow-wrap:anywhere!important
+}
+#v .post-card .comment-actions.comment-meta-row{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:25px!important;
+ margin:3px 0 2px!important;
+ padding:0 8px!important;
+ direction:rtl!important;
+ color:#65676b!important;
+ overflow:visible!important
+}
+#v .post-card .comment-meta-row .comment-time{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ color:#65676b!important;
+ font-size:11px!important;
+ font-weight:400!important;
+ line-height:1.3!important;
+ white-space:nowrap!important
+}
+#v .post-card .comment-inline-like,
+#v .post-card .comment-preview-reply{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ min-width:0!important;
+ min-height:23px!important;
+ margin:0!important;
+ padding:2px 3px!important;
+ border:0!important;
+ border-radius:4px!important;
+ background:transparent!important;
+ color:#65676b!important;
+ font-size:11px!important;
+ font-weight:600!important;
+ line-height:1.3!important;
+ white-space:nowrap!important
+}
+#v .post-card .comment-inline-like.on{color:#1877f2!important}
+#v .post-card .comment-inline-like-icon{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:14px!important;
+ height:14px!important;
+ color:inherit!important
+}
+#v .post-card .comment-inline-like-icon svg{
+ display:block!important;
+ width:14px!important;
+ height:14px!important;
+ fill:none!important;
+ stroke:currentColor!important;
+ stroke-width:1.8!important
+}
+#v .post-card .comment-like-summary{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ margin-inline-start:auto!important;
+ padding:1px 4px!important;
+ color:#65676b!important;
+ font-size:11px!important;
+ font-weight:500!important;
+ line-height:1.2!important;
+ direction:ltr!important;
+ white-space:nowrap!important
+}
+#v .post-card .comment-like-summary b{font-weight:500!important}
+#v .post-card .comment-like-summary span{font-size:13px!important;line-height:1!important}
+#v .post-card .comment-list.is-friend-preview .comment-time{display:inline-flex!important}
+#v .post-card .comment-list.is-friend-preview .comment-card.is-compact-preview .cm.comment-bubble{
+ display:inline-block!important;
+ max-width:min(100%,520px)!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:#f0f2f5!important;
+ box-shadow:none!important;
+ font-size:14px!important;
+ line-height:1.5!important
+}
+#v .post-card .comment-list.is-friend-preview .comment-card.is-compact-preview .comment-author{
+ margin:0 0 2px!important;font-size:13px!important;font-weight:700!important
+}
+#v .post-card .comment-list.is-friend-preview .comment-card.is-compact-preview .comment-text{
+ margin:0!important;font-size:14px!important;line-height:1.5!important
+}
+#v .post-card .comment-list.is-friend-preview .comment-card.is-compact-preview .comment-preview-actions{
+ min-height:25px!important;margin:3px 0 2px!important;padding:0 8px!important;direction:rtl!important
+}
+#v .post-card .comment-list.is-friend-preview .comment-card.is-compact-preview .comment-extra-actions{display:none!important}
+#v .post-card .comment-replies{margin-top:5px!important}
+@media(max-width:380px){
+ #v .post-card .comment-main{gap:7px!important}
+ #v .post-card .comment-avatar-wrap,#v .post-card .comment-avatar{
+  flex-basis:30px!important;width:30px!important;min-width:30px!important;height:30px!important
+ }
+ #v .post-card .cm.comment-bubble{padding:6px 9px!important}
+ #v .post-card .comment-author{font-size:12.5px!important}
+ #v .post-card .comment-text{font-size:13px!important}
+ #v .post-card .comment-actions.comment-meta-row{gap:5px!important;padding-inline:5px!important}
+ #v .post-card .comment-meta-row .comment-time,
+ #v .post-card .comment-inline-like,
+ #v .post-card .comment-preview-reply{font-size:10px!important}
+}
