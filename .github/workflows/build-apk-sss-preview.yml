@@ -190,10 +190,8 @@ jobs:
               for pattern in ("*.gradle", "*.gradle.kts")
               for path in root.rglob(pattern)
           })
-          mirrors = (
-              "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n"
-              "maven { url 'https://repo1.maven.org/maven2/' }\\n"
-          )
+          mirrors = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }" + chr(10)
+          mirrors += "maven { url 'https://repo1.maven.org/maven2/' }" + chr(10)
           changed = 0
           touched = []
           for path in gradle_files:
