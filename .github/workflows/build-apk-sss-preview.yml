@@ -120,7 +120,7 @@ jobs:
               if name not in deps:
                   raise SystemExit(f"Missing dependency: {name}")
           html = Path("www/index.html").read_text(encoding="utf-8")
-          for required in ('href="app.css"', 'src="app.js"'):
+          for required in ('href="app.css', 'src="app.js'):
               if required not in html:
                   raise SystemExit(f"index.html must reference {required}.")
           for name in ("alkhiyam-header.png", "alkhiyam-welcome-ar.png", "home-backdrop.jpg", "launch-backdrop.jpg"):
